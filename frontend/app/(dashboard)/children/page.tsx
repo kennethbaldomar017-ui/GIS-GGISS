@@ -700,9 +700,9 @@ export default function ChildrenPage() {
                         <th>Weight</th>
                         <th>Height</th>
                         <th>MUAC</th>
-                        <th>WAZ</th>
-                        <th>HAZ</th>
-                        <th>WHZ</th>
+                        <th>Weight-for-age</th>
+                        <th>Height-for-age</th>
+                        <th>Weight-for-length/height</th>
                         <th className="pr-3 text-right">Status</th>
                       </tr>
                     </thead>
@@ -718,9 +718,9 @@ export default function ChildrenPage() {
                             <td className="font-semibold text-slate-700">{m.weight_kg} kg</td>
                             <td className="font-semibold text-slate-700">{m.height_cm} cm</td>
                             <td className="font-semibold text-slate-700">{m.muac_cm || "N/A"} cm</td>
-                            <td className="font-semibold text-slate-600">{m.waz || "-"}</td>
-                            <td className="font-semibold text-slate-600">{m.haz || "-"}</td>
-                            <td className="font-semibold text-slate-600">{m.whz || "-"}</td>
+                            <td className="font-semibold text-slate-600">{m.waz_status?.replace(/_/g, " ") || "-"}</td>
+                            <td className="font-semibold text-slate-600">{m.haz_status?.replace(/_/g, " ") || "-"}</td>
+                            <td className="font-semibold text-slate-600">{m.whz_status?.replace(/_/g, " ") || "-"}</td>
                             <td className="pr-3 text-right">
                               <Badge tone={m.overall_status}>{m.overall_status.replace(/_/g, " ")}</Badge>
                             </td>

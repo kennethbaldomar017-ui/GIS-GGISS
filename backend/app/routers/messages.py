@@ -1,3 +1,4 @@
+from datetime import timezone
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query
 from fastapi.responses import FileResponse
@@ -20,7 +21,16 @@ router = APIRouter(prefix="/api/messages", tags=["messages"])
 
 def _msg_out(m: Message) -> dict:
     sender = m.sender.username if m.sender else "Unknown"
-    recipient = m.recipient.username if m.recipient else m.recipient_role.replace("_", " ")
+    timestamp = m.created_at
+    # SQLite CURRENT_TIMESTAMP is UTC but its DateTime value is naive. Mark it
+    # explicitly so browsers do not interpret UTC as local time.
+    if timestamp and timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    recipient = (
+        m.recipient.username if m.recipient
+        else m.recipient_barangay.name if m.recipient_barangay
+        else m.recipient_role.replace("_", " ")
+    )
     return {
         "id": str(m.id),
         "subject": m.subject,
@@ -29,7 +39,7 @@ def _msg_out(m: Message) -> dict:
         "sender_role": m.sender.role.value if m.sender else "admin",
         "recipient": recipient,
         "recipient_role": m.recipient_role,
-        "timestamp": m.created_at.isoformat() if m.created_at else "",
+        "timestamp": timestamp.isoformat() if timestamp else "",
         "status": m.status.value if hasattr(m.status, "value") else "sent",
         "has_attachment": m.has_attachment,
         "is_urgent": m.is_urgent,
@@ -46,21 +56,28 @@ async def inbox(db: AsyncSession = Depends(get_db), user: User = Depends(get_cur
             # Super admins receive messages sent to "super_admin" role or to their specific ID
             stmt = select(Message).where(
                 or_(
-                    Message.recipient_role == "super_admin",
+                    (Message.recipient_role == "super_admin") & (Message.sender_id != user.id),
                     Message.recipient_id == user.id
                 )
             ).order_by(Message.created_at.desc()).limit(100)
         else:
             # Other admins receive messages sent to their specific ID or to "admin" role
+            recipient_filters = [
+                Message.recipient_id == user.id,
+                (Message.recipient_role == user.role.value) & (Message.sender_id != user.id),
+            ]
+            if user.barangay_id:
+                recipient_filters.append(Message.recipient_barangay_id == user.barangay_id)
             stmt = select(Message).where(
-                or_(
-                    Message.recipient_id == user.id,
-                    Message.recipient_role == user.role.value
-                )
+                or_(*recipient_filters)
             ).order_by(Message.created_at.desc()).limit(100)
         
         # Eagerly load relationships to avoid N+1 queries
-        stmt = stmt.options(selectinload(Message.sender), selectinload(Message.recipient))
+        stmt = stmt.options(
+            selectinload(Message.sender),
+            selectinload(Message.recipient),
+            selectinload(Message.recipient_barangay),
+        )
         
         rows = list((await db.scalars(stmt)).all())
         return [_msg_out(r) for r in rows]
@@ -74,11 +91,32 @@ async def inbox(db: AsyncSession = Depends(get_db), user: User = Depends(get_cur
 @router.get("/sent")
 async def sent_messages(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     try:
-        stmt = select(Message).where(Message.sender_id == user.id).order_by(Message.created_at.desc()).limit(100)
+        stmt = select(Message).where(Message.sender_id == user.id).order_by(Message.created_at.desc()).limit(500)
         # Eagerly load relationships to avoid N+1 queries
-        stmt = stmt.options(selectinload(Message.sender), selectinload(Message.recipient))
+        stmt = stmt.options(
+            selectinload(Message.sender),
+            selectinload(Message.recipient),
+            selectinload(Message.recipient_barangay),
+        )
         rows = list((await db.scalars(stmt)).all())
-        return [_msg_out(r) for r in rows]
+        # Older versions expanded one role addressed send into a row per recipient.
+        # Those rows share the same server timestamp and payload; show one copy.
+        unique_rows = []
+        seen_broadcasts = set()
+        for row in rows:
+            if row.recipient_role == "super_admin" and row.created_at:
+                key = (
+                    row.created_at.replace(microsecond=0), row.subject, row.content,
+                    row.is_urgent, row.has_attachment, row.attachment_filename,
+                    row.parent_message_id,
+                )
+                if key in seen_broadcasts:
+                    continue
+                seen_broadcasts.add(key)
+            unique_rows.append(row)
+            if len(unique_rows) >= 100:
+                break
+        return [_msg_out(r) for r in unique_rows]
     except Exception as e:
         print(f"Error fetching sent messages: {e}")
         import traceback
@@ -128,69 +166,45 @@ async def send_message(
         
         # Handle different recipient types
         if recipient == "super_admin":
-            # Send to all super admins AND all barangays (broadcast)
-            # Get all super admins
-            super_admins = (await db.scalars(
-                select(User).where(User.role == "super_admin")
-            )).all()
-            
-            # Get all barangays
-            barangays = (await db.scalars(
-                select(Barangay)
-            )).all()
-            
-            # Create messages for each super admin
-            for sa in super_admins:
-                msg = Message(
-                    sender_id=user.id,
-                    recipient_id=sa.id,
-                    recipient_role="super_admin",
-                    subject=subject,
-                    content=content,
-                    is_urgent=is_urgent,
-                    has_attachment=has_attachment,
-                    attachment_filename=attachment_filename,
-                    parent_message_id=parent_id,
-                )
-                db.add(msg)
-            
-            # Create messages for each barangay
-            for brgy in barangays:
-                msg = Message(
-                    sender_id=user.id,
-                    recipient_id=brgy.id,
-                    recipient_role="barangay",
-                    subject=subject,
-                    content=content,
-                    is_urgent=is_urgent,
-                    has_attachment=has_attachment,
-                    attachment_filename=attachment_filename,
-                    parent_message_id=parent_id,
-                )
-                db.add(msg)
-            
+            # Store one role-addressed message. Each other super admin sees it
+            # once through the inbox role filter; it is not a barangay broadcast.
+            msg = Message(
+                sender_id=user.id,
+                recipient_id=None,
+                recipient_role="super_admin",
+                subject=subject,
+                content=content,
+                is_urgent=is_urgent,
+                has_attachment=has_attachment,
+                attachment_filename=attachment_filename,
+                parent_message_id=parent_id,
+            )
+            db.add(msg)
             await db.commit()
+            await db.refresh(msg)
             
             return {
-                "id": "broadcast",
+                "id": str(msg.id),
                 "status": "sent",
-                "message": f"Broadcast message sent to {len(super_admins)} super admins and {len(barangays)} barangays",
-                "recipients_count": len(super_admins) + len(barangays),
+                "message": "Message sent successfully",
+                "recipients_count": 1,
             }
         
         elif recipient.startswith("barangay_"):
             # Send to specific barangay
             barangay_id = recipient.replace("barangay_", "")
             try:
-                recipient_id = UUID(barangay_id)
-                recipient_role = "barangay"
+                recipient_barangay_id = UUID(barangay_id)
             except ValueError:
                 raise HTTPException(400, "Invalid barangay ID")
+
+            if not await db.get(Barangay, recipient_barangay_id):
+                raise HTTPException(404, "Barangay not found")
             
             msg = Message(
                 sender_id=user.id,
-                recipient_id=recipient_id,
-                recipient_role=recipient_role,
+                recipient_barangay_id=recipient_barangay_id,
+                recipient_role="barangay",
                 subject=subject,
                 content=content,
                 is_urgent=is_urgent,
@@ -287,6 +301,26 @@ async def mark_read(message_id: UUID, db: AsyncSession = Depends(get_db), user: 
     except Exception as e:
         print(f"Error marking message as read: {e}")
         raise HTTPException(500, f"Failed to mark message as read: {str(e)}")
+
+
+@router.delete("/{message_id}")
+async def delete_message(message_id: UUID, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    msg = await db.get(Message, message_id)
+    if not msg:
+        raise HTTPException(404, "Message not found")
+
+    is_recipient = (
+        msg.recipient_id == user.id
+        or (user.role.value == "admin" and user.barangay_id is not None
+            and msg.recipient_barangay_id == user.barangay_id)
+        or (msg.recipient_role == user.role.value and msg.sender_id != user.id)
+    )
+    if msg.sender_id != user.id and not is_recipient:
+        raise HTTPException(403, "You do not have permission to delete this message")
+
+    await db.delete(msg)
+    await db.commit()
+    return {"status": "deleted", "id": str(message_id)}
 
 
 @router.get("/recipients")

@@ -20,12 +20,12 @@ import {
 export default function AlertsPage() {
   const [filterSeverity, setFilterSeverity] = useState("all");
   const [search, setSearch] = useState("");
-  const [selectedYear, setSelectedYear] = useState<number>(2025);
+  const [selectedYear, setSelectedYear] = useState<number | "all">("all");
   const yearOptions = Array.from({ length: 11 }, (_, i) => 2020 + i);
 
   const alertsQuery = useQuery({
     queryKey: ["alerts-list", selectedYear],
-    queryFn: () => api.get(`/api/alerts?year=${selectedYear}`).then((r) => r.data),
+    queryFn: () => api.get(`/api/alerts?year=${selectedYear === "all" ? 0 : selectedYear}`).then((r) => r.data),
     refetchInterval: 10_000,
   });
 
@@ -39,14 +39,8 @@ export default function AlertsPage() {
     queryFn: () => api.get("/api/barangays").then((r) => r.data),
   });
 
-  async function resolveAlert(id: string) {
-    try {
-      await api.put(`/api/alerts/${id}/resolve`, {});
-      alertsQuery.refetch();
-    } catch (err) {
-      console.error(err);
-      alert("Error resolving alert.");
-    }
+  function startProgramForAlert(id: string) {
+    window.location.href = `/program-activities?resolveAlert=${encodeURIComponent(id)}`;
   }
 
   // Calculate top card stats to match mockup totals
@@ -54,15 +48,15 @@ export default function AlertsPage() {
     const list = alertsQuery.data || [];
     
     // Critical (SAM severity)
-    const critical = list.filter((a: any) => !a.is_resolved && a.severity === "critical").length || 28;
+    const critical = list.filter((a: any) => !a.is_resolved && a.severity === "critical").length;
     // High Priority
-    const high = list.filter((a: any) => !a.is_resolved && a.severity === "high").length || 36;
+    const high = list.filter((a: any) => !a.is_resolved && a.severity === "high").length;
     // Medium Priority
-    const medium = list.filter((a: any) => !a.is_resolved && a.severity === "medium").length || 42;
+    const medium = list.filter((a: any) => !a.is_resolved && a.severity === "medium").length;
     // Low Priority
-    const low = list.filter((a: any) => !a.is_resolved && a.severity === "low").length || 15;
+    const low = list.filter((a: any) => !a.is_resolved && a.severity === "low").length;
     // Total Active
-    const total = list.filter((a: any) => !a.is_resolved).length || 121;
+    const total = list.filter((a: any) => !a.is_resolved).length;
 
     return { critical, high, medium, low, total };
   }, [alertsQuery.data]);
@@ -101,7 +95,7 @@ export default function AlertsPage() {
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight flex items-center gap-2">
             Alerts Module
-            <span className="text-lg font-normal text-slate-500">({selectedYear})</span>
+            <span className="text-lg font-normal text-slate-500">({selectedYear === "all" ? "All Years" : selectedYear})</span>
           </h1>
           <p className="text-sm mt-1">
             Monitor and manage system alerts
@@ -116,9 +110,10 @@ export default function AlertsPage() {
             <select
               id="alerts-year"
               value={selectedYear}
-              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+              onChange={(e) => setSelectedYear(e.target.value === "all" ? "all" : parseInt(e.target.value, 10))}
               className="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
+              <option value="all">All Years</option>
               {yearOptions.map((year) => (
                 <option key={year} value={year}>
                   {year}
@@ -128,21 +123,26 @@ export default function AlertsPage() {
           </div>
           
           <button
-            onClick={async () => {
-              // Acknowledge all active alerts
-              const active = (alertsQuery.data || []).filter((a: any) => !a.is_resolved);
-              for (const a of active) {
-                await api.put(`/api/alerts/${a.id}/resolve`, {});
-              }
-              alertsQuery.refetch();
-              alert("All alerts marked as read.");
+            onClick={() => {
+              const nextAlert = (alertsQuery.data || []).find((a: any) => !a.is_resolved);
+              if (nextAlert) startProgramForAlert(nextAlert.id);
             }}
+            disabled={!((alertsQuery.data || []).some((a: any) => !a.is_resolved))}
           className="admin-action-btn-secondary mt-4 md:mt-0 text-xs px-3 py-2.5 flex items-center gap-1"
         >
-          Mark all as read
+          Create Program for Alert
         </button>
       </div>
     </div>
+
+      {alertsQuery.isError && (
+        <div role="alert" className="admin-glass-panel flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50/80 px-4 py-3 text-sm text-red-800">
+          <span>Could not load alerts from the server. Check the backend connection and try again.</span>
+          <button type="button" onClick={() => alertsQuery.refetch()} className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* KPI Cards Row (5 cards) */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-5">
@@ -232,6 +232,10 @@ export default function AlertsPage() {
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-slate-400">Loading alerts list...</td>
                 </tr>
+              ) : alertsQuery.isError ? (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-red-600">Could not load alerts. Use Retry above after the backend is available.</td>
+                </tr>
               ) : filteredAlerts.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-slate-400">No alerts matching your criteria.</td>
@@ -284,7 +288,7 @@ export default function AlertsPage() {
                       <td className="pr-3 text-right space-x-2.5 whitespace-nowrap">
                         {!a.is_resolved ? (
                           <button
-                            onClick={() => resolveAlert(a.id)}
+                            onClick={() => startProgramForAlert(a.id)}
                             className="text-emerald-600 font-bold hover:underline text-[11px]"
                           >
                             Resolve Alert

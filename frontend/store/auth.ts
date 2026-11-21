@@ -1,7 +1,20 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
 
-type User = { id: string; username: string; email: string; role: "super_admin" | "admin"; barangay_id?: string | null; barangay_name?: string | null };
+type User = {
+  id: string;
+  username: string;
+  email: string;
+  role: "super_admin" | "admin";
+  barangay_id?: string | null;
+  barangay_name?: string | null;
+  must_change_password?: boolean;
+  profile_completed?: boolean;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+  address?: string | null;
+};
 
 type AuthStore = {
   user: User | null;

@@ -2,11 +2,10 @@
 import "@/styles/admin.css";
 import "@/styles/analytics.css";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import {
-  Calendar,
   ChevronDown,
   ChevronUp,
   AlertCircle,
@@ -27,7 +26,6 @@ interface SuperAdminAnalyticsProps {
   setExpandedForecast: (value: boolean) => void;
   isRefreshing: boolean;
   handleRefresh: () => Promise<void>;
-  summary: any;
   childMonitoring: any;
   trendData: any[];
   forecastData: any[];
@@ -40,13 +38,20 @@ export function SuperAdminAnalytics({
   setExpandedForecast,
   isRefreshing,
   handleRefresh,
-  summary,
   childMonitoring,
   trendData,
   forecastData,
 }: SuperAdminAnalyticsProps) {
   // OPT Plus Report state
-  const [optPlusMonth, setOptPlusMonth] = useState<number>(new Date().getMonth() + 1);
+  const [optPlusMonth, setOptPlusMonth] = useState<number>(1);
+  const [monthAutoSelectedForYear, setMonthAutoSelectedForYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (monthAutoSelectedForYear === selectedYear || trendData.length === 0) return;
+    const latestMonthWithData = [...trendData].reverse().find((point: any) => point.measurementCount > 0);
+    if (latestMonthWithData) setOptPlusMonth(latestMonthWithData.monthNumber);
+    setMonthAutoSelectedForYear(selectedYear);
+  }, [selectedYear, trendData, monthAutoSelectedForYear]);
   
   // Generate year options (2020-2030)
   const yearOptions = Array.from({ length: 11 }, (_, i) => 2020 + i);
@@ -95,7 +100,7 @@ export function SuperAdminAnalytics({
 
   const pieData = getSuperAdminPieData(childMonitoring.data);
   const barangayComparison = getSuperAdminBarangayComparison(childMonitoring.data);
-  const cityTotals = getSuperAdminCityTotals(summary.data);
+  const cityTotals = getSuperAdminCityTotals(childMonitoring.data);
 
   return (
     <div className="admin-container space-y-6">
@@ -139,12 +144,15 @@ export function SuperAdminAnalytics({
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
             {isRefreshing ? "Refreshing..." : "Refresh Now"}
           </button>
-          <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">
-            <Calendar className="h-4 w-4 text-slate-400" />
-            <span>May 1 - May 20, 2026</span>
-          </div>
         </div>
       </div>
+
+      {childMonitoring.isError && (
+        <div role="alert" className="admin-glass-panel flex items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <span>City analytics could not load from the server.</span>
+          <button type="button" onClick={() => childMonitoring.refetch()} className="rounded border border-red-300 bg-white px-3 py-1.5 text-xs font-bold">Retry</button>
+        </div>
+      )}
 
       {/* AI INSIGHTS SECTION - City-Wide Strategic Analysis */}
       <div className="chart-container p-6 border-l-4 border-l-emerald-500">
@@ -213,16 +221,22 @@ export function SuperAdminAnalytics({
       <div className="grid gap-6 md:grid-cols-2 auto-rows-max">
         {/* Card 1: City Malnutrition Trend (Monthly) */}
         <div className="chart-container h-[320px] flex flex-col">
-          <h3 className="chart-title text-sm tracking-tight mb-4">
-            🏙️ City Malnutrition Trend (Monthly)
-          </h3>
+          <h3 className="chart-title text-sm tracking-tight mb-1">🏙️ City Nutritional Indicators (Monthly Prevalence)</h3>
+          <p className="mb-3 text-[10px] text-slate-500">Each point uses each child’s latest measurement from that month. Gaps mean no measurements were recorded.</p>
           <div className="flex-1 min-h-0 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
                 <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                <Tooltip contentStyle={{ fontSize: 11 }} />
+                <Tooltip
+                  labelFormatter={(label: any, payload: any[]) => {
+                    const sampleSize = Number(payload?.[0]?.payload?.sampleSize || 0);
+                    return sampleSize ? `${label} · ${sampleSize} children assessed` : `${label} · No measurements`;
+                  }}
+                  formatter={(value: any, name: any) => [value == null ? "No data" : `${Number(value).toFixed(1)}%`, name]}
+                  contentStyle={{ fontSize: 11 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
                 <Line type="monotone" dataKey="Underweight" stroke="#fbbf24" strokeWidth={2.5} dot={{ r: 4 }} />
                 <Line type="monotone" dataKey="Stunted" stroke="#f97316" strokeWidth={2.5} dot={{ r: 4 }} />
@@ -296,28 +310,28 @@ export function SuperAdminAnalytics({
         {/* Card 4: City Risk Distribution */}
         <div className="chart-container h-auto flex flex-col justify-between">
           <h3 className="chart-title text-sm tracking-tight border-b border-slate-100 pb-2.5">
-            ⚠️ City Risk Classification
+              🥗 City Nutrition Status
           </h3>
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div className="stat-card bg-gradient-to-br from-green-50 to-green-100 border border-green-200 p-4">
-              <span className="analytics-badge low">Low Risk</span>
+              <span className="analytics-badge low">Normal</span>
               <p className="stat-value mt-2 text-green-700">{cityTotals.low}</p>
-              <p className="stat-label mt-1 text-green-600">{((cityTotals.low / cityTotals.total) * 100).toFixed(1)}% of population</p>
+              <p className="stat-label mt-1 text-green-600">{percentOf(cityTotals.low, cityTotals.total)} of assessed children</p>
             </div>
             <div className="stat-card bg-gradient-to-br from-yellow-50 to-yellow-100 border border-yellow-200 p-4">
-              <span className="analytics-badge medium">At Risk</span>
+              <span className="analytics-badge medium">MAM</span>
               <p className="stat-value mt-2 text-yellow-700">{cityTotals.atRisk}</p>
-              <p className="stat-label mt-1 text-yellow-600">{((cityTotals.atRisk / cityTotals.total) * 100).toFixed(1)}% of population</p>
+              <p className="stat-label mt-1 text-yellow-600">{percentOf(cityTotals.atRisk, cityTotals.total)} of assessed children</p>
             </div>
             <div className="stat-card bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 p-4">
-              <span className="analytics-badge high">High Risk</span>
+              <span className="analytics-badge high">Overweight</span>
               <p className="stat-value mt-2 text-orange-700">{cityTotals.highRisk}</p>
-              <p className="stat-label mt-1 text-orange-600">{((cityTotals.highRisk / cityTotals.total) * 100).toFixed(1)}% of population</p>
+              <p className="stat-label mt-1 text-orange-600">{percentOf(cityTotals.highRisk, cityTotals.total)} of assessed children</p>
             </div>
             <div className="stat-card bg-gradient-to-br from-red-50 to-red-100 border border-red-200 p-4">
-              <span className="analytics-badge critical">Critical (SAM)</span>
+              <span className="analytics-badge critical">SAM</span>
               <p className="stat-value mt-2 text-red-700">{cityTotals.critical}</p>
-              <p className="stat-label mt-1 text-red-600">{((cityTotals.critical / cityTotals.total) * 100).toFixed(1)}% of population</p>
+              <p className="stat-label mt-1 text-red-600">{percentOf(cityTotals.critical, cityTotals.total)} of assessed children</p>
             </div>
           </div>
         </div>
@@ -326,7 +340,7 @@ export function SuperAdminAnalytics({
         <div className="col-span-full chart-container">
           <div className="flex items-center justify-between mb-4">
             <h3 className="chart-title text-sm tracking-tight">
-              🔮 City-Wide Predictive Forecast (Next 3 Months)
+              🔮 City Malnutrition Rate Projection (Next 3 Months)
             </h3>
             <button
               onClick={() => setExpandedForecast(!expandedForecast)}
@@ -343,30 +357,26 @@ export function SuperAdminAnalytics({
           {expandedForecast && (
             <>
               {/* Forecast Chart */}
-              <div className="h-[280px] mb-4 w-full">
+              {forecastData.length > 0 ? <div className="h-[280px] mb-4 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={forecastData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" domain={[10, 20]} />
+                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" domain={[0, "auto"]} />
                     <Tooltip contentStyle={{ fontSize: 11 }} />
-                    <Area type="monotone" dataKey="upper" stroke="none" fill="#818cf8" fillOpacity={0.15} name="Upper Bound" />
-                    <Area type="monotone" dataKey="lower" stroke="none" fill="#818cf8" fillOpacity={0.15} name="Lower Bound" />
                     <Line type="monotone" dataKey="actual" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} name="Actual Rate" />
-                    <Line type="monotone" dataKey="forecast" stroke="#818cf8" strokeDasharray="4 4" strokeWidth={2} dot={false} name="Forecast Rate" />
+                    <Line type="monotone" dataKey="forecast" stroke="#818cf8" strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} name="Trend Projection" />
                   </AreaChart>
                 </ResponsiveContainer>
-              </div>
+              </div> : <p className="py-12 text-center text-sm text-slate-500">A trend projection needs at least three months with recorded measurements.</p>}
 
               {/* Forecast Confidence Notice */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-2.5">
                   <Zap className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
-                    <h4 className="text-xs font-bold text-blue-900 mb-1">📈 City-Wide Forecast Insights</h4>
-                    <p className="text-[11px] text-blue-800">
-                      City-wide analytics and AI strategic recommendations update every 10 seconds. Analysis incorporates all barangay data, city health policies, WHO standards, and NNC guidelines. Critical city-wide alerts activate automatically for coordinated response.
-                    </p>
+                    <h4 className="text-xs font-bold text-blue-900 mb-1">Trend projection</h4>
+                    <p className="text-[11px] text-blue-800">The dashed line is a simple projection from the selected year’s recorded monthly malnutrition rates, not a measured result.</p>
                   </div>
                 </div>
               </div>
@@ -388,12 +398,12 @@ export function SuperAdminAnalytics({
             <div className="bg-white rounded-lg p-4 border border-slate-200">
               <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Unique Barangays</p>
               <p className="text-3xl font-black text-teal-600">{barangayComparison.length}</p>
-              <p className="text-xs text-slate-500 mt-2">Coverage areas</p>
+              <p className="text-xs text-slate-500 mt-2">Barangays with measurements</p>
             </div>
             <div className="bg-white rounded-lg p-4 border border-slate-200">
               <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Average Malnutrition Rate</p>
               <p className="text-3xl font-black text-orange-600">
-                {(barangayComparison.reduce((sum: number, b: any) => sum + b.rate, 0) / barangayComparison.length).toFixed(1)}%
+                {Number(childMonitoring.data?.city_malnutrition_rate || 0).toFixed(1)}%
               </p>
               <p className="text-xs text-slate-500 mt-2">City average</p>
             </div>
@@ -726,55 +736,38 @@ export function SuperAdminAnalytics({
 
 // Helper functions for SuperAdmin data
 function getSuperAdminPieData(data: any) {
-  if (data?.barangay_summary) {
-    const summary_data = data.barangay_summary;
-    const total = summary_data.total_children || 1;
-    const normal_percent = ((summary_data.normal / total) * 100).toFixed(1);
-    const underweight_percent = ((summary_data.underweight / total) * 100).toFixed(1);
-    const stunted_percent = ((summary_data.stunted / total) * 100).toFixed(1);
-    const wasted_percent = ((summary_data.wasted / total) * 100).toFixed(1);
-    const severe_percent = ((summary_data.sam / total) * 100).toFixed(1);
-
-    return [
-      { name: "Normal", value: summary_data.normal, color: "#10b981", percent: `${normal_percent}%` },
-      { name: "Underweight", value: summary_data.underweight, color: "#fbbf24", percent: `${underweight_percent}%` },
-      { name: "Stunted", value: summary_data.stunted, color: "#f97316", percent: `${stunted_percent}%` },
-      { name: "Wasted", value: summary_data.wasted, color: "#ef4444", percent: `${wasted_percent}%` },
-      { name: "Severe", value: summary_data.sam, color: "#b91c1c", percent: `${severe_percent}%` }
-    ];
-  }
+  const total = Number(data?.city_total_children || 0);
+  const statuses = [
+    { name: "Normal", value: Number(data?.city_total_normal || 0), color: "#10b981" },
+    { name: "MAM", value: Number(data?.city_total_mam || 0), color: "#f59e0b" },
+    { name: "SAM", value: Number(data?.city_total_sam || 0), color: "#dc2626" },
+    { name: "Overweight", value: Number(data?.city_total_overweight || 0), color: "#8b5cf6" },
+  ];
   return [
-    { name: "Normal", value: 1255, color: "#10b981", percent: "51.2%" },
-    { name: "Underweight", value: 411, color: "#fbbf24", percent: "16.8%" },
-    { name: "Stunted", value: 487, color: "#f97316", percent: "19.9%" },
-    { name: "Wasted", value: 198, color: "#ef4444", percent: "8.1%" },
-    { name: "Severe", value: 102, color: "#b91c1c", percent: "4.1%" }
+    ...statuses.map((status) => ({
+      ...status,
+      percent: `${total ? ((status.value / total) * 100).toFixed(1) : "0.0"}%`,
+    })),
   ];
 }
 
 function getSuperAdminBarangayComparison(data: any) {
-  // Mock data for now - would come from API in production
-  return [
-    { name: "Barangay A", rate: 18.5 },
-    { name: "Barangay B", rate: 17.2 },
-    { name: "Barangay C", rate: 16.8 },
-    { name: "Barangay D", rate: 15.9 },
-    { name: "Barangay E", rate: 15.3 },
-    { name: "Barangay F", rate: 14.7 },
-    { name: "Barangay G", rate: 14.2 },
-    { name: "Barangay H", rate: 13.8 },
-    { name: "Barangay I", rate: 13.1 },
-    { name: "Barangay J", rate: 12.9 }
-  ];
+  return (data?.by_barangay || [])
+    .map((barangay: any) => ({ name: barangay.barangay_name, rate: Number(barangay.malnutrition_rate || 0) }))
+    .sort((a: any, b: any) => b.rate - a.rate)
+    .slice(0, 10);
 }
 
 function getSuperAdminCityTotals(data: any) {
-  const total = data?.total_children || 2453;
-  const normal = Math.round(total * 0.512);
-  const low = normal;
-  const atRisk = Math.round(total * 0.168); // underweight
-  const highRisk = Math.round(total * 0.199); // stunted
-  const critical = Math.round(total * 0.081); // wasted + severe
+  return {
+    total: Number(data?.city_total_children || 0),
+    low: Number(data?.city_total_normal || 0),
+    atRisk: Number(data?.city_total_mam || 0),
+    highRisk: Number(data?.city_total_overweight || 0),
+    critical: Number(data?.city_total_sam || 0),
+  };
+}
 
-  return { total, low, atRisk, highRisk, critical };
+function percentOf(value: number, total: number) {
+  return `${total ? ((value / total) * 100).toFixed(1) : "0.0"}%`;
 }

@@ -1,0 +1,72 @@
+{
+  "suite": "GIS-HMS read-only API smoke checks",
+  "timestamp_utc": "2026-11-13T05:55:10.443943+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "safety": "GET requests only; no records created, modified, or resolved",
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "total": 6
+  },
+  "results": [
+    {
+      "name": "Health endpoint",
+      "status": "PASS",
+      "duration_ms": 1777.5,
+      "details": {
+        "http_status": 200,
+        "health": "ok"
+      }
+    },
+    {
+      "name": "OpenAPI schema and required paths",
+      "status": "PASS",
+      "duration_ms": 76.9,
+      "details": {
+        "http_status": 200,
+        "documented_path_count": 201,
+        "required_paths_present": 5
+      }
+    },
+    {
+      "name": "Purok list endpoint",
+      "status": "PASS",
+      "duration_ms": 37.0,
+      "details": {
+        "http_status": 200,
+        "record_count": 124,
+        "response_shape": "array of records"
+      }
+    },
+    {
+      "name": "Purok detail endpoint",
+      "status": "PASS",
+      "duration_ms": 137.3,
+      "details": {
+        "http_status": 200,
+        "name_present": true,
+        "barangay_name_present": true
+      }
+    },
+    {
+      "name": "TAM survey template endpoint",
+      "status": "PASS",
+      "duration_ms": 17.3,
+      "details": {
+        "http_status": 200,
+        "construct_count": 9,
+        "response_shape": "questionnaire template"
+      }
+    },
+    {
+      "name": "TAM acceptance criteria endpoint",
+      "status": "PASS",
+      "duration_ms": 4.0,
+      "details": {
+        "http_status": 200,
+        "threshold_present": true
+      }
+    }
+  ]
+}

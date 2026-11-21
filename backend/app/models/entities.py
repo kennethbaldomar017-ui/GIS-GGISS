@@ -226,6 +226,12 @@ class User(Base, TimestampMixin):
     failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_failed_login: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     account_locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    first_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    last_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    phone_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    profile_completed: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     barangay = relationship("Barangay")
 
 
@@ -274,10 +280,13 @@ class Measurement(Base):
     age_in_months: Mapped[int] = mapped_column(Integer)
     weight_kg: Mapped[float] = mapped_column(Float)
     height_cm: Mapped[float] = mapped_column(Float)
+    measurement_position: Mapped[str] = mapped_column(String(20), nullable=False, default="standing", server_default="standing")
+    has_bilateral_edema: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     muac_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
-    waz: Mapped[float] = mapped_column(Float)
-    haz: Mapped[float] = mapped_column(Float)
-    whz: Mapped[float] = mapped_column(Float)
+    # The e-OPT workbook produces categories, not numeric LMS Z-scores.
+    waz: Mapped[float | None] = mapped_column(Float, nullable=True)
+    haz: Mapped[float | None] = mapped_column(Float, nullable=True)
+    whz: Mapped[float | None] = mapped_column(Float, nullable=True)
     waz_status: Mapped[WazStatus] = mapped_column(Enum(WazStatus))
     haz_status: Mapped[HazStatus] = mapped_column(Enum(HazStatus))
     whz_status: Mapped[WhzStatus] = mapped_column(Enum(WhzStatus))
@@ -450,7 +459,8 @@ class ProgramParticipant(Base):
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("program_sessions.id"))
     child_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("children.id"))
     measurement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("measurements.id"), nullable=True)
-    attended: Mapped[bool] = mapped_column(Boolean, default=True)
+    attended: Mapped[bool] = mapped_column(Boolean, default=False)
+    attended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     session = relationship("ProgramSession", back_populates="participants")
@@ -492,6 +502,7 @@ class Message(Base, TimestampMixin):
     id = uuid_pk()
     sender_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     recipient_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    recipient_barangay_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("barangays.id"), nullable=True)
     recipient_role: Mapped[str] = mapped_column(String(40), default="")  # "super_admin", "admin", or specific
     subject: Mapped[str] = mapped_column(String(220))
     content: Mapped[str] = mapped_column(Text)
@@ -502,6 +513,7 @@ class Message(Base, TimestampMixin):
     status: Mapped[MessageStatus] = mapped_column(Enum(MessageStatus), default=MessageStatus.sent)
     sender = relationship("User", foreign_keys=[sender_id])
     recipient = relationship("User", foreign_keys=[recipient_id])
+    recipient_barangay = relationship("Barangay", foreign_keys=[recipient_barangay_id])
     replies = relationship("Message", remote_side=[id], backref="parent")
 
 

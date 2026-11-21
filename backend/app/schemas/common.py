@@ -1,7 +1,7 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ORMModel(BaseModel):
@@ -21,10 +21,10 @@ class LoginRequest(BaseModel):
 
 
 class UserCreate(BaseModel):
-    username: str
-    email: str
-    password: str
-    role: str = "admin"
+    username: str = Field(min_length=3, max_length=80)
+    email: str = Field(min_length=3, max_length=255)
+    password: str | None = Field(default=None, min_length=8, max_length=128)
+    role: Literal["admin", "super_admin"] = "admin"
     barangay_id: UUID | None = None
     current_password: str
 
@@ -39,6 +39,12 @@ class UserRead(ORMModel):
     is_active: bool
     account_status: str = "active"
     last_login: datetime | None = None
+    first_name: str | None = None
+    last_name: str | None = None
+    phone_number: str | None = None
+    address: str | None = None
+    must_change_password: bool = False
+    profile_completed: bool = True
 
 
 class ChildCreate(BaseModel):
@@ -74,8 +80,18 @@ class MeasurementCreate(BaseModel):
     weight_kg: float
     height_cm: float
     muac_cm: float | None = None
-    measurement_position: str = "standing"  # NEW: "standing" or "lying_down"
+    measurement_position: Literal["standing", "lying_down"] = "standing"
     has_bilateral_edema: bool = False  # NEW: Edema override flag
+
+
+class MeasurementPreviewCreate(BaseModel):
+    """Non-persisting sample input for checking e-OPT assessment output."""
+    sex: Literal["male", "female"]
+    age_months: int = Field(ge=0, le=59)
+    weight_kg: float
+    height_cm: float
+    measurement_position: Literal["standing", "lying_down"] = "standing"
+    has_bilateral_edema: bool = False
 
 
 class MeasurementRead(ORMModel):
@@ -85,10 +101,12 @@ class MeasurementRead(ORMModel):
     age_in_months: int
     weight_kg: float
     height_cm: float
+    measurement_position: str
+    has_bilateral_edema: bool
     muac_cm: float | None
-    waz: float
-    haz: float
-    whz: float
+    waz: float | None
+    haz: float | None
+    whz: float | None
     waz_status: str
     haz_status: str
     whz_status: str

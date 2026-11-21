@@ -14,7 +14,7 @@ TARGET_AGE_MIN = 0
 TARGET_AGE_MAX = 59
 
 
-async def latest_measurements(db: AsyncSession, barangay_id=None, year=None):
+async def latest_measurements(db: AsyncSession, barangay_id=None, year=None, as_of_date: date | None = None):
     """
     Get latest measurements for children aged 0-59 months (0-5 years old).
     This ensures all analytics focus on the target age group.
@@ -22,7 +22,7 @@ async def latest_measurements(db: AsyncSession, barangay_id=None, year=None):
     """
     print(f"[DEBUG] latest_measurements called with barangay_id={barangay_id}, year={year}")
     
-    subq_where = [
+    measurement_filters = [
         Child.is_active.is_(True),
         Barangay.name.notin_(EXCLUDED_BARANGAYS),
         # Filter by target age: 0-59 months
@@ -30,44 +30,37 @@ async def latest_measurements(db: AsyncSession, barangay_id=None, year=None):
         Measurement.age_in_months <= TARGET_AGE_MAX
     ]
     
-    # Add year filter if specified
     if year:
         from datetime import datetime
         start_date = datetime(year, 1, 1).date()
         end_date = datetime(year, 12, 31).date()
+        if as_of_date:
+            end_date = min(end_date, as_of_date)
         print(f"[DEBUG] Adding year filter: {start_date} to {end_date}")
-        subq_where.append(Measurement.measurement_date.between(start_date, end_date))
-    
-    subq = (
-        select(Measurement.child_id, func.max(Measurement.measurement_date).label("max_date"))
+        measurement_filters.append(Measurement.measurement_date.between(start_date, end_date))
+    elif as_of_date:
+        measurement_filters.append(Measurement.measurement_date <= as_of_date)
+
+    ranked_measurements = (
+        select(
+            Measurement.id.label("measurement_id"),
+            func.row_number().over(
+                partition_by=Measurement.child_id,
+                order_by=(Measurement.measurement_date.desc(), Measurement.created_at.desc(), Measurement.id.desc()),
+            ).label("row_number"),
+        )
         .join(Child, Child.id == Measurement.child_id)
         .join(Barangay, Barangay.id == Child.barangay_id)
-        .where(and_(*subq_where))
-        .group_by(Measurement.child_id)
+        .where(and_(*measurement_filters))
         .subquery()
     )
-    
-    stmt_where = [
-        Barangay.name.notin_(EXCLUDED_BARANGAYS),
-        # Filter by target age: 0-59 months
-        Measurement.age_in_months >= TARGET_AGE_MIN,
-        Measurement.age_in_months <= TARGET_AGE_MAX
-    ]
-    
-    # Add year filter to main query as well
-    if year:
-        from datetime import datetime
-        start_date = datetime(year, 1, 1).date()
-        end_date = datetime(year, 12, 31).date()
-        stmt_where.append(Measurement.measurement_date.between(start_date, end_date))
-    
+
     stmt = (
         select(Measurement)
         .options(selectinload(Measurement.child).selectinload(Child.barangay))
-        .join(subq, and_(Measurement.child_id == subq.c.child_id, Measurement.measurement_date == subq.c.max_date))
+        .join(ranked_measurements, Measurement.id == ranked_measurements.c.measurement_id)
         .join(Child, Child.id == Measurement.child_id)
-        .join(Barangay, Barangay.id == Child.barangay_id)
-        .where(and_(*stmt_where))
+        .where(ranked_measurements.c.row_number == 1)
     )
     if barangay_id:
         stmt = stmt.where(Child.barangay_id == barangay_id)

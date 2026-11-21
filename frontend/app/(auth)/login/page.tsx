@@ -7,50 +7,10 @@ import {
   Lock, 
   Eye, 
   EyeOff, 
-  LogIn, 
-  Users, 
-  ShieldCheck, 
-  TrendingUp, 
-  Heart, 
-  ChevronDown, 
-  MapPin, 
-  Shield 
+  LogIn,
+  Heart,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
-
-// Barangay admin accounts — auto-fills username when selected
-const BARANGAY_ACCOUNTS = [
-  { label: "Antonio Luna",  username: "admin_antonio_luna" },
-  { label: "Bay-ang",       username: "admin_bay_ang" },
-  { label: "Bayabas",       username: "admin_bayabas" },
-  { label: "Caasinan",      username: "admin_caasinan" },
-  { label: "Cabinet",       username: "admin_cabinet" },
-  { label: "Calamba",       username: "admin_calamba" },
-  { label: "Calibunan",     username: "admin_calibunan" },
-  { label: "Comagascas",    username: "admin_comagascas" },
-  { label: "Del Pilar",     username: "admin_del_pilar" },
-  { label: "Katugasan",     username: "admin_katugasan" },
-  { label: "Kauswagan",     username: "admin_kauswagan" },
-  { label: "La Union",      username: "admin_la_union" },
-  { label: "Mabini",        username: "admin_mabini" },
-  { label: "Mahaba",        username: "admin_mahaba" },
-  { label: "Poblacion 1",   username: "admin_poblacion_1" },
-  { label: "Poblacion 2",   username: "admin_poblacion_2" },
-  { label: "Poblacion 3",   username: "admin_poblacion_3" },
-  { label: "Poblacion 4",   username: "admin_poblacion_4" },
-  { label: "Poblacion 5",   username: "admin_poblacion_5" },
-  { label: "Poblacion 6",   username: "admin_poblacion_6" },
-  { label: "Poblacion 7",   username: "admin_poblacion_7" },
-  { label: "Poblacion 8",   username: "admin_poblacion_8" },
-  { label: "Poblacion 9",   username: "admin_poblacion_9" },
-  { label: "Poblacion 10",  username: "admin_poblacion_10" },
-  { label: "Poblacion 11",  username: "admin_poblacion_11" },
-  { label: "Poblacion 12",  username: "admin_poblacion_12" },
-  { label: "Puting Bato",   username: "admin_puting_bato" },
-  { label: "Sanghan",       username: "admin_sanghan" },
-  { label: "Soriano",       username: "admin_soriano" },
-  { label: "Tolosa",        username: "admin_tolosa" },
-];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -61,24 +21,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [showBarangayList, setShowBarangayList] = useState(false);
-  const [autofillMessage, setAutofillMessage] = useState("");
-
-  const handleSuperAdminQuickClick = () => {
-    setUsername("superadmin");
-    setPassword("Admin@123");
-    setShowBarangayList(false);
-    setError("");
-    setAutofillMessage("Super Admin credentials autofilled!");
-    setTimeout(() => setAutofillMessage(""), 3000);
-  };
-
-  const handleBarangayAdminQuickClick = () => {
-    setShowBarangayList(!showBarangayList);
-    setError("");
-    setAutofillMessage("");
-  };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -88,7 +30,8 @@ export default function LoginPage() {
       await login(username, password);
       // Wait a moment for state to update, then redirect
       await new Promise(resolve => setTimeout(resolve, 500));
-      router.push("/dashboard");
+      const signedInUser = useAuthStore.getState().user;
+      router.push(signedInUser?.must_change_password || signedInUser?.profile_completed === false ? "/onboarding" : "/dashboard");
     } catch (err: any) {
       console.error("Login error:", err);
       // Provide more specific error messages
@@ -105,260 +48,144 @@ export default function LoginPage() {
     }
   }
 
-  const footerCards = [
-    {
-      icon: Users,
-      title: "Monitor",
-      description: "children's growth and nutrition"
-    },
-    {
-      icon: ShieldCheck,
-      title: "Detect risks",
-      description: "early and take action"
-    },
-    {
-      icon: TrendingUp,
-      title: "Track programs",
-      description: "and interventions in real-time"
-    },
-    {
-      icon: Heart,
-      title: "Build a healthier",
-      description: "future for our children"
-    }
-  ];
-
   return (
-    <main className="min-h-screen bg-[url('/login-bg.png')] bg-cover bg-center bg-no-repeat flex flex-col items-center justify-between p-4 md:p-6 font-sans">
-      {/* Spacer to push card to center vertically */}
-      <div className="flex-grow flex items-center justify-center w-full">
-        
-        {/* Sign-In Card Container */}
-        <div className="w-full max-w-[430px] bg-white/95 backdrop-blur-md border border-gray-100 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col my-4">
-          
-          {/* Official Seal Logo */}
-          <div className="flex justify-center mb-3">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-[#062b24] px-5 py-5 font-sans sm:px-8 lg:h-dvh lg:min-h-0 lg:overflow-y-hidden lg:px-12 lg:py-4">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_15%_20%,rgba(74,155,82,0.55),transparent_42%),radial-gradient(ellipse_at_85%_80%,rgba(13,71,161,0.28),transparent_38%),linear-gradient(125deg,#062b24_0%,#14532d_48%,#1f6b39_100%)]" />
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-30" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="gis-grid" width="58" height="58" patternUnits="userSpaceOnUse">
+            <path d="M58 0H0V58" fill="none" stroke="#d1fae5" strokeOpacity="0.18" strokeWidth="1" />
+            <circle cx="0" cy="0" r="1.5" fill="#d1fae5" fillOpacity="0.35" />
+          </pattern>
+          <linearGradient id="contour-fade" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#d9f99d" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#bfdbfe" stopOpacity="0.12" />
+          </linearGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#gis-grid)" />
+        <g fill="none" stroke="url(#contour-fade)" strokeWidth="1.4">
+          <path d="M-120 180C80 80 230 280 430 180S770 80 940 190 1250 280 1570 105" />
+          <path d="M-130 215C70 115 240 315 445 215S775 115 955 225 1260 315 1580 140" />
+          <path d="M-140 250C60 150 250 350 460 250S785 150 970 260 1270 350 1590 175" />
+          <path d="M-100 715C110 590 260 825 475 700S810 575 995 705 1300 790 1550 620" />
+          <path d="M-110 750C100 625 270 860 490 735S820 610 1010 740 1310 825 1560 655" />
+          <path d="M-120 785C90 660 280 895 505 770S830 645 1025 775 1320 860 1570 690" />
+        </g>
+        <g fill="none" stroke="#d9f99d" strokeOpacity="0.22">
+          <circle cx="1220" cy="260" r="145" />
+          <circle cx="1220" cy="260" r="190" />
+          <circle cx="1220" cy="260" r="235" />
+          <path d="M1220 235v50m-25-25h50" strokeWidth="2" />
+        </g>
+      </svg>
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full border border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-12 top-[38%] h-48 w-48 rounded-full border border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-40 h-[30rem] w-[30rem] rounded-full bg-emerald-300/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 left-[38%] h-[28rem] w-[28rem] rounded-full bg-blue-400/10 blur-3xl" />
+
+      <div className="relative grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+        <section className="mx-auto w-full max-w-2xl py-2 text-center lg:mx-0 lg:text-left">
+          <div className="mb-6 flex justify-center lg:justify-start">
             <img
               src="/cabadbaran-seal.png"
-              alt="Cabadbaran City Seal"
-              className="h-32 w-32 object-contain drop-shadow-sm"
+              alt="Cabadbaran City, City Health Office, and Nutrition Program logos"
+              className="h-auto w-64 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.18)] sm:w-72"
             />
           </div>
-
-          {/* Heading Section */}
-          <div className="text-center mb-4">
-            <h1 className="text-base font-extrabold tracking-tight text-[#0D47A1] leading-tight">
-              HEALTH MONITORING SYSTEM FOR
-            </h1>
-            <h2 className="text-base font-extrabold tracking-tight text-brand leading-tight mt-0.5">
-              CHILD MALNUTRITION CASES
-            </h2>
-            <p className="text-[11px] font-bold text-brand mt-1.5 uppercase tracking-wider">
-              Cabadbaran City
-            </p>
-            <div className="flex items-center justify-center gap-1.5 mt-2">
-              <span className="h-[1px] w-6 bg-brand/20" />
-              <span className="text-[9px] font-bold text-brand flex items-center gap-1">
-                <Heart className="h-2.5 w-2.5 fill-brand text-brand" />
-                Healthy Children, Stronger Cabadbaran
-                <Heart className="h-2.5 w-2.5 fill-brand text-brand" />
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-emerald-200">Cabadbaran City Health Office</p>
+          <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.25rem]">
+            Healthier growth for every child.
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-emerald-50/85 sm:text-lg">
+            Health Monitoring System for Child Malnutrition Cases
+          </p>
+          <p className="mt-2 text-sm font-semibold text-emerald-200">Healthy Children, Stronger Cabadbaran</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5 lg:justify-start">
+            {["Growth monitoring", "Barangay insights", "Nutrition support"].map((item) => (
+              <span key={item} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/90 backdrop-blur-sm">
+                {item}
               </span>
-              <span className="h-[1px] w-6 bg-brand/20" />
-            </div>
+            ))}
           </div>
+        </section>
 
+        <section className="mx-auto w-full max-w-[400px] rounded-3xl border border-white/25 bg-emerald-950/45 p-6 text-white shadow-2xl shadow-black/25 backdrop-blur-2xl sm:p-8">
+        <div className="mb-6">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">Cabadbaran City</p>
+          <h2 className="text-2xl font-bold tracking-tight">Sign in</h2>
+          <p className="mt-1.5 text-sm text-emerald-50/75">Welcome back. Enter your account details.</p>
+        </div>
 
-          {/* Divider line */}
-          <div className="border-t border-gray-100 my-3" />
-
-          {/* Sign In Header */}
-          <div className="text-left mb-4">
-            <h3 className="text-base font-bold text-gray-900">Sign In</h3>
-            <p className="text-xs text-gray-500">Please enter your credentials to continue</p>
-          </div>
-
-          {/* Login Form */}
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            
-            {/* Username or Email Input */}
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <label htmlFor="username" className="mb-1.5 block text-sm font-semibold text-white/90">Username or email</label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-                <User className="h-4.5 w-4.5 text-gray-400" />
-              </span>
+              <User aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
               <input
+                id="username"
                 required
                 autoComplete="username"
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
-                placeholder="Username or Email"
+                className="w-full rounded-xl border border-white/25 bg-white/10 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-emerald-200 focus:bg-white/15 focus:ring-4 focus:ring-emerald-200/15"
+                placeholder="Enter your username or email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
+          </div>
 
-            {/* Password Input */}
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-white/90">Password</label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-                <Lock className="h-4.5 w-4.5 text-gray-400" />
-              </span>
+              <Lock aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
               <input
+                id="password"
                 required
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
-                placeholder="Password"
+                className="w-full rounded-xl border border-white/25 bg-white/10 py-3 pl-10 pr-11 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-emerald-200 focus:bg-white/15 focus:ring-4 focus:ring-emerald-200/15"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 transition-colors"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/60 transition hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-200/30"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+          </div>
 
-            {/* Remember Me & Forgot Password */}
-            <div className="flex items-center justify-between text-xs">
-              <label className="flex items-center gap-1.5 text-gray-600 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-gray-300 text-brand focus:ring-brand"
-                />
-                Remember me
-              </label>
-              <a href="#" className="text-brandBlue hover:underline font-bold transition-colors">
-                Forgot Password?
-              </a>
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-600 font-medium">
-                {error}
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-brand hover:bg-[#236027] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl py-2.5 text-xs transition-all duration-200 shadow-md shadow-brand/10 flex items-center justify-center gap-2 uppercase tracking-wider"
-            >
-              {loading ? (
-                <>
-                  <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                  Signing in…
-                </>
-              ) : (
-                <>
-                  <LogIn className="h-4 w-4" />
-                  SIGN IN
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Autofill Notification Message */}
-          {autofillMessage && (
-            <div className="mt-2 text-center text-[10px] font-bold text-brandBlue animate-pulse">
-              {autofillMessage}
+          {error && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+              {error}
             </div>
           )}
 
-          {/* Quick Select Portal Login */}
-          <div className="mt-4 space-y-2.5">
-            <div className="relative flex items-center justify-center">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-100"></div>
-              </div>
-              <span className="relative px-2.5 bg-white text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                OR SIGN IN AS
-              </span>
-            </div>
-
-            <div className="flex gap-2.5">
-              <button
-                type="button"
-                onClick={handleBarangayAdminQuickClick}
-                className={`flex-1 flex items-center justify-center gap-1.5 border font-bold py-2 px-2.5 rounded-xl text-[11px] transition-all duration-150 ${
-                  showBarangayList
-                    ? "border-brand bg-brandMint text-brand shadow-sm"
-                    : "border-brand/30 hover:border-brand text-brand hover:bg-brandMint/30"
-                }`}
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                Barangay Admin
-              </button>
-              <button
-                type="button"
-                onClick={handleSuperAdminQuickClick}
-                className="flex-1 flex items-center justify-center gap-1.5 border border-brandBlue/30 hover:border-brandBlue text-brandBlue hover:bg-brandLightBlue/30 font-bold py-2 px-2.5 rounded-xl text-[11px] transition-all duration-150"
-              >
-                <Shield className="h-3.5 w-3.5" />
-                Super Admin
-              </button>
-            </div>
-
-            {/* Barangay Admin Select Dropdown */}
-            {showBarangayList && (
-              <div className="relative mt-2 p-2.5 bg-[#E8F5E9]/50 border border-brand/10 rounded-xl space-y-1.5">
-                <label className="block text-[9px] font-extrabold text-brand uppercase tracking-wider">
-                  Select Barangay
-                </label>
-                <div className="relative">
-                  <select
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val) {
-                        setUsername(val);
-                        setPassword("Admin@123");
-                      }
-                    }}
-                    defaultValue=""
-                    className="w-full appearance-none bg-white border border-brand/20 text-gray-700 rounded-lg px-2.5 py-1.5 pr-8 text-xs focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand cursor-pointer"
-                  >
-                    <option value="" disabled>— Select Barangay —</option>
-                    {BARANGAY_ACCOUNTS.map((b) => (
-                      <option key={b.username} value={b.username}>
-                        📍 {b.label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-2 h-3.5 w-3.5 text-brand" />
-                </div>
-              </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-bold text-[#14532d] shadow-sm transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                Signing in…
+              </>
+            ) : (
+              <><LogIn className="h-4 w-4" /> Sign in</>
             )}
-          </div>
+          </button>
+        </form>
 
-          {/* Footer Copyright inside Card */}
-          <div className="text-center text-gray-400 text-[10px] mt-4 pt-3 border-t border-gray-50 leading-relaxed">
-            <p>© 2025 Health Monitoring System for Child Malnutrition Cases</p>
-            <p>All rights reserved.</p>
-          </div>
-
-        </div>
+        <p className="mt-6 border-t border-white/15 pt-4 text-center text-xs leading-relaxed text-white/65">
+          Need help accessing your account? Contact your system administrator.
+        </p>
+        <p className="mt-3 text-center text-[11px] text-white/45">© {new Date().getFullYear()} Cabadbaran City Health Office</p>
+        </section>
       </div>
-
-      {/* Footer Feature Info Cards Grid */}
-      <div className="w-full max-w-6xl mt-4 mb-2">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-          {footerCards.map((card, idx) => (
-            <div key={idx} className="bg-white border border-gray-100/80 rounded-xl p-3.5 flex items-center gap-3.5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F5E9] text-[#2E7D32]">
-                <card.icon className="h-4.5 w-4.5" />
-              </div>
-              <div className="text-left text-xs leading-tight">
-                <p className="font-extrabold text-gray-800">{card.title}</p>
-                <p className="text-gray-500 font-medium">{card.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
     </main>
   );
 }

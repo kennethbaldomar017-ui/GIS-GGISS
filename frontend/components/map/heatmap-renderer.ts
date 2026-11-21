@@ -112,7 +112,7 @@ export const CASE_DOT_STYLES = {
   other: { label: "Other measured status", color: "#94a3b8" },
 } as const;
 export type AreaGeometry = { type: "Polygon"; coordinates: number[][][] } | { type: "MultiPolygon"; coordinates: number[][][][] };
-export type ScatterArea = StatusCounts & { name: string; id?: string; lat?: number; lng?: number; other_count?: number; scatter_geometry?: AreaGeometry };
+export type ScatterArea = StatusCounts & { name: string; id?: string; lat?: number; lng?: number; total_children?: number; other_count?: number; scatter_geometry?: AreaGeometry };
 export type ScatterCenter = { name: string; lat: number; lng: number };
 
 function inRing(lng: number, lat: number, ring: number[][]): boolean {
@@ -150,7 +150,10 @@ export function scatterCaseDots(area: ScatterArea, _centers: ScatterCenter[] = [
   const counts = [area.normal_count, area.moderate_count, area.severe_count, area.other_count ?? 0];
   if (counts.some(count => typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)) return [];
   const measured = (counts as number[]).reduce((sum, count) => sum + count, 0);
-  if (!measured) return [];
+  // Never paint a status for an area with no eligible records, or when the
+  // status breakdown disagrees with the API's eligible measurement total.
+  if (!measured || (area.total_children !== undefined &&
+      (!Number.isSafeInteger(area.total_children) || area.total_children <= 0 || measured !== area.total_children))) return [];
   const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
   const vertices = polygons.flatMap(polygon => polygon[0] ?? []);
   if (vertices.length < 3 || vertices.some(point => point.length < 2 || !point.every(Number.isFinite))) return [];

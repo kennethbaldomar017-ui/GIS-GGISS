@@ -1,6 +1,11 @@
 import axios from "axios";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+const browserApiUrl = typeof window !== "undefined"
+  ? `${window.location.protocol}//${window.location.hostname}:8000`
+  : "http://localhost:8000";
+
+export const API_URL = configuredApiUrl || browserApiUrl;
 
 export const api = axios.create({ 
   baseURL: API_URL,

@@ -30,7 +30,6 @@ import {
   Target,
   Home,
   Zap,
-  CheckSquare,
   Wifi,
   WifiOff,
   Database,
@@ -41,7 +40,8 @@ import {
   EyeOff,
   ChevronLeft,
   ChevronRight,
-  Weight
+  Weight,
+  UserRound
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { ToastProvider } from "@/lib/toast-context";
@@ -102,6 +102,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const unreadCount = notificationsQuery.data?.filter((n: any) => !n.is_read).length || 0;
 
+  const messagesInboxQuery = useQuery({
+    queryKey: ["messages-inbox", user?.id],
+    queryFn: () => api.get("/api/messages/inbox").then((r) => r.data),
+    enabled: !!user?.id,
+    refetchInterval: 30000,
+  });
+  const unreadMessageCount = messagesInboxQuery.data?.filter((message: any) => message.status !== "read").length || 0;
+
   // Check auth
   useEffect(() => {
     const token = localStorage.getItem("access_token");
@@ -117,6 +125,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       });
     }
   }, [user, refreshUser, router]);
+
+  useEffect(() => {
+    if (user && (user.must_change_password || user.profile_completed === false)) {
+      router.replace("/onboarding");
+    }
+  }, [user, router]);
 
   // Monitor online/offline status
   useEffect(() => {
@@ -281,7 +295,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const adminNav: NavItem[] = [
     { label: "Purok Mgmt & Monitoring", href: "/admin/puroks", icon: MapPin },
     { label: "Activity Logs", href: "/admin/logs", icon: Activity },
-    { label: "System Settings", href: "/admin/settings", icon: Settings },
+    { label: "My Profile", href: "/profile", icon: UserRound },
   ];
 
   let items = menuItems;
@@ -318,6 +332,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (label === "Assessments") return { text: "NEW", type: "orange" };
     if (label === "Real-Time Monitoring") return { text: "LIVE", type: "live" };
     if (label === "Alerts" && activeAlertsCount > 0) return { text: String(activeAlertsCount), type: "red" };
+    if (label === "Messaging Center" && unreadMessageCount > 0) {
+      return { text: unreadMessageCount > 99 ? "99+" : String(unreadMessageCount), type: "red" };
+    }
     return null;
   };
 

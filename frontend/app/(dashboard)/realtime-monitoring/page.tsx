@@ -34,7 +34,7 @@ interface Activity {
 }
 
 interface LiveStatus {
-  online_users: number;
+  connected_clients: number;
   active_activities: number;
   ongoing_programs: number;
   pending_alerts: number;
@@ -46,7 +46,7 @@ export default function RealtimeMonitoringPage() {
   const { user } = useAuthStore();
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  const { data: activities, isLoading: activitiesLoading } = useQuery({
+  const { data: activities, isLoading: activitiesLoading, isError: activitiesError } = useQuery({
     queryKey: ["realtime-activities"],
     queryFn: () => api.get("/api/realtime/activities", { timeout: 5000 }).then((r) => r.data),
     refetchInterval: autoRefresh ? 15000 : false, // Increase to 15s (was 10s)
@@ -139,8 +139,8 @@ export default function RealtimeMonitoringPage() {
         <div className="admin-glass-panel p-5">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Online Users</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{liveStatus?.online_users || 0}</p>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Connected Clients</p>
+              <p className="text-2xl font-bold text-slate-900 mt-1">{liveStatus?.connected_clients || 0}</p>
             </div>
             <div className="h-10 w-10 rounded-full bg-blue-50 flex items-center justify-center">
               <Users className="h-5 w-5 text-blue-600" />
@@ -148,7 +148,7 @@ export default function RealtimeMonitoringPage() {
           </div>
           <div className="mt-2 text-xs text-green-600 flex items-center gap-1">
             <Activity className="h-3 w-3" />
-            Active now
+            Live WebSocket connections
           </div>
         </div>
 
@@ -201,7 +201,7 @@ export default function RealtimeMonitoringPage() {
           <div className="flex items-center gap-3">
             <div className={`h-3 w-3 rounded-full ${liveStatus?.sync_status === "online" ? "bg-green-500 animate-pulse" : "bg-red-500"}`} />
             <span className="text-sm font-medium text-slate-900">
-              {liveStatus?.sync_status === "online" ? "Real-time Sync Connected" : "Sync Disconnected"}
+              {liveStatus?.sync_status === "online" ? "Monitoring API Connected" : "Monitoring API Disconnected"}
             </span>
           </div>
           <div className="text-xs text-slate-500">
@@ -217,13 +217,18 @@ export default function RealtimeMonitoringPage() {
             <h3 className="text-sm font-semibold text-slate-900">Real-Time Activity Feed</h3>
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <Activity className="h-3 w-3" />
-              Auto-refreshing every 15s
+              {autoRefresh ? "Auto-refreshing every 15s" : "Auto-refresh paused"}
             </div>
           </div>
         </div>
 
         <div className="divide-y divide-slate-200 max-h-[600px] overflow-y-auto">
-          {activities?.length === 0 ? (
+          {activitiesError ? (
+            <div className="p-12 text-center">
+              <WifiOff className="h-10 w-10 text-red-400 mx-auto mb-3" />
+              <p className="text-sm text-red-700">Could not load recent activities. The feed will retry automatically.</p>
+            </div>
+          ) : activities?.length === 0 ? (
             <div className="p-12 text-center">
               <Activity className="h-12 w-12 text-slate-300 mx-auto mb-3" />
               <p className="text-sm">No recent activities</p>
@@ -280,7 +285,7 @@ export default function RealtimeMonitoringPage() {
         <div className="bg-green-50 rounded-xl border border-green-200 p-5">
           <div className="flex items-center gap-3 mb-3">
             <Target className="h-5 w-5 text-green-600" />
-            <span className="text-sm font-semibold text-green-900">Programs Conducted</span>
+            <span className="text-sm font-semibold text-green-900">Program Activities</span>
           </div>
           <p className="text-2xl font-bold text-green-900">
             {activities?.filter((a: Activity) => a.type === "program").length || 0}

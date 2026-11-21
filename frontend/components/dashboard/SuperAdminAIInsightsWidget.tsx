@@ -29,7 +29,6 @@ interface CityIntervention {
 
 interface AIInterpretation {
   city_trend_analysis: string;
-  forecast_outlook: string;
   critical_city_alerts: string[];
   positive_indicators: string[];
   strategic_recommendations: string;
@@ -142,7 +141,7 @@ export function SuperAdminAIInsightsWidget({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900">🤖 City-Wide Decision Support & Strategic Forecast</h2>
+                <h2 className="text-lg font-bold text-slate-900">🤖 City-Wide Decision Support & Strategic Recommendations</h2>
                 <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full uppercase animate-pulse">
                   <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-bounce"></span>
                   RULE-BASED ANALYSIS
@@ -200,7 +199,7 @@ export function SuperAdminAIInsightsWidget({
         <div className="space-y-3">
           <h3 className="text-sm font-bold text-slate-800 tracking-tight flex items-center gap-2">
             <Brain className="h-4 w-4 text-emerald-600" />
-            AI Strategic Analysis
+            Rule-Based Strategic Analysis
           </h3>
 
           <div className="bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-200 rounded-xl p-4 space-y-3">
@@ -208,12 +207,6 @@ export function SuperAdminAIInsightsWidget({
             <div>
               <p className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-1">📊 City Trend Analysis</p>
               <p className="text-sm text-blue-900">{data.ai_interpretation.city_trend_analysis}</p>
-            </div>
-
-            {/* Forecast */}
-            <div className="pt-2 border-t border-blue-200">
-              <p className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-1">🔮 Forecast Outlook</p>
-              <p className="text-sm text-blue-900">{data.ai_interpretation.forecast_outlook}</p>
             </div>
 
             {/* Strategic Recommendations */}

@@ -408,6 +408,8 @@ function StatusDotLayer({ data, centers, showLabels, density }: {
         dot.bindTooltip(`${name}: ${display.label} · illustrative density dot`, { direction: "top" });
         dot.bindPopup(() => `<div style="min-width:210px;font:12px/1.7 system-ui;color:#334155;">
           <strong style="font-size:15px;">${name}</strong>
+          <div>Barangay risk: <strong>${escapeHtml(area.risk_level || "low").toUpperCase()}</strong></div>
+          <div>Wasting prevalence: <strong>${Number(area.prevalence_rate || 0).toFixed(1)}%</strong></div>
           <p style="margin:5px 0;color:${display.color};font-weight:700;">Display status: ${display.label}</p>
           <div>Measured normal: <strong>${area.normal_count ?? 0}</strong></div>
           <div>Measured moderate (MAM): <strong>${area.moderate_count}</strong></div>
@@ -502,7 +504,7 @@ function LayerIconsOverlay({
       if (!barangay.lat || !barangay.lng) return;
 
       let icons = [];
-      if (showHotspots) icons.push("⚠️");
+      if (showHotspots) icons.push("🎯");
       if (showProgramCoverage) icons.push("📍");
       if (showHomeVisits) icons.push("🏠");
       if (showFacilities) icons.push("🏥");
@@ -582,9 +584,17 @@ function ChildMarkersLayer({
             </span>
             <br />
             <span className="text-xs text-slate-500">
-              Age: {marker.age_months} months
-              <br />
-              Last measured: {marker.last_measured}
+              Current age: {marker.age_months == null ? "unavailable—check birth date" : `${marker.age_months} months`}
+              {marker.last_measured && (
+                <span className="block text-xs text-slate-500">
+                  Last assessed {new Date(marker.last_measured).toLocaleDateString()}
+                  {marker.measurement_age_months != null ? ` at ${marker.measurement_age_months} months` : ""}
+                  {marker.measurement_age_issue && <strong className="block text-red-700">Measurement date conflicts with recorded birth date</strong>}
+                  {(Date.now() - new Date(marker.last_measured).getTime()) / 86_400_000 > 30 && (
+                    <strong className="block text-red-700">Assessment data is stale</strong>
+                  )}
+                </span>
+              )}
               <br />
               Lat: {formatCoordinate(marker.lat)}, Lng: {formatCoordinate(marker.lng)}
             </span>
@@ -868,7 +878,7 @@ function BarangayGeoJSON({
       return getChoroplethStyle(feature, barangaySeverities, false);
     }
     if (showOnlyOutlines) {
-      return { color: "#334155", fillOpacity: 0, weight: isPurok ? 1.5 : 2, opacity: 0.6 };
+      return { color: "#64748b", fillOpacity: 0, weight: isPurok ? 1.25 : 1, opacity: 0.32 };
     }
     if (isPurok) {
       return {
@@ -878,7 +888,9 @@ function BarangayGeoJSON({
         dashArray: feature.properties?.location_source === "barangay_fallback" ? "3 3" : undefined,
       };
     }
-    return { color: "#d1d5db", fillColor: "#f3f4f6", fillOpacity: 0.1, weight: 1, opacity: 0.3 };
+    // These polygons include large rural barangays; keep their borders subtle
+    // so simplified boundary segments do not dominate the basemap.
+    return { color: "#64748b", fillColor: "#14b8a6", fillOpacity: 0.03, weight: 0.8, opacity: 0.22 };
   };
 
   return (
@@ -1070,7 +1082,7 @@ export function MapView({
   useEffect(() => {
     onTileLayerChange?.(tileKey);
   }, [tileKey, onTileLayerChange]);
-  const [internalHeatmapOn, setInternalHeatmapOn] = useState(false);
+  const [internalHeatmapOn, setInternalHeatmapOn] = useState(true);
   const [dotDensity, setDotDensity] = useState(8);
   const [showHeatmapLabels, setShowHeatmapLabels] = useState(true);
   const heatmapTiers = COLOR_PALETTES[heatmapColorMode];
@@ -1118,7 +1130,7 @@ export function MapView({
   };
 
   // ── Child markers (coloured pins) ─────────────────────────────────────────
-  const { data: markersData } = useQuery({
+  const { data: markersData, error: markersError } = useQuery({
     queryKey: ["map-markers", user?.id, user?.barangay_id],
     queryFn: async () => {
       // For admin users, filter markers by their assigned barangay
@@ -1134,7 +1146,7 @@ export function MapView({
   });
 
   // ── Barangay/purok choropleth (used for heatmap data + boundaries) ─────────
-  const { data: barangaysData } = useQuery({
+  const { data: barangaysData, error: barangaysError } = useQuery({
     queryKey: ["barangay-choropleth", user?.id, user?.barangay_id, focusBarangay],
     queryFn: async () => {
       // The backend scopes admins by assignment; superadmins can open the same detail.
@@ -1287,6 +1299,11 @@ export function MapView({
 
       <div className="flex-1 w-full min-h-0 relative overflow-hidden">
         <LayerSwitcher active={tileKey} onChange={setTileKey} />
+        {(barangaysError || markersError) && (
+          <div role="alert" className="absolute left-14 top-3 z-[1200] max-w-sm rounded-lg border border-red-200 bg-white/95 px-3 py-2 text-xs text-red-800 shadow-lg">
+            Map data could not be loaded from the backend. Restart the GIS-HMS backend and reload this page.
+          </div>
+        )}
         <MapContainer 
           {...CABADBARAN_MAP_OPTIONS} 
           className={CABADBARAN_MAP_CLASS} 

@@ -45,7 +45,7 @@ export default function BarangayManagementPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [childrenFilter, setChildrenFilter] = useState("all"); // New filter
   const [adminFilter, setAdminFilter] = useState("all"); // New filter
-  const [yearFilter, setYearFilter] = useState(new Date().getFullYear());
+  const [yearFilter, setYearFilter] = useState(2025);
   const [tab, setTab] = useState<TabId>("list");
   const [showArchiveModal, setShowArchiveModal] = useState<string | null>(null);
   const [detailBarangayId, setDetailBarangayId] = useState<string | null>(null);
@@ -203,6 +203,12 @@ export default function BarangayManagementPage() {
     queryFn: () => api.get(`/api/barangays/${detailBarangayId}/stats?year=${yearFilter}`).then(r => r.data),
     enabled: !!detailBarangayId && modalSubTab === "overview",
   });
+  const selectedDecisionSupportQ = useQuery({
+    queryKey: ["superadmin-barangay-decision-support", yearFilter],
+    queryFn: () => api.get(`/api/dashboard/superadmin/ai-insights?year=${yearFilter}`).then(r => r.data),
+    enabled: !!detailBarangayId && user?.role === "super_admin" && modalSubTab === "overview",
+    staleTime: 30_000,
+  });
   const selectedReportsQ = useQuery({
     queryKey: ["barangay-reports", detailBarangayId, yearFilter],
     queryFn: () => api.get(`/api/barangays/${detailBarangayId}/reports?year=${yearFilter}`).then(r => r.data),
@@ -218,6 +224,16 @@ export default function BarangayManagementPage() {
     queryFn: () => api.get(`/api/barangays/${detailBarangayId}/login-history?year=${yearFilter}`).then(r => r.data),
     enabled: !!detailBarangayId && (modalSubTab === "login" || modalSubTab === "overview"),
   });
+  const selectedBarangayRecommendations = useMemo(() => {
+    if (!detailBarangay || !selectedDecisionSupportQ.data) return null;
+    const insights = selectedDecisionSupportQ.data;
+    const ranking = insights.barangay_rankings?.find((item: any) => item.barangay_name === detailBarangay.name) || null;
+    const childRecs = (insights.child_recommendations || []).filter((item: any) => item.barangay_name === detailBarangay.name);
+    const relevantCityRecs = (insights.recommended_city_interventions || []).filter((item: any) =>
+      item.target_barangays?.includes(detailBarangay.name) || !item.target_barangays?.length
+    );
+    return { ranking, childRecs, relevantCityRecs };
+  }, [detailBarangay, selectedDecisionSupportQ.data]);
 
   // ─── Add / Edit Form ──────
   if (tab === "add" || (tab === "edit" && editId)) return (
@@ -413,10 +429,10 @@ export default function BarangayManagementPage() {
 
       {/* ─── Barangay Detail Modal ─── */}
       {detailBarangayId && detailBarangay && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-10 pb-6 bg-slate-900/60 backdrop-blur-sm overflow-y-auto" onClick={() => setDetailBarangayId(null)}>
-          <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-slate-950/65 p-3 backdrop-blur-sm sm:p-6" onClick={() => setDetailBarangayId(null)}>
+          <div className="relative flex max-h-[calc(100vh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200 sm:max-h-[calc(100vh-3rem)]" onClick={e => e.stopPropagation()}>
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 sticky top-0 z-10">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-6 sm:py-4">
               <div className="flex items-center gap-3">
                 <Building2 className="h-6 w-6 text-blue-600" />
                 <div>
@@ -428,10 +444,10 @@ export default function BarangayManagementPage() {
             </div>
 
             {/* Sub-Tabs */}
-            <div className="flex gap-1 px-6 pt-3 border-b border-slate-200 bg-white sticky top-[73px] z-10">
+            <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 pt-2 sm:px-6 sm:pt-3">
               {(["overview", "puroks", "activity", "login", "reports", "analytics"] as const).map((st) => (
                 <button key={st} onClick={() => setModalSubTab(st)}
-                  className={`px-4 py-2 text-xs font-bold capitalize rounded-t-lg border-b-2 transition-colors ${
+                  className={`shrink-0 rounded-t-lg border-b-2 px-3 py-2 text-xs font-bold capitalize transition-colors sm:px-4 ${
                     modalSubTab === st ? "border-blue-600 text-blue-700 bg-blue-50" : "border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50"
                   }`}>
                   {st === "overview" && "📊 Overview"}
@@ -443,6 +459,8 @@ export default function BarangayManagementPage() {
                 </button>
               ))}
             </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
 
               {/* ─── OVERVIEW TAB ─── */}
               {modalSubTab === "overview" && (
@@ -465,6 +483,31 @@ export default function BarangayManagementPage() {
                       <div className="admin-glass-panel p-3"><p className="text-[10px] text-slate-500 font-bold uppercase">Pending Referrals</p><p className="text-lg font-bold text-slate-800 mt-0.5">{selectedStatsQ.data.pending_referrals_count || 0}</p></div>
                     </div>
                   )}
+
+                  <section className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-4 shadow-sm">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div><h3 className="text-sm font-extrabold text-teal-950">Rule-Based AI Suggestions · {detailBarangay.name}</h3><p className="mt-1 text-[10px] text-slate-600">Recommendations are based on this year’s latest recorded classifications and measurements.</p></div>
+                      <Badge tone={selectedBarangayRecommendations?.ranking?.risk_level || detailBarangay.risk_level}>{selectedBarangayRecommendations?.ranking?.risk_level || detailBarangay.risk_level} priority</Badge>
+                    </div>
+                    {selectedDecisionSupportQ.isLoading ? <p className="rounded-lg bg-white p-3 text-xs text-slate-600">Loading barangay-specific suggestions…</p> : selectedDecisionSupportQ.isError ? <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Could not load decision support for this barangay. Refresh to retry.</p> : selectedBarangayRecommendations ? <>
+                      {selectedBarangayRecommendations.ranking && <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+                        {[
+                          { label: "Assessed children", value: selectedBarangayRecommendations.ranking.total_monitored ?? "—" },
+                          { label: "Malnutrition cases", value: `${selectedBarangayRecommendations.ranking.malnutrition_cases ?? "—"} (${selectedBarangayRecommendations.ranking.malnutrition_rate}%)` },
+                          { label: "SAM / MAM", value: `${selectedBarangayRecommendations.ranking.sam_cases ?? 0} / ${selectedBarangayRecommendations.ranking.mam_cases ?? 0}` },
+                          { label: "Latest assessment", value: selectedBarangayRecommendations.ranking.latest_assessment_date ? `${new Date(selectedBarangayRecommendations.ranking.latest_assessment_date).toLocaleDateString()} · ${selectedBarangayRecommendations.ranking.assessment_age_days}d ago` : "No date" },
+                        ].map((metric) => <div key={metric.label} className="rounded-lg border border-slate-200 bg-white p-2"><p className="text-[9px] font-bold uppercase text-slate-500">{metric.label}</p><p className="mt-1 text-xs font-extrabold text-slate-900">{metric.value}</p></div>)}
+                      </div>}
+                      {selectedBarangayRecommendations.childRecs.length > 0 && <div className="mb-3 space-y-2"><h4 className="text-xs font-bold text-slate-800">Case-specific follow-up</h4>{selectedBarangayRecommendations.childRecs.map((rec: any) => <article key={rec.child_id} className="rounded-lg border border-red-200 bg-white p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-extrabold text-slate-900">{rec.child_name}</p><Badge tone={rec.priority}>{rec.priority} priority</Badge></div>
+                        <p className="mt-1 text-[10px] leading-relaxed text-slate-700">{rec.description}</p>
+                        <ol className="mt-2 list-inside list-decimal space-y-1 text-[10px] text-slate-700">{rec.interventions.map((action: any, index: number) => <li key={index}><b>{action.action}</b><span className="block pl-4 text-slate-500">Reason: {action.rationale} · Timing: {action.timeline}</span></li>)}</ol>
+                      </article>)}</div>}
+                      {selectedBarangayRecommendations.relevantCityRecs.length > 0 && <div className="space-y-2"><h4 className="text-xs font-bold text-slate-800">Barangay and city interventions</h4>{selectedBarangayRecommendations.relevantCityRecs.map((rec: any, index: number) => <article key={`${rec.type}-${index}`} className="rounded-lg border border-teal-200 bg-white p-3"><p className="text-xs font-extrabold text-teal-950">{rec.title}</p><p className="mt-1 text-[10px] text-slate-700">{rec.description}</p>{rec.expected_impact && <p className="mt-1 text-[10px] text-teal-800"><b>Expected impact:</b> {rec.expected_impact}</p>}{rec.action_items?.length > 0 && <ol className="mt-1 list-inside list-decimal space-y-1 text-[10px] text-slate-700">{rec.action_items.map((action: string, actionIndex: number) => <li key={actionIndex}>{action}</li>)}</ol>}</article>)}</div>}
+                      {selectedBarangayRecommendations.childRecs.length === 0 && selectedBarangayRecommendations.relevantCityRecs.length === 0 && <p className="rounded-lg bg-white p-3 text-xs text-slate-600">No targeted follow-up is indicated from the current recorded data. Continue routine monitoring.</p>}
+                    </> : <p className="rounded-lg bg-white p-3 text-xs text-slate-600">No decision support data is available for this barangay and year.</p>}
+                    <p className="mt-3 border-t border-teal-100 pt-2 text-[9px] text-slate-500">Rule-based decision support. Verify records and have health staff determine clinical care.</p>
+                  </section>
 
                   {/* Two-column info + admin */}
                   <div className="grid md:grid-cols-3 gap-4">
@@ -871,6 +914,7 @@ export default function BarangayManagementPage() {
                   </div>
                 </div>
               )}
+            </div>
           </div>
         </div>
       )}

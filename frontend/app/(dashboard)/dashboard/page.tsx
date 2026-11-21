@@ -12,8 +12,7 @@ import { UpcomingProgramsWidget } from "@/components/dashboard/UpcomingProgramsW
 import { ChildMonitoringWidget } from "@/components/dashboard/ChildMonitoringWidget";
 import { SuperAdminProgramsOverview } from "@/components/dashboard/SuperAdminProgramsOverview";
 import BarangayAIInsights from "@/components/dashboard/BarangayAIInsights";
-import SuperAdminAIInsights from "@/components/dashboard/SuperAdminAIInsights";
-import { SuperAdminAIInsightsWidget } from "@/components/dashboard/SuperAdminAIInsightsWidget";
+import { SuperAdminDecisionSupport } from "@/components/dashboard/SuperAdminDecisionSupport";
 import {
   Users,
   CheckCircle,
@@ -34,7 +33,6 @@ import {
   Award,
   BarChart2,
   Package,
-  Brain,
   Wifi,
   WifiOff,
   Clock,
@@ -154,8 +152,8 @@ export default function DashboardPage() {
 
   // SuperAdmin city-wide program overview (new query)
   const superAdminProgramsQuery = useQuery({
-    queryKey: ["superadmin-programs-overview", selectedYear],
-    queryFn: () => api.get(`/api/dashboard/superadmin/programs-overview?year=${selectedYear}`).then((r) => r.data),
+    queryKey: ["superadmin-programs-overview", "current-portfolio"],
+    queryFn: () => api.get("/api/dashboard/superadmin/programs-overview").then((r) => r.data),
     refetchInterval: 30_000,
     enabled: isSuperAdmin,
   });
@@ -253,19 +251,23 @@ export default function DashboardPage() {
 
   // Fetch Malnutrition Trend (Monthly) - from backend
   const trendQuery = useQuery({
-    queryKey: ["dashboard-trend"],
+    queryKey: ["dashboard-trend", "monthly-v2"],
     queryFn: () => api.get("/api/dashboard/prevalence-trend").then((r) => r.data),
     refetchInterval: 60_000,
   });
 
   const trendData = useMemo(() => {
     if (trendQuery.data && trendQuery.data.length > 0) {
-      return trendQuery.data.map((item: any) => ({
-        month: item.month,
-        Underweight: Math.round(item.underweight || 0),
-        Stunted: Math.round(item.stunting || 0),
-        Wasted: Math.round(item.wasting || 0)
-      }));
+      return trendQuery.data.map((item: any) => {
+        const sampleSize = Number(item.sample_size || 0);
+        return {
+          month: item.month,
+          Underweight: sampleSize ? Number(item.underweight) : null,
+          Stunted: sampleSize ? Number(item.stunting) : null,
+          Wasted: sampleSize ? Number(item.wasting) : null,
+          sampleSize,
+        };
+      });
     }
     // Return empty array when no data
     return [];
@@ -621,8 +623,8 @@ export default function DashboardPage() {
           <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
             {/* Malnutrition Trend Chart */}
             <div className="admin-glass-panel p-5 flex flex-col h-[340px]">
-              <h3 className="text-sm font-extrabold text-slate-800 tracking-tight mb-3 border-b border-slate-150 pb-2.5">
-                📈 Malnutrition Trend (6 Months)
+                <h3 className="text-sm font-extrabold text-slate-800 tracking-tight mb-3 border-b border-slate-150 pb-2.5">
+                📈 Monthly Malnutrition Trend (12 Months)
               </h3>
               <div className="flex-1 min-h-0 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -630,7 +632,14 @@ export default function DashboardPage() {
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
                     <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                    <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }} />
+                    <Tooltip
+                      labelFormatter={(label: any, payload: any[]) => {
+                        const sampleSize = Number(payload?.[0]?.payload?.sampleSize || 0);
+                        return sampleSize ? `${label} · ${sampleSize} children assessed` : `${label} · No measurements`;
+                      }}
+                      formatter={(value: any, name: any) => [value == null ? "No data" : `${Number(value).toFixed(1)}%`, name]}
+                      contentStyle={{ fontSize: 11, borderRadius: 8 }}
+                    />
                     <Legend />
                     <Line type="monotone" dataKey="Underweight" stroke="#fbbf24" strokeWidth={2.5} dot={{ r: 4 }} />
                     <Line type="monotone" dataKey="Stunted" stroke="#f97316" strokeWidth={2.5} dot={{ r: 4 }} />
@@ -894,17 +903,14 @@ export default function DashboardPage() {
               isLoading={superAdminProgramsQuery.isLoading}
             />
 
-            {/* City-Wide AI Strategic Analysis Widget */}
-            <div className="border-t-2 border-indigo-100 pt-6 mt-6">
-              <div className="flex items-center gap-3 mb-4">
-                <Brain className="h-5 w-5 text-indigo-600" />
-                <h3 className="text-lg font-black text-slate-900 uppercase tracking-wider">AI Insights & Strategic Recommendations</h3>
-              </div>
-              <SuperAdminAIInsightsWidget 
-                data={aiInsightsQuery.data}
-                isLoading={aiInsightsQuery.isLoading}
-              />
-            </div>
+            {/* City-wide Decision Support mirrors the barangay layout while using aggregate city data. */}
+            <SuperAdminDecisionSupport
+              data={aiInsightsQuery.data}
+              isLoading={aiInsightsQuery.isLoading}
+              isRefreshing={aiInsightsQuery.isFetching}
+              updatedAt={aiInsightsQuery.dataUpdatedAt}
+              onRefresh={() => { void aiInsightsQuery.refetch(); }}
+            />
           </div>
         </div>
       )}

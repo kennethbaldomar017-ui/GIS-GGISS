@@ -37,9 +37,9 @@ async def log_case_activity(
 ):
     """Log case-related activity for audit trail"""
     await log_activity(
-        db, 
-        user_id, 
-        "case_management" if not user_id else ActivityLogType.other,
+        db,
+        user_id,
+        action,
         "malnutrition_cases",
         str(case_id) if case_id else None,
         details or {},

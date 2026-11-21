@@ -3,7 +3,7 @@ title GIS-HMS Backend Server
 echo Starting GIS-HMS Backend Server...
 echo.
 
-cd /d "%~dp0backend"
+cd /d "%~dp0..\backend"
 
 REM Start the backend server with the project environment when available
 if exist "%~dp0..\.venv\Scripts\python.exe" (

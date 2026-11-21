@@ -1,15 +1,22 @@
 "use client";
 import "@/styles/admin.css";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Panel } from "@/components/ui/Panel";
-import { Search, ChevronDown, Check, FileText, Calendar, Plus, RefreshCw, ArrowUpRight, ArrowDownRight, UserCheck } from "lucide-react";
+import { Search, ChevronDown, ChevronLeft, ChevronRight, Check, FileText, Calendar, Plus, RefreshCw, ArrowUpRight, ArrowDownRight, UserCheck } from "lucide-react";
+
+const LOGS_PER_PAGE = 10;
 
 export default function LogsPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, category]);
 
   const logs = useQuery({
     queryKey: ["logs"],
@@ -86,6 +93,22 @@ export default function LogsPage() {
         icon: <Plus className="h-4.5 w-4.5 text-green-500" />,
         iconBg: "bg-green-100 border-green-200",
       },
+      login: {
+        title: "Signed in",
+        desc: "User authenticated to the system",
+        badge: "authentication",
+        badgeColor: "bg-slate-50 text-slate-700 border-slate-100",
+        icon: <UserCheck className="h-4.5 w-4.5 text-slate-500" />,
+        iconBg: "bg-slate-100 border-slate-200",
+      },
+      logout: {
+        title: "Signed out",
+        desc: "User ended their system session",
+        badge: "authentication",
+        badgeColor: "bg-slate-50 text-slate-700 border-slate-100",
+        icon: <UserCheck className="h-4.5 w-4.5 text-slate-500" />,
+        iconBg: "bg-slate-100 border-slate-200",
+      },
     };
   }, []);
 
@@ -95,7 +118,18 @@ export default function LogsPage() {
     return list.filter((log: any) => {
       // Category filter
       const mapped = (logMap as any)[log.action];
-      const logBadge = mapped ? mapped.badge : "system";
+      const resource = (log.resource_type || "").toLowerCase();
+      const logBadge = mapped ? mapped.badge
+        : log.action === "login" || log.action === "logout" ? "authentication"
+        : resource.includes("child") || resource.includes("measurement") ? "data entry"
+        : resource.includes("referral") ? "referral"
+        : resource.includes("alert") ? "alert"
+        : resource.includes("report") ? "report"
+        : resource.includes("import") ? "import"
+        : resource.includes("program") || resource.includes("participant") ? "program"
+        : resource.includes("visit") ? "home visit"
+        : resource.includes("user") ? "user"
+        : "system";
       if (category !== "all" && logBadge !== category) return false;
 
       // Search query filter
@@ -110,6 +144,13 @@ export default function LogsPage() {
       return true;
     });
   }, [logs.data, search, category, logMap]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredLogs.length / LOGS_PER_PAGE));
+  const safePage = Math.min(currentPage, pageCount);
+  const visibleLogs = filteredLogs.slice(
+    (safePage - 1) * LOGS_PER_PAGE,
+    safePage * LOGS_PER_PAGE,
+  );
 
   // Format date helper
   function formatLogDate(dateStr: string) {
@@ -167,6 +208,11 @@ export default function LogsPage() {
               <option value="alert">Alerts</option>
               <option value="report">Reports</option>
               <option value="import">Imports</option>
+              <option value="program">Programs</option>
+              <option value="home visit">Home Visits</option>
+              <option value="user">User management</option>
+              <option value="system">Other system changes</option>
+              <option value="authentication">Sign-ins and sign-outs</option>
             </select>
           </label>
         </div>
@@ -184,12 +230,18 @@ export default function LogsPage() {
           <div className="py-8 text-center text-slate-500 italic">No activity logs match the filters.</div>
         ) : (
           <div className="relative admin-timeline-line ml-4.5 space-y-6">
-            {filteredLogs.map((log: any) => {
+            {visibleLogs.map((log: any) => {
               // Map log type details
               const mapped = (logMap as any)[log.action] || {
                 title: log.action.replace(/_/g, " ").toLowerCase(),
-                desc: `Performed operations on ${log.resource_type || "system"}`,
-                badge: "system",
+                desc: log.details?.changed_fields?.length
+                  ? `${log.resource_type?.replace(/_/g, " ") || "System"} updated · changed ${log.details.changed_fields.map((field: string) => field.replace(/_/g, " ")).join(", ")}`
+                  : `${log.action.split("_")[0]?.toLowerCase() || "Updated"} ${log.resource_type?.replace(/_/g, " ") || "system"} record`,
+                badge: (log.resource_type || "").toLowerCase().includes("child") || (log.resource_type || "").toLowerCase().includes("measurement") ? "data entry"
+                  : (log.resource_type || "").toLowerCase().includes("program") ? "program"
+                  : (log.resource_type || "").toLowerCase().includes("visit") ? "home visit"
+                  : (log.resource_type || "").toLowerCase().includes("user") ? "user"
+                  : "system",
                 badgeColor: "bg-slate-50 text-slate-700 border-slate-100",
                 icon: <RefreshCw className="h-4 w-4 text-slate-500" />,
                 iconBg: "bg-slate-100 border-slate-200",
@@ -199,7 +251,7 @@ export default function LogsPage() {
               const userObj = usersQuery.data?.find((u: any) => u.id === log.user_id);
               const username = userObj ? userObj.username : "System";
               const userRole = userObj ? userObj.role.replace(/_/g, " ") : "Admin";
-              const brgy = barangaysQuery.data?.find((b: any) => b.id === userObj?.barangay_id);
+              const brgy = barangaysQuery.data?.find((b: any) => b.id === (log.barangay_id || userObj?.barangay_id));
               const brgyName = brgy ? brgy.name : "City Health Office";
 
               return (
@@ -229,6 +281,37 @@ export default function LogsPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {filteredLogs.length > 0 && (
+          <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-500">
+              Showing {(safePage - 1) * LOGS_PER_PAGE + 1}–{Math.min(safePage * LOGS_PER_PAGE, filteredLogs.length)} of {filteredLogs.length} activities
+            </p>
+            {pageCount > 1 && (
+              <nav aria-label="Activity log pages" className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  disabled={safePage === 1}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Previous
+                </button>
+                <span aria-live="polite" className="min-w-20 text-center text-sm font-semibold text-slate-600">
+                  Page {safePage} of {pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))}
+                  disabled={safePage === pageCount}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next <ChevronRight className="h-4 w-4" />
+                </button>
+              </nav>
+            )}
           </div>
         )}
       </div>

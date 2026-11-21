@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 from sqlalchemy import select, func, and_, desc
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from uuid import UUID
 from typing import Optional
 
@@ -310,6 +310,7 @@ async def create_program_session(
             session_id=session.id,
             child_id=participant_data.child_id,
             attended=participant_data.attended,
+            attended_at=datetime.now(timezone.utc) if participant_data.attended else None,
             notes=participant_data.notes
         )
         db.add(participant)
@@ -412,6 +413,7 @@ async def update_program_session(
                 session_id=session_id,
                 child_id=participant_data.child_id,
                 attended=participant_data.attended,
+                attended_at=datetime.now(timezone.utc) if participant_data.attended else None,
                 notes=participant_data.notes
             )
             db.add(participant)

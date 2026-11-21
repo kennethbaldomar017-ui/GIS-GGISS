@@ -40,7 +40,7 @@ export default function PurokManagementPage() {
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [yearFilter, setYearFilter] = useState(new Date().getFullYear());
+  const [yearFilter, setYearFilter] = useState(2025);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>("list");
   const [showArchiveModal, setShowArchiveModal] = useState<string | null>(null);
@@ -56,6 +56,18 @@ export default function PurokManagementPage() {
 
   // Calculate barangayId early, before it's used in queries
   const barangayId = isSuper ? barangayFilter || undefined : user?.barangay_id;
+
+  const assessmentYearsQ = useQuery({
+    queryKey: ["purok-assessment-years", user?.id, barangayId],
+    queryFn: () => api.get("/api/purok-monitoring/years", { params: barangayId ? { barangay_id: barangayId } : {} }).then(r => r.data as number[]),
+    enabled: !!user,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  useEffect(() => {
+    const years: number[] = assessmentYearsQ.data || [];
+    if (years.length && !years.includes(yearFilter)) setYearFilter(years[0]);
+  }, [assessmentYearsQ.data, yearFilter]);
 
   const puroksQ = useQuery({
     queryKey: ["puroks", "archived"],
@@ -309,9 +321,7 @@ export default function PurokManagementPage() {
       <Panel title="Purok List" action={
         <div className="flex gap-2 items-center flex-wrap">
           <select className="admin-interactive-input text-xs rounded px-2 py-1 bg-white font-semibold" value={yearFilter} onChange={e => setYearFilter(Number(e.target.value))} title="Filter by Year">
-            <option value={2024}>📅 2024</option>
-            <option value={2025}>📅 2025</option>
-            <option value={2026}>📅 2026</option>
+            {(assessmentYearsQ.data || []).length ? (assessmentYearsQ.data || []).map((year: number) => <option key={year} value={year}>📅 {year}</option>) : <option value={yearFilter} disabled>{assessmentYearsQ.isLoading ? "Loading years…" : assessmentYearsQ.isError ? "Assessment years unavailable" : "No assessment years"}</option>}
           </select>
           <select className="admin-interactive-input text-xs rounded px-2 py-1 bg-white font-semibold" value={riskFilter} onChange={e => setRiskFilter(e.target.value)}>
             <option value="all">All Risk</option>
@@ -453,7 +463,7 @@ export default function PurokManagementPage() {
                         {(selectedChildrenQ.data || []).slice(0, 5).length === 0 ? <p className="text-xs text-slate-400">No children data</p> : (selectedChildrenQ.data || []).slice(0, 5).map((c: any) => (
                           <div key={c.id} className="flex items-start gap-2 text-xs">
                             <Users className="h-3 w-3 text-slate-400 mt-0.5 shrink-0" />
-                            <div className="min-w-0"><p className="font-semibold text-slate-700 truncate">{c.name}</p><p className="text-slate-450 font-medium">{c.sex} &middot; {c.age}</p></div>
+                            <div className="min-w-0"><p className="font-semibold text-slate-700 truncate">{c.name}</p><p className="text-slate-450 font-medium">{c.sex} &middot; {c.age_months == null ? "Age unavailable—check birth date" : `Current age: ${c.age_months} months`}</p></div>
                           </div>
                         ))}
                       </div>
@@ -496,7 +506,7 @@ export default function PurokManagementPage() {
                     <table className="admin-table text-left text-sm">
                       <thead><tr>
                         <th className="admin-table-header text-left pl-4">Name</th>
-                        <th className="admin-table-header text-left">Age</th>
+                        <th className="admin-table-header text-left">Current age</th>
                         <th className="admin-table-header text-left">Sex</th>
                         <th className="admin-table-header text-left">Status</th>
                         <th className="admin-table-header text-left pr-4">Latest Assessment</th>
@@ -505,10 +515,17 @@ export default function PurokManagementPage() {
                         {(selectedChildrenQ.data || []).length === 0 ? <tr><td colSpan={5} className="py-6 text-center text-slate-400 font-medium">No children</td></tr> : (selectedChildrenQ.data || []).map((c: any) => (
                           <tr key={c.id} className="admin-table-row">
                             <td className="admin-table-cell pl-4 font-semibold text-slate-800">{c.name}</td>
-                            <td className="admin-table-cell font-medium text-slate-700">{c.age}</td>
+                            <td className="admin-table-cell font-medium text-slate-700">{c.age_months == null ? "Check birth date" : `${c.age_months} months`}</td>
                             <td className="admin-table-cell capitalize font-medium">{c.sex}</td>
                             <td className="admin-table-cell"><Badge tone={c.nutritional_status === "normal" ? "success" : c.nutritional_status === "moderate_acute_malnutrition" || c.nutritional_status === "underweight" ? "warning" : "error"}>{c.nutritional_status}</Badge></td>
-                            <td className="admin-table-cell pr-4 text-xs text-slate-500 font-bold">{c.latest_assessment ? new Date(c.latest_assessment).toLocaleDateString() : "N/A"}</td>
+                            <td className="admin-table-cell pr-4 text-xs text-slate-500 font-bold">
+                              {c.latest_assessment ? <>
+                                <span>{new Date(c.latest_assessment).toLocaleDateString()}</span>
+                                {c.measurement_age_months != null && <span className="block font-normal">Age at assessment: {c.measurement_age_months} months</span>}
+                                {c.measurement_age_issue && <span className="block text-red-700">DOB/measurement date conflict—verify record</span>}
+                                {c.measurement_age_days != null && c.measurement_age_days > 30 && <span className="block text-red-700">Assessment data is stale ({c.measurement_age_days} days old)</span>}
+                              </> : "N/A"}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

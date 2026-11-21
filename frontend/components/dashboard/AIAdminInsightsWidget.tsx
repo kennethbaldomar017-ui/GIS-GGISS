@@ -12,9 +12,12 @@ interface AtRiskChild {
   risk_level: "high" | "moderate";
   risk_factors: string[];
   status: string;
-  waz: number;
-  haz: number;
-  whz: number;
+  waz: number | null;
+  haz: number | null;
+  whz: number | null;
+  waz_status?: string;
+  haz_status?: string;
+  whz_status?: string;
   last_measured: string;
 }
 
@@ -213,15 +216,15 @@ export function AIAdminInsightsWidget({
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
                   <div className="bg-slate-50 rounded p-2">
                     <p className="text-[10px] font-bold text-slate-600 uppercase">WAZ</p>
-                    <p className="text-sm font-black text-slate-900">{child.waz.toFixed(2)}</p>
+                    <p className="text-sm font-black text-slate-900">{child.waz_status?.replace(/_/g, " ") || "—"}</p>
                   </div>
                   <div className="bg-slate-50 rounded p-2">
                     <p className="text-[10px] font-bold text-slate-600 uppercase">HAZ</p>
-                    <p className="text-sm font-black text-slate-900">{child.haz.toFixed(2)}</p>
+                    <p className="text-sm font-black text-slate-900">{child.haz_status?.replace(/_/g, " ") || "—"}</p>
                   </div>
                   <div className="bg-slate-50 rounded p-2">
                     <p className="text-[10px] font-bold text-slate-600 uppercase">WHZ</p>
-                    <p className="text-sm font-black text-slate-900">{child.whz.toFixed(2)}</p>
+                    <p className="text-sm font-black text-slate-900">{child.whz_status?.replace(/_/g, " ") || "—"}</p>
                   </div>
                 </div>
 

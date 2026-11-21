@@ -24,6 +24,7 @@ from ..services.opt_plus_calculations import (
     adjust_height_for_position,
     calculate_full_opt_plus_assessment
 )
+from ..services.alerts import alerts_for_measurement
 from ..services.three_tier_alerts import (
     generate_comprehensive_alert,
     generate_all_barangay_alerts,
@@ -1096,6 +1097,8 @@ async def import_measurements(
                 )
                 
                 db.add(measurement)
+                await db.flush()
+                db.add_all(alerts_for_measurement(child, measurement))
                 imported_count += 1
                 
                 # Track imported record for response

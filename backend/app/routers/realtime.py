@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta
 from uuid import UUID
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import APIRouter, Depends
 from ..database import get_db
 from ..middleware.rbac import get_current_user
-from ..models import ActivityLog, Alert, NutritionProgram, User, Barangay, Purok
+from ..models import ActivityLog, Alert, Child, NutritionProgram, ProgramSession, User, Barangay, Purok
 from ..services.websocket import manager
 
 router = APIRouter(prefix="/api/realtime", tags=["realtime"])
@@ -13,50 +14,102 @@ router = APIRouter(prefix="/api/realtime", tags=["realtime"])
 
 @router.get("/activities")
 async def realtime_activities(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    """Get recent activity log entries for real-time monitoring"""
+    """Get current program activity and recently recorded program sessions"""
     try:
         since = datetime.utcnow() - timedelta(hours=24)
-        stmt = select(ActivityLog).where(ActivityLog.created_at >= since)
+        # This feed is about programs, not generic audit events such as logins.
+        # Show currently active programs even if they were created more than a
+        # day ago, plus sessions recorded in the last 24 hours.
+        programs_stmt = (
+            select(NutritionProgram)
+            .options(
+                selectinload(NutritionProgram.creator),
+                selectinload(NutritionProgram.purok),
+            )
+            .where(NutritionProgram.status == "active")
+        )
         if user.role.value != "super_admin" and user.barangay_id:
-            stmt = stmt.where(ActivityLog.barangay_id == user.barangay_id)
-        stmt = stmt.order_by(ActivityLog.created_at.desc()).limit(50)
-        rows = list((await db.scalars(stmt)).all())
-        return [
+            programs_stmt = programs_stmt.join(
+                Purok, Purok.id == NutritionProgram.purok_id
+            ).where(Purok.barangay_id == user.barangay_id)
+        programs = list((await db.scalars(
+            programs_stmt.order_by(NutritionProgram.updated_at.desc()).limit(50)
+        )).all())
+
+        sessions_stmt = (
+            select(ProgramSession)
+            .join(NutritionProgram, NutritionProgram.id == ProgramSession.program_id)
+            .join(Purok, Purok.id == ProgramSession.purok_id)
+            .options(
+                selectinload(ProgramSession.program),
+                selectinload(ProgramSession.conductor),
+                selectinload(ProgramSession.purok),
+            )
+            .where(ProgramSession.created_at >= since)
+        )
+        if user.role.value != "super_admin" and user.barangay_id:
+            sessions_stmt = sessions_stmt.where(Purok.barangay_id == user.barangay_id)
+        sessions = list((await db.scalars(
+            sessions_stmt.order_by(ProgramSession.created_at.desc()).limit(50)
+        )).all())
+
+        activities = [
             {
-                "id": str(r.id),
-                "type": r.action_type.value if hasattr(r.action_type, "value") else "activity",
-                "user": r.user.username if r.user else "System",
-                "action": r.action,
-                "details": r.details.get("description", r.action) if isinstance(r.details, dict) else str(r.details),
-                "timestamp": r.created_at.isoformat() if r.created_at else datetime.utcnow().isoformat(),
-                "location": r.barangay.name if r.barangay else None,
+                "id": f"program-{program.id}",
+                "type": "program",
+                "user": program.creator.username if program.creator else "System",
+                "action": f"Active program: {program.name}",
+                "details": f"{program.program_type} · {program.frequency.value if hasattr(program.frequency, 'value') else program.frequency}",
+                "timestamp": (program.updated_at or program.created_at or datetime.utcnow()).isoformat(),
+                "location": program.purok.name if program.purok else None,
             }
-            for r in rows
+            for program in programs
         ]
+        activities.extend(
+            {
+                "id": f"session-{session.id}",
+                "type": "program",
+                "user": session.conductor.username if session.conductor else "System",
+                "action": f"Program session: {session.program.name if session.program else 'Nutrition program'}",
+                "details": f"{session.total_participants or 0} participants · {session.session_date.date().isoformat()}",
+                "timestamp": (session.created_at or session.session_date or datetime.utcnow()).isoformat(),
+                "location": session.location or (session.purok.name if session.purok else None),
+            }
+            for session in sessions
+        )
+        activities.sort(key=lambda activity: activity["timestamp"], reverse=True)
+        return activities[:50]
     except Exception as e:
         print(f"Error fetching realtime activities: {e}")
-        return []
+        from fastapi import HTTPException
+        raise HTTPException(status_code=500, detail="Unable to load recent activity") from e
 
 
 @router.get("/status")
 async def realtime_status(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     """Get real-time system status including WebSocket connection metrics"""
     try:
-        # Optimized queries - run in parallel where possible
-        online_users = await db.scalar(select(func.count(User.id)).where(User.is_active == True)) or 0
-        active_alerts = await db.scalar(select(func.count(Alert.id)).where(Alert.is_resolved == False)) or 0
-        active_programs = await db.scalar(
-            select(func.count(NutritionProgram.id)).where(NutritionProgram.status == "active")
-        ) or 0
-        recent_activities = await db.scalar(
-            select(func.count(ActivityLog.id)).where(ActivityLog.created_at >= datetime.utcnow() - timedelta(hours=1))
-        ) or 0
-        
         # Get WebSocket statistics
         ws_stats = manager.get_stats()
+        recent_activity_query = select(func.count(ActivityLog.id)).where(
+            ActivityLog.created_at >= datetime.utcnow() - timedelta(hours=1)
+        )
+        alert_query = select(func.count(Alert.id)).where(Alert.is_resolved == False)
+        program_query = select(func.count(NutritionProgram.id)).where(NutritionProgram.status == "active")
+        if user.role.value != "super_admin" and user.barangay_id:
+            recent_activity_query = recent_activity_query.where(ActivityLog.barangay_id == user.barangay_id)
+            alert_query = alert_query.join(Child, Child.id == Alert.child_id).where(
+                Child.barangay_id == user.barangay_id
+            )
+            program_query = program_query.join(
+                Purok, Purok.id == NutritionProgram.purok_id
+            ).where(Purok.barangay_id == user.barangay_id)
+        active_alerts = await db.scalar(alert_query) or 0
+        active_programs = await db.scalar(program_query) or 0
+        recent_activities = await db.scalar(recent_activity_query) or 0
         
         return {
-            "online_users": online_users,
+            "connected_clients": ws_stats.get("active_connections", 0),
             "active_activities": recent_activities,
             "ongoing_programs": active_programs,
             "pending_alerts": active_alerts,
@@ -72,7 +125,7 @@ async def realtime_status(db: AsyncSession = Depends(get_db), user: User = Depen
     except Exception as e:
         print(f"Error fetching realtime status: {e}")
         return {
-            "online_users": 0,
+            "connected_clients": 0,
             "active_activities": 0,
             "ongoing_programs": 0,
             "pending_alerts": 0,

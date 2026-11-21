@@ -1,4 +1,5 @@
 from uuid import UUID
+from datetime import date
 import json
 from pathlib import Path
 from shapely.geometry import shape, Point
@@ -10,12 +11,18 @@ from ..middleware.rbac import get_current_user
 from ..models import Alert, Barangay, Child, Purok, User
 from ..routers.barangays import feature
 from ..services.analytics import latest_measurements, EXCLUDED_BARANGAYS
-from ..utils.who_zscore import calculate_prevalence
+from ..utils.who_zscore import calculate_prevalence, classify_risk_level
 from sqlalchemy.orm import selectinload
-from ..routers.children import age_months
 
 
 router = APIRouter(prefix="/api/maps", tags=["maps"])
+
+
+def current_age_months(birth_date):
+    today = date.today()
+    if birth_date > today:
+        return None
+    return (today.year - birth_date.year) * 12 + today.month - birth_date.month - (today.day < birth_date.day)
 
 
 # Default coordinates used by imported seed data (Butuan City center). These
@@ -235,10 +242,10 @@ def map_statistics(measurements):
     other = len(measurements) - severe - moderate - normal
     count = severe + moderate
     total = prevalence["sample_size"]
-    rate = round(count / total * 100, 1) if total else 0
     return {
-        "risk_level": "critical" if rate >= 30 else "high" if rate >= 15 else "low",
-        "prevalence_rate": rate,
+        # Match the Barangay Management & Monitoring classification and rate.
+        "risk_level": classify_risk_level(prevalence) if total else "low",
+        "prevalence_rate": prevalence["wasting_rate"],
         "wasting_rate": prevalence["wasting_rate"],
         "stunting_rate": prevalence["stunting_rate"],
         "underweight_rate": prevalence["underweight_rate"],
@@ -301,7 +308,10 @@ async def barangay_choropleth(barangay_name: str | None = None, db: AsyncSession
     ids = [b.id for b in barangays]
     measurements_by_barangay = {}
     measurements_by_purok = {}
-    for measurement in await latest_measurements(db, scope):
+    # Match the monitoring page's default reporting year. The available dataset
+    # is from 2025, so older records must not be carried forward as 2025 status.
+    measurement_year = 2025
+    for measurement in await latest_measurements(db, scope, measurement_year):
         measurements_by_barangay.setdefault(measurement.child.barangay_id, []).append(measurement)
         measurements_by_purok.setdefault(measurement.child.purok_id, []).append(measurement)
     alert_rows = await db.execute(
@@ -375,7 +385,9 @@ async def child_markers(barangay_id: UUID | None = None, status_filter: str | No
             "lat": coords[0],
             "lng": coords[1],
             "overall_status": status,
-            "age_months": latest.age_in_months if latest else age_months(c.birth_date),
+            "age_months": current_age_months(c.birth_date),
+            "measurement_age_months": latest.age_in_months if latest and latest.measurement_date >= c.birth_date else None,
+            "measurement_age_issue": bool(latest and latest.measurement_date < c.birth_date),
             "last_measured": latest.measurement_date if latest else None
         })
     return out

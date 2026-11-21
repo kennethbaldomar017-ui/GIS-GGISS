@@ -60,7 +60,7 @@ export default function MapPage() {
   const [showFacilities, setShowFacilities] = useState(true);
   const [showPredictions, setShowPredictions] = useState(false);
   const [heatmapColorMode, setHeatmapColorMode] = useState<"red-yellow-green" | "blue-purple" | "fire" | "ocean" | "cool">("red-yellow-green");
-  const [heatmapOn, setHeatmapOn] = useState(false);
+  const [heatmapOn, setHeatmapOn] = useState(true);
   const [choroplethOn, setChoroplethOn] = useState(false);
   const [currentTileLayer, setCurrentTileLayer] = useState<string>("Default");
 

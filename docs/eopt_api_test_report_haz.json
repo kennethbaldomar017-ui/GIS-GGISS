@@ -1,0 +1,47 @@
+{
+  "suite": "e-OPT Plus measurement preview API boundary checks",
+  "timestamp_utc": "2026-11-13T08:37:53.089502+00:00",
+  "endpoint": "/api/measurements/preview",
+  "reference": "V1EOPT TOOL JANUARY 2025.xlsx",
+  "data": "Synthetic values derived from the supplied reference thresholds; no child records used.",
+  "persistence": "Preview endpoint; no database writes.",
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "results": [
+    {
+      "case": "HAZ boundary: severely_stunted",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "severely_stunted",
+      "actual": "severely_stunted",
+      "z_scores_null": true
+    },
+    {
+      "case": "HAZ boundary: stunted",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "stunted",
+      "actual": "stunted",
+      "z_scores_null": true
+    },
+    {
+      "case": "HAZ boundary: normal",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "normal",
+      "actual": "normal",
+      "z_scores_null": true
+    },
+    {
+      "case": "HAZ above normal boundary: tall",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "tall",
+      "actual": "tall",
+      "z_scores_null": true
+    }
+  ]
+}

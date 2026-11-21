@@ -16,51 +16,53 @@ export default function AnalyticsPage() {
   const [selectedYear, setSelectedYear] = useState<number>(2025); // Default to 2025 where data exists
 
   // Real-time queries with 10-second refresh interval and year filtering
-  const summary = useQuery({
-    queryKey: ["analytics-summary", selectedYear],
-    queryFn: () => api.get(`/api/dashboard/summary?year=${selectedYear}`).then((r) => r.data),
-    refetchInterval: 10000, // 10 seconds - Real-time
-    refetchOnWindowFocus: true,
-    staleTime: 5000, // 5 seconds
-  });
-
   const childMonitoring = useQuery({
-    queryKey: ["child-monitoring", selectedYear],
-    queryFn: () => api.get(`/api/dashboard/child-monitoring?year=${selectedYear}`).then((r) => r.data),
+    queryKey: ["analytics-child-monitoring", "detailed", user?.role, selectedYear],
+    queryFn: () => api.get(
+      user?.role === "super_admin"
+        ? `/api/dashboard/superadmin/child-monitoring-overview?year=${selectedYear}`
+        : `/api/dashboard/admin/child-monitoring?year=${selectedYear}`
+    ).then((r) => r.data),
+    enabled: !!user?.role,
     refetchInterval: 10000, // 10 seconds - Real-time
     refetchOnWindowFocus: true,
     staleTime: 5000,
   });
 
+  const trendQuery = useQuery({
+    // Version the cache after switching this chart from carried-forward
+    // snapshots to actual month-specific assessments.
+    queryKey: ["analytics-prevalence-trend", "monthly-v2", user?.role, selectedYear],
+    queryFn: () => api.get(`/api/dashboard/prevalence-trend?months=12&year=${selectedYear}`).then((r) => r.data),
+    enabled: !!user?.role,
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
+  });
+
   // Manual refresh handler
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    await Promise.all([
-      summary.refetch(),
-      childMonitoring.refetch(),
-    ]);
-    setIsRefreshing(false);
+    try {
+      await Promise.all([childMonitoring.refetch(), trendQuery.refetch()]);
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
-  // Malnutrition Trend Data (static for now, could be made real-time with historical API data)
-  const trendData = [
-    { month: "Dec", Underweight: 480, Stunted: 520, Wasted: 250 },
-    { month: "Jan", Underweight: 460, Stunted: 505, Wasted: 230 },
-    { month: "Feb", Underweight: 430, Stunted: 495, Wasted: 210 },
-    { month: "Mar", Underweight: 445, Stunted: 512, Wasted: 220 },
-    { month: "Apr", Underweight: 420, Stunted: 490, Wasted: 205 },
-    { month: "May", Underweight: 412, Stunted: 487, Wasted: 198 }
-  ];
-
-  // Line Chart Data: 3-Month Forecast (Confidence limits)
-  const forecastData = [
-    { name: "Mar", actual: 18.0 },
-    { name: "Apr", actual: 17.2 },
-    { name: "May", actual: 16.5, forecast: 16.5, upper: 16.5, lower: 16.5 },
-    { name: "Jun", forecast: 15.8, upper: 16.9, lower: 14.7 },
-    { name: "Jul", forecast: 15.0, upper: 16.5, lower: 13.5 },
-    { name: "Aug", forecast: 14.2, upper: 16.2, lower: 12.2 }
-  ];
+  const trendData = useMemo(() => (trendQuery.data || []).map((item: any) => {
+    const sampleSize = Number(item.sample_size || 0);
+    return {
+      month: item.month,
+      Underweight: sampleSize ? Number(item.underweight || 0) : null,
+      Stunted: sampleSize ? Number(item.stunting || 0) : null,
+      Wasted: sampleSize ? Number(item.wasting || 0) : null,
+      malnutritionRate: sampleSize ? Number(item.malnutrition_rate || 0) : null,
+      sampleSize,
+      measurementCount: Number(item.measurement_count || 0),
+      monthNumber: Number(item.month_number || 0),
+    };
+  }), [trendQuery.data]);
+  const forecastData = useMemo(() => buildTrendProjection(trendData, selectedYear), [trendData, selectedYear]);
 
   // Show SuperAdmin Analytics if user is super_admin, otherwise show Admin Analytics
   const isSuperAdmin = user?.role === "super_admin";
@@ -74,7 +76,6 @@ export default function AnalyticsPage() {
         setExpandedForecast={setExpandedForecast}
         isRefreshing={isRefreshing}
         handleRefresh={handleRefresh}
-        summary={summary}
         childMonitoring={childMonitoring}
         trendData={trendData}
         forecastData={forecastData}
@@ -90,10 +91,41 @@ export default function AnalyticsPage() {
       setExpandedForecast={setExpandedForecast}
       isRefreshing={isRefreshing}
       handleRefresh={handleRefresh}
-      summary={summary}
       childMonitoring={childMonitoring}
       trendData={trendData}
       forecastData={forecastData}
     />
   );
+}
+
+function buildTrendProjection(trends: any[], year: number) {
+  const observed = trends.filter((point) => point.sampleSize > 0);
+  if (observed.length < 3) return [];
+
+  const history = observed.slice(-6);
+  const values = history.map((point) => point.malnutritionRate);
+  const monthOffsets = history.map((point) => point.monthNumber - 1);
+  const xMean = monthOffsets.reduce((sum, value) => sum + value, 0) / monthOffsets.length;
+  const yMean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const denominator = monthOffsets.reduce((sum, value) => sum + (value - xMean) ** 2, 0);
+  const slope = denominator ? values.reduce((sum, value, index) => sum + (monthOffsets[index] - xMean) * (value - yMean), 0) / denominator : 0;
+  const intercept = yMean - slope * xMean;
+  const last = history[history.length - 1];
+  const lastMonthOffset = monthOffsets[monthOffsets.length - 1];
+  const result = history.map((point, index) => ({
+    name: point.month,
+    actual: point.malnutritionRate,
+    forecast: index === history.length - 1 ? point.malnutritionRate : undefined,
+  }));
+
+  for (let step = 1; step <= 3; step += 1) {
+    const futureDate = new Date(year, last.monthNumber - 1 + step, 1);
+    const value = Math.max(0, Math.min(100, intercept + slope * (lastMonthOffset + step)));
+    result.push({
+      name: futureDate.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+      actual: undefined,
+      forecast: Number(value.toFixed(1)),
+    });
+  }
+  return result;
 }

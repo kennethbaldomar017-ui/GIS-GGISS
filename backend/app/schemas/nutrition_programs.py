@@ -6,7 +6,7 @@ from typing import Optional, List
 
 class ProgramParticipantIn(BaseModel):
     child_id: UUID
-    attended: bool = True
+    attended: bool = False
     notes: Optional[str] = None
 
 

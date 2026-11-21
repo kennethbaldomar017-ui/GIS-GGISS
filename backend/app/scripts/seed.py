@@ -1,16 +1,13 @@
 import asyncio
-import random
+import os
 import re
-from datetime import date, timedelta
 from sqlalchemy import select
 
 from app.database import AsyncSessionLocal, init_db
-from app.models import Alert, Barangay, Child, Measurement, Purok, Referral, User, NutritionProgram
-from app.models.entities import Priority, ReferralStatus, Sex, UserRole, ProgramFrequency, ProgramStatus
+from app.models import Barangay, Purok, User
+from app.models.entities import UserRole
 
-from app.services.alerts import alerts_for_measurement
 from app.utils.security import hash_password
-from app.utils.who_zscore import calculate_full_assessment
 
 
 BARANGAY_DATA = {
@@ -70,6 +67,7 @@ def polygon_for(lat: float, lng: float):
 async def main():
     print("Initializing DB...")
     await init_db()
+    reset_existing_db = os.getenv("HMS_RESET_DB", "").lower() == "true"
     
     from sqlalchemy import text
     from app.database import engine, Base
@@ -87,6 +85,11 @@ async def main():
                     should_drop = True
         except Exception as e:
             print(f"Error checking existing database: {e}")
+
+    if should_drop and not reset_existing_db:
+        print("Database already contains the super admin; refusing to erase existing records.")
+        print("Set HMS_RESET_DB=true only when you intend to reset a disposable database.")
+        return
 
     if should_drop:
         print("Existing database found. Dropping and recreating tables...")
@@ -131,83 +134,6 @@ async def main():
             email = f"{username}@gishms.local"
             db.add(User(username=username, email=email, password_hash=hash_password("Admin@123"), role=UserRole.admin, barangay_id=barangay.id))
         await db.flush()
-
-        all_puroks = list((await db.scalars(select(Purok))).all())
-        names = ["Ana", "Ben", "Carla", "Dino", "Ella", "Finn", "Gina", "Hugo", "Iris", "Joel"]
-        for i in range(50):
-            barangay, lat, lng = random.choice(barangays)
-            p = random.choice([x for x in all_puroks if x.barangay_id == barangay.id])
-            birth = date(2024, 1, 1) + timedelta(days=random.randint(180, 60 * 30))
-            child = Child(
-                full_name=f"{random.choice(names)} Sample {i+1}",
-                birth_date=birth,
-                sex=random.choice([Sex.male, Sex.female]),
-                guardian_name=f"Guardian {i+1}",
-                contact_number="09" + "".join(random.choice("0123456789") for _ in range(9)),
-                purok_id=p.id,
-                barangay_id=barangay.id,
-                latitude=lat + random.uniform(-0.005, 0.005),
-                longitude=lng + random.uniform(-0.005, 0.005),
-            )
-            db.add(child)
-            await db.flush()
-            for n in range(3):
-                # Create 2024 measurements: Sept, July, May 2024
-                mdate = date(2024, 9, 15) - timedelta(days=n * 60)
-                age = max(1, (mdate.year - birth.year) * 12 + mdate.month - birth.month)
-                malnourished = i % 5 == 0 or i % 3 == 0
-                height = 52 + age * 1.05 + random.uniform(-3, 3)
-                weight = 3.5 + age * 0.25 + random.uniform(-1, 1)
-                if malnourished:
-                    weight *= 0.72 if i % 5 == 0 else 0.84
-                assessment = calculate_full_assessment(child.sex.value, age, weight, height)
-                m = Measurement(child_id=child.id, measured_by=superadmin.id, measurement_date=mdate, age_in_months=age, weight_kg=round(weight, 2), height_cm=round(height, 1), muac_cm=round(random.uniform(10, 15), 1), **assessment)
-                db.add(m)
-                await db.flush()
-            for alert in alerts_for_measurement(child, m):
-                db.add(alert)
-                if alert.severity.value in {"critical", "high"}:
-                    db.add(Referral(child_id=child.id, referred_by=superadmin.id, referred_to="Cabadbaran City Health Office", reason=alert.message, status=ReferralStatus.pending, priority=Priority.urgent))
-        
-        # Seed some nutrition programs with different approval statuses
-        if puroks:
-            p1 = NutritionProgram(
-                name="Supplementary Feeding Program",
-                description="Daily supplementary feeding program for underweight children",
-                purok_id=puroks[0].id,
-                frequency=ProgramFrequency.weekly,
-                status=ProgramStatus.active,
-                government_funded=True,
-                budget_amount=50000.0,
-                created_by=superadmin.id,
-                approval_status="approved",
-                comments="Approved by City Nutrition Action Officer."
-            )
-            p2 = NutritionProgram(
-                name="Vitamin A Supplementation",
-                description="Semiannual Vitamin A supplementation capsule distribution",
-                purok_id=puroks[1].id,
-                frequency=ProgramFrequency.monthly,
-                status=ProgramStatus.active,
-                government_funded=False,
-                budget_amount=15000.0,
-                created_by=superadmin.id,
-                approval_status="pending"
-            )
-            p3 = NutritionProgram(
-                name="Barangay Milk Feeding",
-                description="Mass deworming and milk distribution for children",
-                purok_id=puroks[2].id,
-                frequency=ProgramFrequency.monthly,
-                status=ProgramStatus.active,
-                government_funded=True,
-                budget_amount=8000.0,
-                created_by=superadmin.id,
-                approval_status="revision",
-                comments="Please adjust the budget breakdown and target child list."
-            )
-            db.add_all([p1, p2, p3])
-            await db.flush()
 
         await db.commit()
 

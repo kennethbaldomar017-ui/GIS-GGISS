@@ -20,7 +20,7 @@ import {
 import { useAuthStore } from "@/store/auth";
 import PasswordConfirmModal from "@/components/admin/PasswordConfirmModal";
 
-type GateAction = "create" | "edit" | "reset" | "lock" | "unlock" | "delete";
+type GateAction = "create" | "edit" | "reset" | "lock" | "unlock" | "activate" | "delete";
 
 function isInvalidPassword(err: any): boolean {
   return err?.response?.status === 403 && err?.response?.data?.detail === "INVALID_PASSWORD";
@@ -39,7 +39,7 @@ export default function UsersPage() {
 
   const [search, setSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
-  const [tempPassword, setTempPassword] = useState<string | null>(null);
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
 
   // Step-up password gate: every sensitive action must pass this first.
@@ -55,7 +55,6 @@ export default function UsersPage() {
   const [form, setForm] = useState({
     username: "",
     email: "",
-    password: "Admin@123",
     role: "admin",
     barangay_id: "",
   });
@@ -81,15 +80,6 @@ export default function UsersPage() {
   const stats = useMemo(() => {
     const list = q.data || [];
     return { total: list.length, admins: list.filter((u: any) => u.role === "admin" && u.is_active).length, superAdmins: list.filter((u: any) => u.role === "super_admin").length, locked: list.filter((u: any) => u.account_status === "locked").length };
-  }, [q.data]);
-
-  // Barangays already occupied by an active admin — one admin per barangay.
-  const adminBarangayIds = useMemo(() => {
-    const taken = new Set<string>();
-    (q.data || []).forEach((u: any) => {
-      if (u.role === "admin" && u.is_active && u.barangay_id) taken.add(String(u.barangay_id));
-    });
-    return taken;
   }, [q.data]);
 
   // Only one active Super Admin is allowed.
@@ -123,11 +113,11 @@ export default function UsersPage() {
         barangay_id: form.role === "admin" && form.barangay_id ? form.barangay_id : undefined,
         current_password: authorizedPw,
       });
-      setForm({ username: "", email: "", password: "Admin@123", role: "admin", barangay_id: "" });
+      setForm({ username: "", email: "", role: "admin", barangay_id: "" });
       setShowAddForm(false);
       setAuthorizedPw("");
       q.refetch();
-      alert("User account created successfully!");
+      setEmailNotice(`Account created. Onboarding credentials were emailed to ${form.email}.`);
     } catch (err: any) {
       console.error(err);
       if (isInvalidPassword(err)) {
@@ -140,11 +130,10 @@ export default function UsersPage() {
           setAddError("A Super Admin account already exists. Only one Super Admin is allowed.");
           setForm((f) => ({ ...f, role: "admin", barangay_id: f.barangay_id }));
         } else {
-          setAddError("This barangay already has an active admin. Pick a different barangay, or deactivate the existing admin first.");
-          setForm((f) => ({ ...f, barangay_id: "" }));
+          setAddError(detail || "This account could not be created. Check the username, email, and barangay assignment.");
         }
       } else {
-        alert("Error creating user.");
+        alert(err?.response?.data?.detail || "Error creating user.");
       }
     }
   }
@@ -156,6 +145,7 @@ export default function UsersPage() {
     try {
       await api.put(`/api/users/${selectedUser.id}`, {
         ...editForm,
+        password: editForm.password || undefined,
         barangay_id: editForm.role === "admin" && editForm.barangay_id ? editForm.barangay_id : undefined,
         current_password: authorizedPw,
       });
@@ -177,8 +167,7 @@ export default function UsersPage() {
           setEditError("A Super Admin account already exists. Only one Super Admin is allowed.");
           setEditForm((f) => ({ ...f, role: "admin", barangay_id: "" }));
         } else {
-          setEditError("This barangay already has an active admin. Pick a different barangay, or deactivate the existing admin first.");
-          setEditForm((f) => ({ ...f, barangay_id: "" }));
+          setEditError(detail || "This account could not be updated. Check the username, email, and barangay assignment.");
         }
       } else {
         alert("Error updating user.");
@@ -189,7 +178,7 @@ export default function UsersPage() {
   // Reset Password — throws so the password gate can surface the error.
   async function handleResetPassword(userId: string, password: string) {
     const res = await api.post(`/api/users/${userId}/reset-password`, { current_password: password });
-    setTempPassword(res.data.temporary_password);
+    setEmailNotice(res.data.message);
     q.refetch();
   }
 
@@ -243,6 +232,8 @@ export default function UsersPage() {
       } else if (action === "lock") {
         await handleUpdateAccountStatus(target.id, "locked", password);
       } else if (action === "unlock") {
+        await handleUpdateAccountStatus(target.id, "active", password);
+      } else if (action === "activate") {
         await handleUpdateAccountStatus(target.id, "active", password);
       } else if (action === "delete") {
         await handleDeactivateUser(target.id, password);
@@ -393,7 +384,15 @@ export default function UsersPage() {
                         >
                           <Key className="h-3.5 w-3.5" />
                         </button>
-                        {acct === "locked" ? (
+                        {!u.is_active ? (
+                          <button
+                            onClick={() => setGate({ action: "activate", user: u })}
+                            className="admin-action-btn-secondary inline-flex p-1.5 rounded-lg text-green-600 hover:text-green-800"
+                            title="Reactivate Account"
+                          >
+                            <Unlock className="h-3.5 w-3.5" />
+                          </button>
+                        ) : acct === "locked" ? (
                           <button
                             onClick={() => setGate({ action: "unlock", user: u })}
                             className="admin-action-btn-secondary inline-flex p-1.5 rounded-lg text-green-600 hover:text-green-800"
@@ -568,7 +567,7 @@ export default function UsersPage() {
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Assign Barangay</label>
                   <p className="text-[11px] text-slate-400 mb-1.5">
-                    One active admin per barangay — occupied slots are disabled.
+                    More than one admin can be assigned to the same barangay.
                   </p>
                   <select
                     className="admin-interactive-input w-full rounded-lg px-3 py-2 text-xs bg-white text-slate-700"
@@ -580,15 +579,7 @@ export default function UsersPage() {
                     required
                   >
                     <option value="">Select a barangay</option>
-                    {barangays.data?.map((b: any) => {
-                      const taken = adminBarangayIds.has(String(b.id));
-                      return (
-                        <option key={b.id} value={b.id} disabled={taken}>
-                          {b.name}
-                          {taken ? " — already has an admin" : ""}
-                        </option>
-                      );
-                    })}
+                    {barangays.data?.map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
                   {addError && (
                     <p className="text-xs text-red-600 font-semibold mt-1.5" role="alert">
@@ -702,7 +693,7 @@ export default function UsersPage() {
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Assigned Barangay</label>
                   <p className="text-[11px] text-slate-400 mb-1.5">
-                    One active admin per barangay — the user&apos;s current barangay stays selectable.
+                    More than one admin can be assigned to the same barangay.
                   </p>
                   <select
                     className="admin-interactive-input w-full rounded-lg px-3 py-2 text-xs bg-white text-slate-700"
@@ -714,16 +705,7 @@ export default function UsersPage() {
                     required
                   >
                     <option value="">Select a barangay</option>
-                    {barangays.data?.map((b: any) => {
-                      const isOwn = String(b.id) === String(selectedUser?.barangay_id);
-                      const taken = !isOwn && adminBarangayIds.has(String(b.id));
-                      return (
-                        <option key={b.id} value={b.id} disabled={taken}>
-                          {b.name}
-                          {taken ? " — already has an admin" : ""}
-                        </option>
-                      );
-                    })}
+                    {barangays.data?.map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
                   {editError && (
                     <p className="text-xs text-red-600 font-semibold mt-1.5" role="alert">
@@ -754,17 +736,17 @@ export default function UsersPage() {
       )}
 
       {/* Reset Password Confirmation Modal */}
-      {tempPassword && (
+      {emailNotice && (
         <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="admin-modal-content relative w-full max-w-sm bg-white rounded-2xl border border-slate-100 shadow-2xl p-6 md:p-8 space-y-4">
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-black text-slate-800">Password Reset Success</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Temporary password generated</p>
+                <h3 className="text-base font-black text-slate-800">Account Email Sent</h3>
+                <p className="text-xs text-slate-400 mt-0.5">Credentials and next steps were sent by email.</p>
               </div>
               <button
                 type="button"
-                onClick={() => setTempPassword(null)}
+                onClick={() => setEmailNotice(null)}
                 className="p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-655 transition-colors"
               >
                 <X className="h-5 w-5" />
@@ -772,29 +754,14 @@ export default function UsersPage() {
             </div>
 
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <p className="text-xs text-slate-600 mb-2">Temporary password:</p>
-              <div className="flex items-center gap-2 bg-white border border-green-200 rounded-lg p-3">
-                <code className="flex-1 text-sm font-mono font-bold text-green-700">{tempPassword}</code>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(tempPassword);
-                    alert("Password copied to clipboard!");
-                  }}
-                  className="px-2 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-xs font-bold transition-colors"
-                >
-                  Copy
-                </button>
-              </div>
-              <p className="text-xs text-slate-50 mt-3">
-                ⚠️ User must change this password on first login. Share this password securely with the user.
-              </p>
+              <p className="text-sm font-semibold text-green-800">{emailNotice}</p>
+              <p className="text-xs text-green-700 mt-2">The temporary password is not displayed here. The user must change it and complete their profile before entering the dashboard.</p>
             </div>
 
             <div className="flex gap-2 justify-end pt-3">
               <button
                 type="button"
-                onClick={() => setTempPassword(null)}
+                onClick={() => setEmailNotice(null)}
                 className="admin-action-btn-secondary px-4 py-2 rounded-lg text-xs"
               >
                 Close
@@ -821,6 +788,8 @@ export default function UsersPage() {
             ? "Enter your password to lock this account"
             : gate?.action === "unlock"
             ? "Enter your password to unlock this account"
+            : gate?.action === "activate"
+            ? "Enter your password to reactivate this account"
             : "Enter your password to continue"
         }
         targetLabel={gate?.user?.username ?? "New user account"}
@@ -833,6 +802,8 @@ export default function UsersPage() {
             ? "Lock Account"
             : gate?.action === "unlock"
             ? "Unlock Account"
+            : gate?.action === "activate"
+            ? "Reactivate Account"
             : "Confirm"
         }
         danger={gate?.action === "delete" || gate?.action === "lock"}

@@ -31,10 +31,15 @@ interface DashboardSummary {
 }
 
 interface PrevalenceTrend {
-  period: string;
-  wasting_rate: number;
-  stunting_rate: number;
-  underweight_rate: number;
+  month: string;
+  month_number: number;
+  year: number;
+  measurement_count: number;
+  sample_size: number;
+  wasting: number | null;
+  stunting: number | null;
+  underweight: number | null;
+  malnutrition_rate: number | null;
   sam_count: number;
   mam_count: number;
 }
@@ -84,7 +89,7 @@ export function usePrevalenceTrend(
   months: number = 12
 ) {
   return useQuery({
-    queryKey: ["dashboard", "prevalence-trend", barangay_id, months],
+    queryKey: ["dashboard", "prevalence-trend", "monthly-v2", barangay_id, months],
     queryFn: async () => {
       const params = new URLSearchParams();
       params.append("months", String(months));
@@ -163,7 +168,7 @@ export function useDashboardComprehensive(
       gcTime: 10 * 60 * 1000,
     },
     {
-      queryKey: ["dashboard", "prevalence-trend", barangay_id, 12],
+      queryKey: ["dashboard", "prevalence-trend", "monthly-v2", barangay_id, 12],
       queryFn: async () => {
         const params = new URLSearchParams();
         params.append("months", String(12));

@@ -1,4 +1,5 @@
 from datetime import date
+from calendar import monthrange
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, func, and_, or_
@@ -7,11 +8,18 @@ from sqlalchemy.orm import selectinload
 from ..database import get_db
 from ..middleware.rbac import get_current_user, require_super_admin
 from ..models import Barangay, Child, Measurement, Purok, User, Alert, Report, NutritionProgram, ProgramSession
-from ..services.analytics import latest_measurements, summary_for_barangay, EXCLUDED_BARANGAYS
+from ..services.analytics import latest_measurements, summary_for_barangay, EXCLUDED_BARANGAYS, TARGET_AGE_MIN, TARGET_AGE_MAX
 from ..services.trend_analysis import analyze_prevalence_trend
 from ..utils.who_zscore import calculate_prevalence, classify_risk_level
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
+
+
+def age_in_months_on(birth_date: date, as_of: date) -> int | None:
+    """Return completed months of age on a specific date."""
+    if as_of < birth_date:
+        return None
+    return (as_of.year - birth_date.year) * 12 + as_of.month - birth_date.month - (as_of.day < birth_date.day)
 
 
 @router.get("/summary")
@@ -51,8 +59,10 @@ async def summary(
     all_meas_stmt = (
         select(Measurement)
         .join(Child, Child.id == Measurement.child_id)
+        .join(Barangay, Barangay.id == Child.barangay_id)
         .where(
             Child.is_active.is_(True),
+            ~Barangay.name.in_(EXCLUDED_BARANGAYS),
             Measurement.age_in_months >= 0,
             Measurement.age_in_months <= 59,
             Measurement.measurement_date.between(start_date, end_date)
@@ -98,29 +108,29 @@ async def summary(
             .where(func.date(NutritionProgram.created_at) == date.today())
         ) or 0
     
-    reports_today = await db.scalar(select(func.count(Report.id)).where(func.date(Report.generated_at) == date.today())) or 2
+    reports_today = await db.scalar(select(func.count(Report.id)).where(func.date(Report.generated_at) == date.today())) or 0
     
     # Barangays online and need attention calculation (super admin only)
-    barangays_online = 24
-    barangays_need_attention = 3
-    if not barangay_id:
-        # Check active alerts per barangay to count needing attention (BATCHED - no N+1)
-        brgys = (await db.scalars(select(Barangay).where(~Barangay.name.in_(EXCLUDED_BARANGAYS)))).all()
-        barangays_online = len(brgys)
-        
-        # Batch query: Get alert counts for all barangays in ONE query
-        alert_counts_stmt = (
-            select(Child.barangay_id, func.count(Alert.id).label("alert_count"))
-            .select_from(Alert)
-            .join(Child, Child.id == Alert.child_id)
-            .where(Alert.is_resolved.is_(False))
-            .group_by(Child.barangay_id)
-        )
-        alert_counts_rows = await db.execute(alert_counts_stmt)
-        alert_counts_map = {row[0]: row[1] for row in alert_counts_rows}
-        
-        # Count barangays with alerts
-        barangays_need_attention = len([b for b in brgys if alert_counts_map.get(b.id, 0) > 0])
+    barangay_scope_stmt = select(Barangay).where(~Barangay.name.in_(EXCLUDED_BARANGAYS))
+    if barangay_id:
+        barangay_scope_stmt = barangay_scope_stmt.where(Barangay.id == barangay_id)
+    brgys = (await db.scalars(barangay_scope_stmt)).all()
+    barangays_online = len(brgys)
+    alert_counts_stmt = (
+        select(Child.barangay_id, func.count(Alert.id).label("alert_count"))
+        .select_from(Alert)
+        .join(Child, Child.id == Alert.child_id)
+        .join(Barangay, Barangay.id == Child.barangay_id)
+        .where(Alert.is_resolved.is_(False), ~Barangay.name.in_(EXCLUDED_BARANGAYS))
+        .group_by(Child.barangay_id)
+    )
+    if year:
+        alert_counts_stmt = alert_counts_stmt.where(func.extract("year", Alert.created_at) == year)
+    if barangay_id:
+        alert_counts_stmt = alert_counts_stmt.where(Child.barangay_id == barangay_id)
+    alert_counts_rows = await db.execute(alert_counts_stmt)
+    alert_counts_map = {row[0]: row[1] for row in alert_counts_rows}
+    barangays_need_attention = sum(1 for barangay in brgys if alert_counts_map.get(barangay.id, 0) > 0)
         
     base_summary.update({
         "active_cases": active_cases,
@@ -132,12 +142,12 @@ async def summary(
         "barangays_need_attention": barangays_need_attention,
         
         # Add values directly to root summary for backward compat and clean display
-        # IMPORTANT: Use ALL measurement records (matching OPT+ tally) not just latest per child
-        "total_children": len(all_measurements),  # Total measurement records (OPT+ tally)
-        "normal_count": sum(1 for m in all_measurements if m.overall_status.value == "normal"),
-        "underweight_count": sum(1 for m in all_measurements if m.waz_status.value in {"underweight", "severely_underweight"}),
-        "stunted_count": sum(1 for m in all_measurements if m.haz_status.value in {"stunted", "severely_stunted"}),
-        "wasted_count": sum(1 for m in all_measurements if m.whz_status.value in {"wasted", "severely_wasted"}),
+        "total_children": len({m.child_id for m in all_measurements}),
+        "total_measurements": len(all_measurements),
+        "normal_count": sum(1 for m in latest_measurements_data if m.overall_status.value == "normal"),
+        "underweight_count": sum(1 for m in latest_measurements_data if m.waz_status.value in {"underweight", "severely_underweight"}),
+        "stunted_count": sum(1 for m in latest_measurements_data if m.haz_status.value in {"stunted", "severely_stunted"}),
+        "wasted_count": sum(1 for m in latest_measurements_data if m.whz_status.value in {"wasted", "severely_wasted"}),
         "severe_count": severe_count,
     })
     return base_summary
@@ -145,44 +155,97 @@ async def summary(
 
 
 @router.get("/prevalence-trend")
-async def prevalence_trend(barangay_id: UUID | None = None, months: int = 12, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def prevalence_trend(
+    barangay_id: UUID | None = None,
+    months: int = 12,
+    year: int | None = Query(None, description="Show monthly trends for one calendar year"),
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
     """
     Get prevalence trend data with percent change calculations.
     Returns monthly prevalence rates and percent change compared to previous month.
     """
     if user.role.value == "admin":
         barangay_id = user.barangay_id
-    
-    rows = await latest_measurements(db, barangay_id)
     today = date.today()
-    
-    # Build trend data
+
+    if year is not None:
+        last_month = today.month if year == today.year else 12
+        periods = [date(year, month, monthrange(year, month)[1]) for month in range(1, last_month + 1)]
+    else:
+        period_count = max(1, min(months, 36))
+        current_month_index = today.year * 12 + today.month - 1
+        periods = []
+        for offset in reversed(range(period_count)):
+            month_index = current_month_index - offset
+            period_year, zero_based_month = divmod(month_index, 12)
+            period_month = zero_based_month + 1
+            periods.append(date(period_year, period_month, monthrange(period_year, period_month)[1]))
+
+    # Build a true month-by-month cohort. For each month, only use each
+    # child's latest measurement taken during that month; don't carry earlier
+    # months' measurements forward into later months.
+    query_end = min(periods[-1], today) if periods[-1].year == today.year and periods[-1].month == today.month else periods[-1]
+    monthly_stmt = (
+        select(Measurement)
+        .join(Child, Child.id == Measurement.child_id)
+        .join(Barangay, Barangay.id == Child.barangay_id)
+        .options(selectinload(Measurement.child))
+        .where(
+            Child.is_active.is_(True),
+            Barangay.name.notin_(EXCLUDED_BARANGAYS),
+            Measurement.age_in_months.between(TARGET_AGE_MIN, TARGET_AGE_MAX),
+            Measurement.measurement_date.between(periods[0].replace(day=1), query_end),
+        )
+    )
+    if barangay_id:
+        monthly_stmt = monthly_stmt.where(Child.barangay_id == barangay_id)
+    monthly_rows = await db.scalars(monthly_stmt.order_by(
+        Measurement.measurement_date.desc(),
+        Measurement.created_at.desc(),
+        Measurement.id.desc(),
+    ))
+    monthly_measurements: dict[tuple[int, int], int] = {}
+    latest_per_child_by_month: dict[tuple[int, int], dict[UUID, Measurement]] = {}
+    for measurement in monthly_rows.all():
+        key = (measurement.measurement_date.year, measurement.measurement_date.month)
+        monthly_measurements[key] = monthly_measurements.get(key, 0) + 1
+        month_children = latest_per_child_by_month.setdefault(key, {})
+        month_children.setdefault(measurement.child_id, measurement)
+
     trend_data = []
     previous_prevalence = None
-    
-    for i in reversed(range(months)):
+    for period_end in periods:
+        rows = list(latest_per_child_by_month.get((period_end.year, period_end.month), {}).values())
         current_prevalence = calculate_prevalence(rows)
-        month_num = ((today.month - i - 1) % 12) + 1
-        
-        # Calculate percent changes compared to previous month
-        trend_analysis = analyze_prevalence_trend(current_prevalence, previous_prevalence) if previous_prevalence else {
-            "wasting_change_pct": 0.0,
-            "stunting_change_pct": 0.0,
-            "underweight_change_pct": 0.0,
+        sam_count = sum(1 for measurement in rows if measurement.overall_status.value == "severe_acute_malnutrition")
+        mam_count = sum(1 for measurement in rows if measurement.overall_status.value == "moderate_acute_malnutrition")
+        denominator = len(rows)
+        trend_analysis = analyze_prevalence_trend(current_prevalence, previous_prevalence) if denominator and previous_prevalence else {
+            "wasting_change_pct": 0.0 if denominator else None,
+            "stunting_change_pct": 0.0 if denominator else None,
+            "underweight_change_pct": 0.0 if denominator else None,
         }
-        
         trend_data.append({
-            "month": f"{month_num:02d}",
-            "wasting": current_prevalence["wasting_rate"],
-            "stunting": current_prevalence["stunting_rate"],
-            "underweight": current_prevalence["underweight_rate"],
+            "month": period_end.strftime("%b" if year is not None else "%b %Y"),
+            "month_number": period_end.month,
+            "year": period_end.year,
+            "measurement_count": monthly_measurements.get((period_end.year, period_end.month), 0),
+            "sample_size": denominator,
+            "wasting": current_prevalence["wasting_rate"] if denominator else None,
+            "stunting": current_prevalence["stunting_rate"] if denominator else None,
+            "underweight": current_prevalence["underweight_rate"] if denominator else None,
+            "malnutrition_rate": round(((sam_count + mam_count) / denominator) * 100, 1) if denominator else None,
+            "sam_count": sam_count,
+            "mam_count": mam_count,
             "wasting_change_pct": trend_analysis.get("wasting_change_pct", 0.0),
             "stunting_change_pct": trend_analysis.get("stunting_change_pct", 0.0),
             "underweight_change_pct": trend_analysis.get("underweight_change_pct", 0.0),
         })
-        
-        previous_prevalence = current_prevalence
-    
+        if denominator:
+            previous_prevalence = current_prevalence
+
     return trend_data
 
 
@@ -476,8 +539,8 @@ async def predictions(
     
     child_predictions = []
     for m in measurements:
-        if m.overall_status.value != "normal" or m.waz < -1.5 or m.whz < -1.5:
-            prob = 80 + int(abs(m.waz) * 5) if m.overall_status.value != "normal" else 55 + int(abs(m.waz) * 10)
+        if m.overall_status.value != "normal":
+            prob = 80 if m.overall_status.value in {"severe_acute_malnutrition", "moderate_acute_malnutrition"} else 55
             prob = min(99, max(40, prob))
             child_predictions.append({
                 "child_id": str(m.child_id),
@@ -712,14 +775,27 @@ async def child_monitoring(
         all_measurements = (await db.scalars(
             select(Measurement)
             .join(Child, Child.id == Measurement.child_id)
-            .where(Child.barangay_id == barangay_id, *year_filter)
+            .join(Barangay, Barangay.id == Child.barangay_id)
+            .where(
+                Child.barangay_id == barangay_id,
+                Child.is_active.is_(True),
+                ~Barangay.name.in_(EXCLUDED_BARANGAYS),
+                Measurement.age_in_months.between(TARGET_AGE_MIN, TARGET_AGE_MAX),
+                *year_filter,
+            )
             .options(selectinload(Measurement.child))
         )).all()
     else:
         all_measurements = (await db.scalars(
             select(Measurement)
             .join(Child, Child.id == Measurement.child_id)
-            .where(*year_filter)
+            .join(Barangay, Barangay.id == Child.barangay_id)
+            .where(
+                Child.is_active.is_(True),
+                ~Barangay.name.in_(EXCLUDED_BARANGAYS),
+                Measurement.age_in_months.between(TARGET_AGE_MIN, TARGET_AGE_MAX),
+                *year_filter,
+            )
             .options(selectinload(Measurement.child))
         )).all()
     
@@ -796,8 +872,12 @@ async def admin_child_monitoring(
     all_measurements = (await db.scalars(
         select(Measurement)
         .join(Child, Child.id == Measurement.child_id)
+        .join(Barangay, Barangay.id == Child.barangay_id)
         .where(
             Child.barangay_id == user.barangay_id,
+            Child.is_active.is_(True),
+            ~Barangay.name.in_(EXCLUDED_BARANGAYS),
+            Measurement.age_in_months.between(TARGET_AGE_MIN, TARGET_AGE_MAX),
             Measurement.measurement_date.between(start_date, end_date)
         )
         .options(selectinload(Measurement.child))
@@ -934,6 +1014,7 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
     
     at_risk_children = []
     barangay_prevalence = calculate_prevalence(measurements)
+    as_of_date = date.today()
     
     for m in measurements:
         # Calculate individual risk score based on WHO Z-score thresholds
@@ -941,33 +1022,34 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
         risk_factors = []
         risk_level = "low"
         
-        # WAZ (Weight for Age) Assessment
-        if m.waz < -3:
+        # Risk is based on the e-OPT category labels; this workbook does not
+        # provide continuous numeric Z-scores.
+        if m.waz_status.value == "severely_underweight":
             risk_score += 40
             risk_factors.append("Severely underweight")
             risk_level = "critical"
-        elif m.waz < -2:
+        elif m.waz_status.value == "underweight":
             risk_score += 30
             risk_factors.append("Underweight")
             risk_level = "high"
         
         # HAZ (Height for Age) Assessment
-        if m.haz < -3:
+        if m.haz_status.value == "severely_stunted":
             risk_score += 35
             risk_factors.append("Severely stunted")
             risk_level = "critical"
-        elif m.haz < -2:
+        elif m.haz_status.value == "stunted":
             risk_score += 25
             risk_factors.append("Stunted")
             if risk_level != "critical":
                 risk_level = "high"
         
         # WHZ (Weight for Height) Assessment - Most critical indicator
-        if m.whz < -3:
+        if m.whz_status.value == "severely_wasted":
             risk_score += 50
             risk_factors.append("Severely wasted (SAM)")
             risk_level = "critical"
-        elif m.whz < -2:
+        elif m.whz_status.value == "wasted":
             risk_score += 40
             risk_factors.append("Wasted (MAM)")
             risk_level = "critical"
@@ -984,12 +1066,19 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
             at_risk_children.append({
                 "child_id": str(m.child_id),
                 "child_name": m.child.full_name,
-                "age_months": m.age_in_months,
+                "age_months": age_in_months_on(m.child.birth_date, as_of_date),
+                "measurement_age_months": m.age_in_months if m.measurement_date >= m.child.birth_date else None,
+                "measurement_age_issue": "Measurement date is before the child's recorded birth date" if m.measurement_date < m.child.birth_date else None,
+                "measurement_age_days": max(0, (as_of_date - m.measurement_date).days),
+                "age_as_of": as_of_date.isoformat(),
                 "sex": m.child.sex.value,
                 "current_status": m.overall_status.value,
-                "waz": round(m.waz, 2),
-                "haz": round(m.haz, 2),
-                "whz": round(m.whz, 2),
+                "waz": None,
+                "haz": None,
+                "whz": None,
+                "waz_status": m.waz_status.value,
+                "haz_status": m.haz_status.value,
+                "whz_status": m.whz_status.value,
                 "weight": m.weight_kg,
                 "height": m.height_cm,
                 "risk_score": risk_score,
@@ -1119,21 +1208,22 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
                 "timeline": "3 months with weekly monitoring"
             })
         
-        # Age-specific intervention
-        if 6 <= child["age_months"] <= 12:
-            child_recommendations.append({
-                "type": "counseling",
-                "action": "Intensive counseling on complementary feeding introduction",
-                "rationale": "Critical window for establishing healthy feeding habits",
-                "timeline": "2 sessions per month"
-            })
-        elif 12 < child["age_months"] <= 24:
-            child_recommendations.append({
-                "type": "counseling",
-                "action": "Optimize meal frequency and dietary diversity",
-                "rationale": "Peak growth velocity period - needs diverse nutrient-rich foods",
-                "timeline": "Monthly check-ups"
-            })
+        # Age-specific advice is omitted if the birth date is inconsistent.
+        if child["age_months"] is not None:
+            if 6 <= child["age_months"] <= 12:
+                child_recommendations.append({
+                    "type": "counseling",
+                    "action": "Intensive counseling on complementary feeding introduction",
+                    "rationale": "Critical window for establishing healthy feeding habits",
+                    "timeline": "2 sessions per month"
+                })
+            elif 12 < child["age_months"] <= 24:
+                child_recommendations.append({
+                    "type": "counseling",
+                    "action": "Optimize meal frequency and dietary diversity",
+                    "rationale": "Peak growth velocity period - needs diverse nutrient-rich foods",
+                    "timeline": "Monthly check-ups"
+                })
         
         # Home visit recommendation
         if child["risk_level"] == "critical":
@@ -1278,7 +1368,6 @@ def generate_ai_interpretation(prevalence: dict, wasting_rate: float, stunting_r
 
 @router.get("/superadmin/programs-overview")
 async def superadmin_programs_overview(
-    year: int = Query(None, description="Filter data by year"),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
@@ -1291,16 +1380,13 @@ async def superadmin_programs_overview(
     - Program activity breakdown by barangay
     
     Requires: super_admin role
-    Supports year filtering for historical program analysis
+    Reports the current active program portfolio regardless of when each
+    program record was created. Upcoming sessions are limited to the next 30 days.
     """
     if user.role.value != "super_admin":
         raise HTTPException(403, "This endpoint is for superadmin only")
     
     from datetime import datetime, timedelta, timezone
-    
-    # Use current year if not specified
-    if year is None:
-        year = date.today().year
     
     # Get all barangays (exclude system barangays)
     barangays = (await db.scalars(
@@ -1309,17 +1395,11 @@ async def superadmin_programs_overview(
         .order_by(Barangay.name)
     )).all()
     
-    # Build year filter for programs created in the specified year
-    start_date = datetime(year, 1, 1).date()
-    end_date = datetime(year, 12, 31).date()
-    
-    # Get all programs with sessions for city-wide overview, filtered by year
+    # This is a current portfolio summary, so don't hide active programs
+    # simply because they were created outside the selected reporting year.
     all_programs = (await db.scalars(
         select(NutritionProgram)
-        .where(
-            NutritionProgram.status.in_(["active"]),
-            func.date(NutritionProgram.created_at).between(start_date, end_date)
-        )
+        .where(NutritionProgram.status == "active")
         .options(selectinload(NutritionProgram.purok))
     )).all()
     
@@ -1433,13 +1513,15 @@ async def superadmin_child_monitoring_overview(
     city_total_normal = sum(1 for m in all_measurements if m.overall_status.value == "normal")
     city_total_sam = sum(1 for m in all_measurements if m.overall_status.value == "severe_acute_malnutrition")
     city_total_mam = sum(1 for m in all_measurements if m.overall_status.value == "moderate_acute_malnutrition")
+    city_total_overweight = sum(1 for m in all_measurements if m.overall_status.value == "overweight")
     city_malnutrition_rate = round(((city_total_sam + city_total_mam) / max(len(all_measurements), 1)) * 100, 1) if all_measurements else 0
     city_normal_percentage = round((city_total_normal / max(len(all_measurements), 1)) * 100, 1) if all_measurements else 0
     
     # Demographics (city-wide)
     male_count = sum(1 for m in all_measurements if m.child and m.child.sex.value == "male")
     female_count = sum(1 for m in all_measurements if m.child and m.child.sex.value == "female")
-    male_percentage = round((male_count / max(len(all_measurements), 1)) * 100, 1) if all_measurements else 0
+    male_percentage = round((male_count / len(all_measurements)) * 100, 1) if all_measurements else 0
+    female_percentage = round((female_count / len(all_measurements)) * 100, 1) if all_measurements else 0
     
     # Age distribution (city-wide)
     age_0_11 = sum(1 for m in all_measurements if m.age_in_months < 12)
@@ -1462,18 +1544,11 @@ async def superadmin_child_monitoring_overview(
         brgy_normal = sum(1 for m in brgy_measurements if m.overall_status.value == "normal")
         brgy_sam = sum(1 for m in brgy_measurements if m.overall_status.value == "severe_acute_malnutrition")
         brgy_mam = sum(1 for m in brgy_measurements if m.overall_status.value == "moderate_acute_malnutrition")
+        brgy_overweight = sum(1 for m in brgy_measurements if m.overall_status.value == "overweight")
         brgy_malnutrition = brgy_sam + brgy_mam
         brgy_malnutrition_rate = round((brgy_malnutrition / max(len(brgy_measurements), 1)) * 100, 1) if brgy_measurements else 0
-        
-        # Determine risk level
-        if brgy_malnutrition_rate >= 25:
-            risk_level = "critical"
-        elif brgy_malnutrition_rate >= 15:
-            risk_level = "high"
-        elif brgy_malnutrition_rate >= 10:
-            risk_level = "moderate"
-        else:
-            risk_level = "low"
+        brgy_prevalence = calculate_prevalence(brgy_measurements)
+        risk_level = classify_risk_level(brgy_prevalence)
         
         by_barangay.append({
             "barangay_name": brgy.name,
@@ -1481,8 +1556,12 @@ async def superadmin_child_monitoring_overview(
             "normal": brgy_normal,
             "sam": brgy_sam,
             "mam": brgy_mam,
+            "overweight": brgy_overweight,
             "malnutrition_cases": brgy_malnutrition,
             "malnutrition_rate": brgy_malnutrition_rate,
+            "wasting_rate": brgy_prevalence["wasting_rate"],
+            "stunting_rate": brgy_prevalence["stunting_rate"],
+            "underweight_rate": brgy_prevalence["underweight_rate"],
             "risk_level": risk_level
         })
         
@@ -1499,6 +1578,7 @@ async def superadmin_child_monitoring_overview(
         "city_total_normal": city_total_normal,
         "city_total_sam": city_total_sam,
         "city_total_mam": city_total_mam,
+        "city_total_overweight": city_total_overweight,
         "city_malnutrition_rate": city_malnutrition_rate,
         "city_normal_percentage": city_normal_percentage,
         "by_barangay": by_barangay,
@@ -1507,7 +1587,7 @@ async def superadmin_child_monitoring_overview(
         "barangays_needing_attention": barangays_needing_attention,
         "gender_distribution": {
             "male_percentage": male_percentage,
-            "female_percentage": round(100 - male_percentage, 1)
+            "female_percentage": female_percentage,
         },
         "age_distribution": {
             "0-11_months": age_0_11,
@@ -1580,9 +1660,72 @@ async def superadmin_ai_insights(
     else:
         confidence_level = "limited"
     
-    # Calculate at-risk children (any form of malnutrition)
-    city_at_risk = sum(1 for m in all_measurements if m.overall_status.value in ["severe_acute_malnutrition", "moderate_acute_malnutrition"])
-    city_high_risk = sum(1 for m in all_measurements if m.overall_status.value == "severe_acute_malnutrition")
+    # Match the barangay Decision Support risk categories while keeping the
+    # SuperAdmin feed scoped to the highest-risk children only.
+    at_risk_children = []
+    as_of_date = date.today()
+    for measurement in all_measurements:
+        risk_score = 0
+        risk_factors = []
+        risk_level = "low"
+        if measurement.waz_status.value == "severely_underweight":
+            risk_score += 40
+            risk_factors.append("Severely underweight")
+            risk_level = "critical"
+        elif measurement.waz_status.value == "underweight":
+            risk_score += 30
+            risk_factors.append("Underweight")
+            risk_level = "high"
+        if measurement.haz_status.value == "severely_stunted":
+            risk_score += 35
+            risk_factors.append("Severely stunted")
+            risk_level = "critical"
+        elif measurement.haz_status.value == "stunted":
+            risk_score += 25
+            risk_factors.append("Stunted")
+            if risk_level != "critical":
+                risk_level = "high"
+        if measurement.whz_status.value == "severely_wasted":
+            risk_score += 50
+            risk_factors.append("Severely wasted (SAM)")
+            risk_level = "critical"
+        elif measurement.whz_status.value == "wasted":
+            risk_score += 40
+            risk_factors.append("Wasted (MAM)")
+            risk_level = "critical"
+        if risk_score <= 0:
+            continue
+        child = measurement.child
+        at_risk_children.append({
+            "child_id": str(measurement.child_id),
+            "child_name": child.full_name,
+            "barangay_name": child.barangay.name if child.barangay else "Unknown barangay",
+            "age_months": age_in_months_on(child.birth_date, as_of_date),
+            "measurement_age_months": measurement.age_in_months if measurement.measurement_date >= child.birth_date else None,
+            "measurement_age_issue": "Measurement date is before the child's recorded birth date" if measurement.measurement_date < child.birth_date else None,
+            "measurement_age_days": max(0, (as_of_date - measurement.measurement_date).days),
+            "sex": child.sex.value,
+            "current_status": measurement.overall_status.value,
+            "waz_status": measurement.waz_status.value,
+            "haz_status": measurement.haz_status.value,
+            "whz_status": measurement.whz_status.value,
+            "weight_kg": measurement.weight_kg,
+            "height_cm": measurement.height_cm,
+            "muac_cm": measurement.muac_cm,
+            "has_bilateral_edema": measurement.has_bilateral_edema,
+            "waz_score": measurement.waz,
+            "haz_score": measurement.haz,
+            "whz_score": measurement.whz,
+            "measurement_position": measurement.measurement_position,
+            "risk_score": risk_score,
+            "risk_level": risk_level,
+            "risk_factors": risk_factors,
+            "last_measurement": measurement.measurement_date.isoformat() if measurement.measurement_date else None,
+        })
+    at_risk_children.sort(key=lambda child: child["risk_score"], reverse=True)
+    critical_cases = [child for child in at_risk_children if child["current_status"] == "severe_acute_malnutrition"]
+    city_at_risk = len(at_risk_children)
+    city_high_risk = sum(1 for child in at_risk_children if child["risk_level"] == "high")
     
     # Determine overall city risk level
     if city_malnutrition_rate >= 25:
@@ -1612,9 +1755,16 @@ async def superadmin_ai_insights(
         brgy_malnutrition_rate = round((brgy_malnutrition / len(brgy_measurements)) * 100, 1)
         brgy_critical = sum(1 for m in brgy_measurements if m.overall_status.value == "severe_acute_malnutrition")
         brgy_at_risk = sum(1 for m in brgy_measurements if m.overall_status.value in ["severe_acute_malnutrition", "moderate_acute_malnutrition"])
+        brgy_wasted = sum(1 for m in brgy_measurements if m.whz_status.value in ["wasted", "severely_wasted"])
+        brgy_stunted = sum(1 for m in brgy_measurements if m.haz_status.value in ["stunted", "severely_stunted"])
+        brgy_underweight = sum(1 for m in brgy_measurements if m.waz_status.value in ["underweight", "severely_underweight"])
+        brgy_sam = brgy_critical
+        brgy_mam = sum(1 for m in brgy_measurements if m.overall_status.value == "moderate_acute_malnutrition")
+        assessment_dates = [m.measurement_date for m in brgy_measurements if m.measurement_date]
+        latest_assessment = max(assessment_dates) if assessment_dates else None
         
         # Determine barangay risk level
-        if brgy_malnutrition_rate >= 25:
+        if brgy_critical > 0 or brgy_malnutrition_rate >= 25:
             brgy_risk_level = "critical"
         elif brgy_malnutrition_rate >= 15:
             brgy_risk_level = "high"
@@ -1628,7 +1778,20 @@ async def superadmin_ai_insights(
             "risk_level": brgy_risk_level,
             "malnutrition_rate": brgy_malnutrition_rate,
             "critical_cases": brgy_critical,
-            "at_risk_children": brgy_at_risk
+            "at_risk_children": brgy_at_risk,
+            "total_monitored": len(brgy_measurements),
+            "malnutrition_cases": brgy_malnutrition,
+            "sam_cases": brgy_sam,
+            "mam_cases": brgy_mam,
+            "normal_children": len(brgy_measurements) - brgy_at_risk,
+            "wasting_cases": brgy_wasted,
+            "stunting_cases": brgy_stunted,
+            "underweight_cases": brgy_underweight,
+            "wasting_rate": round((brgy_wasted / len(brgy_measurements)) * 100, 1),
+            "stunting_rate": round((brgy_stunted / len(brgy_measurements)) * 100, 1),
+            "underweight_rate": round((brgy_underweight / len(brgy_measurements)) * 100, 1),
+            "latest_assessment_date": latest_assessment.isoformat() if latest_assessment else None,
+            "assessment_age_days": max(0, (date.today() - latest_assessment).days) if latest_assessment else None,
         })
         
         # Add to critical list if high priority
@@ -1654,6 +1817,11 @@ async def superadmin_ai_insights(
             "title": f"Activate City-Wide SAM Referral Protocol ({city_sam} cases)",
             "description": "Coordinate emergency referrals to health facilities for all SAM cases",
             "target_barangays": [b["barangay_name"] for b in critical_barangays[:3]],
+            "action_items": [
+                "Confirm each SAM case and coordinate referral with the barangay health worker.",
+                "Track referral completion and follow-up in the child's record.",
+                "Escalate cases needing urgent clinical assessment to the receiving facility.",
+            ],
             "expected_impact": "Reduce SAM cases by 50% within 30 days"
         })
     
@@ -1664,6 +1832,11 @@ async def superadmin_ai_insights(
             "title": f"Scale Up Supplementary Feeding (Wasting: {city_wasting_rate}%)",
             "description": "Expand RUTF distribution and supplementary feeding programs across all barangays",
             "target_barangays": [b["barangay_name"] for b in barangay_rankings[:5]],
+            "action_items": [
+                "Prioritize barangays with the highest wasting rates for program review.",
+                "Coordinate feeding support with the city and barangay nutrition teams.",
+                "Monitor attendance and repeat anthropometric assessments.",
+            ],
             "expected_impact": "Reduce wasting rate to <10% within 60 days"
         })
     
@@ -1674,6 +1847,11 @@ async def superadmin_ai_insights(
             "title": f"Intensify BCC Campaigns (Stunting: {city_stunting_rate}%)",
             "description": "Launch city-wide behavioral change communication for WASH, feeding practices, and healthcare",
             "target_barangays": None,
+            "action_items": [
+                "Coordinate caregiver sessions on infant and young child feeding.",
+                "Include WASH and routine health service messages in barangay activities.",
+                "Review stunting prevalence during monthly nutrition monitoring.",
+            ],
             "expected_impact": "Reduce stunting rate by 5% within 90 days"
         })
     
@@ -1684,6 +1862,11 @@ async def superadmin_ai_insights(
             "title": f"Strengthen Monitoring Capacity ({city_at_risk} at-risk children)",
             "description": "Conduct training for health workers and community volunteers on nutrition assessment and monitoring",
             "target_barangays": None,
+            "action_items": [
+                "Review follow-up coverage for at-risk children in each barangay.",
+                "Coordinate refresher support for health workers and nutrition volunteers.",
+                "Track overdue measurements and referral outcomes.",
+            ],
             "expected_impact": "Improve detection rate and intervention timeliness"
         })
     
@@ -1694,7 +1877,87 @@ async def superadmin_ai_insights(
             "title": "Continue Current Programs",
             "description": "City is performing well. Maintain current nutrition programs and monitoring systems",
             "target_barangays": None,
+            "action_items": [
+                "Continue routine growth monitoring and timely record updates.",
+                "Review the barangays with the highest current rates during regular coordination.",
+            ],
             "expected_impact": "Sustain current positive trends"
+        })
+
+    child_recommendations = []
+    for child in at_risk_children[:10]:
+        actions = []
+        if child["has_bilateral_edema"]:
+            actions.append({
+                "type": "clinical_review",
+                "action": "Arrange immediate assessment by a qualified health professional and document the referral outcome.",
+                "rationale": "Bilateral edema is recorded in the latest assessment and requires prompt clinical review.",
+                "timeline": "Immediate",
+            })
+        if "Severely wasted (SAM)" in child["risk_factors"]:
+            actions.append({
+                "type": "emergency_referral",
+                "action": "Coordinate prompt referral to a health facility for clinical assessment and management; record referral completion.",
+                "rationale": f"The latest weight-for-height/length category is {child['whz_status'].replace('_', ' ')}.",
+                "timeline": "Immediate health-worker follow-up",
+            })
+        elif child["current_status"] == "severe_acute_malnutrition":
+            actions.append({
+                "type": "sam_referral",
+                "action": "Coordinate prompt clinical assessment and referral through the local health team; document the outcome.",
+                "rationale": "The recorded overall classification is severe acute malnutrition.",
+                "timeline": "Immediate health-worker follow-up",
+            })
+        if child["whz_status"] == "wasted":
+            actions.append({
+                "type": "wasting_followup",
+                "action": "Have the barangay health worker review the wasting classification, assess the child and caregiver, and schedule close follow-up.",
+                "rationale": "The latest weight-for-height/length result is classified as wasted.",
+                "timeline": "Prompt health-worker review",
+            })
+        if child["waz_status"] in {"underweight", "severely_underweight"}:
+            actions.append({
+                "type": "underweight_followup",
+                "action": "Review weight-for-age with the caregiver, check recent growth history and feeding concerns, and schedule repeat growth monitoring.",
+                "rationale": f"Weight-for-age is classified as {child['waz_status'].replace('_', ' ')}.",
+                "timeline": "At the next prompt barangay follow-up",
+            })
+        if child["haz_status"] in {"stunted", "severely_stunted"}:
+            actions.append({
+                "type": "stunting_followup",
+                "action": "Review linear growth history and age/height measurement technique; discuss feeding and health-service follow-up with the caregiver.",
+                "rationale": f"Height-for-age is classified as {child['haz_status'].replace('_', ' ')}.",
+                "timeline": "At the next nutrition review",
+            })
+        if not actions:
+            actions.append({
+                "type": "multi_indicator_review",
+                "action": "Review all flagged indicators with the caregiver, verify the assessment record, and agree on a follow-up date.",
+                "rationale": ", ".join(child["risk_factors"]) or "A non-normal nutrition indicator was recorded.",
+                "timeline": "Next available health-worker review",
+            })
+        if child["measurement_age_days"] > 30:
+            actions.append({
+                "type": "remeasurement",
+                "action": "Arrange a current measurement to confirm the child's status.",
+                "rationale": f"The latest assessment is {child['measurement_age_days']} days old.",
+                "timeline": "As soon as available",
+            })
+        if child["measurement_age_issue"]:
+            actions.append({
+                "type": "record_verification",
+                "action": "Verify the child's date of birth and assessment date, correct the source record if needed, and reassess age-dependent classification.",
+                "rationale": child["measurement_age_issue"],
+                "timeline": "Before acting on the displayed age-based result",
+            })
+        child_recommendations.append({
+            "child_id": child["child_id"],
+            "child_name": child["child_name"],
+            "barangay_name": child["barangay_name"],
+            "priority": child["risk_level"],
+            "title": f"Follow-up plan for {child['child_name']}",
+            "description": f"Latest assessment dated {child['last_measurement'] or 'unknown'} indicates {', '.join(child['risk_factors']).lower()} in {child['barangay_name']}.",
+            "interventions": actions,
         })
     
     if rate_change is None:
@@ -1705,15 +1968,6 @@ async def superadmin_ai_insights(
         trend_summary = f"Malnutrition increased by {rate_change:.1f} percentage points compared with {year - 1}."
     else:
         trend_summary = f"Malnutrition was unchanged compared with {year - 1}."
-
-    if not all_measurements:
-        forecast_outlook = "Insufficient current-year measurements to estimate a trend."
-    elif overall_risk_level in {"critical", "high"} and rate_change is not None and rate_change > 0:
-        forecast_outlook = f"Priority outlook: risk is high and the rate is worsening; intensify monitoring and referral follow-up."
-    elif overall_risk_level in {"critical", "high"}:
-        forecast_outlook = "Priority outlook: risk remains high; maintain intensified monitoring and referral follow-up."
-    else:
-        forecast_outlook = f"Current outlook is based on {city_total_children} latest child measurements; continue monitoring for changes."
 
     if city_sam > 0:
         strategic_recommendations = "Prioritize SAM referral completion, then target supplementary feeding in the highest-risk barangays."
@@ -1741,12 +1995,15 @@ async def superadmin_ai_insights(
             "confidence_level": confidence_level,
             "sample_size": len(all_measurements)
         },
+        "at_risk_children": at_risk_children[:10],
+        "critical_cases": critical_cases[:3],
+        "critical_case_details": critical_cases,
+        "child_recommendations": child_recommendations,
         "barangay_rankings": barangay_rankings,
         "critical_barangays": critical_barangays[:5],  # Top 5 critical
         "recommended_city_interventions": recommended_city_interventions,
         "ai_interpretation": {
             "city_trend_analysis": f"City-wide malnutrition rate is {city_malnutrition_rate}% with {city_sam} critical SAM cases. {trend_summary}",
-            "forecast_outlook": forecast_outlook,
             "critical_city_alerts": [
                 alert for alert in [
                     f"{city_sam} SAM cases requiring immediate referral" if city_sam > 0 else None,
@@ -1759,6 +2016,11 @@ async def superadmin_ai_insights(
                 f"Analysis is based on {city_total_children} latest child measurements"
             ],
             "strategic_recommendations": strategic_recommendations
+        },
+        "next_steps": {
+            "immediate": f"Review and complete referrals for {city_sam} SAM case(s) across the city.",
+            "weekly": f"Review the {city_at_risk} at-risk children and coordinate follow-up with their barangay health workers.",
+            "monthly": "Review barangay prevalence and intervention progress, then update city nutrition priorities."
         }
     }
     logger.info(f"Returning AI Insights response with {len(barangay_rankings)} barangays and {len(recommended_city_interventions)} interventions")

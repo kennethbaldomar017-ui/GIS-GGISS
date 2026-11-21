@@ -175,7 +175,7 @@ export function OptPlusAnalytics({ selectedYear }: { selectedYear: number }) {
           <div className="flex-1">
             <h3 className="font-bold text-blue-900 text-base mb-2">✨ Nutritional Status Analytics</h3>
             <p className="text-sm text-blue-800 mb-3 leading-relaxed">
-              Advanced real-time nutritional assessment of children aged 0-59 months using WHO standards. Tracks Weight-for-Age (WFA), Height-for-Age (HFA), and Weight-for-Height/Length (WHZ) to identify and address malnutrition across all barangays.
+              Advanced real-time nutritional assessment of children aged 0-59 months using the configured e-OPT Plus status categories. Tracks Weight-for-Age (WFA), Height-for-Age (HFA), and Weight-for-Height/Length (WHZ) across all barangays.
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1 bg-blue-200 text-blue-900 text-xs font-bold rounded-full">🌍 WHO Standards</span>

@@ -3,6 +3,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from datetime import datetime, date
+from uuid import UUID
 from ..database import get_db
 from ..middleware.rbac import get_current_user
 from ..models import Child, Measurement, Purok, Barangay, NutritionProgram, User
@@ -10,6 +11,34 @@ from ..services.analytics import EXCLUDED_BARANGAYS
 from ..utils.who_zscore import calculate_prevalence, classify_risk_level
 
 router = APIRouter(prefix="/api/purok-monitoring", tags=["purok-monitoring"])
+
+
+@router.get("/years")
+async def available_measurement_years(
+    barangay_id: UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Return only years that contain assessments visible to this user."""
+    year_expr = func.extract("year", Measurement.measurement_date).label("year")
+    stmt = (
+        select(year_expr)
+        .join(Child, Child.id == Measurement.child_id)
+        .join(Barangay, Barangay.id == Child.barangay_id)
+        .where(
+            Barangay.name.notin_(EXCLUDED_BARANGAYS),
+            Child.is_active.is_(True),
+            Measurement.age_in_months.between(0, 59),
+        )
+        .distinct()
+        .order_by(year_expr.desc())
+    )
+    if user.role.value == "admin":
+        stmt = stmt.where(Child.barangay_id == user.barangay_id)
+    elif barangay_id:
+        stmt = stmt.where(Child.barangay_id == barangay_id)
+    years = (await db.execute(stmt)).scalars().all()
+    return [int(year) for year in years if year is not None]
 
 
 @router.get("")

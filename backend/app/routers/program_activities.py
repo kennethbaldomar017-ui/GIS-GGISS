@@ -1,13 +1,15 @@
 from datetime import datetime, timezone
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from ..database import get_db
 from ..middleware.rbac import get_current_user, require_super_admin
 from ..models import NutritionProgram, ProgramSession, ProgramParticipant, Child, User, ProgramType, FundingSource, Purok, Report, Barangay
+from ..services.alerts import alerts_for_measurement
+from ..services.audit import log_activity
 
 router = APIRouter(prefix="/api/programs", tags=["program-activities"])
 
@@ -28,16 +30,62 @@ async def get_program_enums():
 
 
 def _program_out(p: NutritionProgram) -> dict:
+    registered_count = sum(len(s.participants) for s in p.sessions) if p.sessions else 0
     return {
         "id": str(p.id),
         "name": p.name,
+        "budget_amount": p.budget_amount,
+        "funding_source": p.funding_source,
         "type": p.frequency.value if hasattr(p.frequency, "value") else "monthly",
         "date": datetime.now().strftime("%Y-%m-%d"),
         "time": "08:00 AM",
         "location": p.purok.name if p.purok else "TBA",
         "status": p.status.value if hasattr(p.status, "value") else "active",
-        "registered_children": 0,
-        "total_children": sum(len(s.participants) for s in p.sessions) if p.sessions else 0,
+        "registered_children": registered_count,
+        "total_children": registered_count,
+    }
+
+
+def _participant_attended(participant: ProgramParticipant) -> bool:
+    """Only an explicit admin check-in counts as attendance."""
+    return bool(participant.attended and participant.attended_at)
+
+
+class ProgramBudgetUpdateIn(BaseModel):
+    budget_amount: float = Field(ge=0, le=1_000_000_000_000)
+
+
+@router.put("/{program_id}/budget")
+@router.patch("/{program_id}/budget")
+async def update_program_budget(
+    program_id: UUID,
+    body: ProgramBudgetUpdateIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Update the budget for a program the current user is allowed to manage."""
+    if user.role.value not in {"admin", "super_admin"}:
+        raise HTTPException(403, "Not authorized to update program budgets")
+
+    program = await db.scalar(
+        _program_query_for_user(user).where(NutritionProgram.id == program_id)
+    )
+    if not program:
+        raise HTTPException(404, "Program not found")
+    is_city_funded = str(program.funding_source or "").strip().casefold() == "city funded program".casefold()
+    if is_city_funded and user.role.value != "super_admin":
+        raise HTTPException(403, "Only a Super Admin can edit the budget of a city-funded program")
+
+    program.budget_amount = body.budget_amount
+    await log_activity(
+        db, user.id, "UPDATE_PROGRAM_BUDGET", "nutrition_programs", str(program.id),
+        {"changed_fields": ["budget_amount"]},
+    )
+    await db.commit()
+    return {
+        "id": str(program.id),
+        "budget_amount": program.budget_amount,
+        "message": "Program budget updated",
     }
 
 
@@ -146,6 +194,11 @@ async def create_program(
         )
         
         db.add(program)
+        await db.flush()
+        await log_activity(
+            db, user.id, "CREATE_PROGRAM", "nutrition_programs", str(program.id),
+            {"name": program.name, "program_type": program.program_type, "purok_id": str(program.purok_id)},
+        )
         await db.commit()
 
         created_program_result = await db.execute(
@@ -194,7 +247,7 @@ async def get_program_details(
     
     # Count registrations
     total_registered = sum(len(s.participants) for s in program.sessions)
-    attended_count = sum(sum(1 for p in s.participants if p.attended) for s in program.sessions)
+    attended_count = sum(sum(1 for p in s.participants if _participant_attended(p)) for s in program.sessions)
     
     result = _program_out(program)
     result.update({
@@ -239,23 +292,29 @@ async def program_children(program_id: UUID, db: AsyncSession = Depends(get_db),
     sessions = list((await db.scalars(
         select(ProgramSession)
         .where(ProgramSession.program_id == program_id)
+        .order_by(ProgramSession.session_date.desc())
         .options(selectinload(ProgramSession.participants))
     )).all())
     child_ids = set()
-    attended_map = {}
+    attendance_map = {}
     for s in sessions:
         for p in s.participants:
             child_ids.add(p.child_id)
-            if p.attended:
-                attended_map[p.child_id] = s.session_date.strftime("%I:%M %p") if s.session_date else "Checked In"
+            # The newest session's status is the one shown in this program view.
+            has_explicit_check_in = _participant_attended(p)
+            attendance_map.setdefault(
+                p.child_id,
+                (has_explicit_check_in, p.attended_at.strftime("%I:%M %p") if has_explicit_check_in else None),
+            )
     children = list((await db.scalars(
         select(Child).where(Child.id.in_(child_ids)) if child_ids else select(Child).where(Child.id.is_(None))
     )).all()) if child_ids else []
-    return [_child_out(c, c.id in attended_map, attended_map.get(c.id)) for c in children]
+    return [_child_out(c, *attendance_map.get(c.id, (False, None))) for c in children]
 
 
 class CheckInIn(BaseModel):
     child_id: UUID
+    attended: bool = True
 
 
 @router.post("/{program_id}/check-in")
@@ -278,12 +337,18 @@ async def check_in(program_id: UUID, body: CheckInIn, db: AsyncSession = Depends
         )
     )
     if participant:
-        participant.attended = True
+        participant.attended = body.attended
+        participant.attended_at = datetime.now(timezone.utc) if body.attended else None
     else:
-        participant = ProgramParticipant(session_id=session.id, child_id=body.child_id, attended=True)
+        participant = ProgramParticipant(
+            session_id=session.id,
+            child_id=body.child_id,
+            attended=body.attended,
+            attended_at=datetime.now(timezone.utc) if body.attended else None,
+        )
         db.add(participant)
     await db.commit()
-    return {"status": "checked_in"}
+    return {"status": "attended" if body.attended else "pending"}
 
 
 class ParticipantRegistrationIn(BaseModel):
@@ -410,6 +475,7 @@ async def register_participant(
     )
     db.add(measurement)
     await db.flush()
+    db.add_all(alerts_for_measurement(child, measurement))
     
     # Get or create active session for this program
     session = await db.scalar(
@@ -446,7 +512,8 @@ async def register_participant(
             session_id=session.id,
             child_id=child_id,
             measurement_id=measurement.id,
-            attended=True,  # Registered means attended
+            attended=False,  # Registration is pending until the admin checks attendance.
+            attended_at=None,
             notes=body.notes
         )
         db.add(participant)
@@ -456,7 +523,8 @@ async def register_participant(
     else:
         # Update existing participant with new measurement
         existing_participant.measurement_id = measurement.id
-        existing_participant.attended = True
+        existing_participant.attended = False
+        existing_participant.attended_at = None
         if body.notes:
             existing_participant.notes = body.notes
     
@@ -591,6 +659,10 @@ async def approve_program(
     
     program.approval_status = body.status
     program.comments = body.comments
+    await log_activity(
+        db, user.id, "UPDATE_PROGRAM_APPROVAL", "nutrition_programs", str(program.id),
+        {"changed_fields": ["approval_status", "comments"], "approval_status": body.status},
+    )
     await db.commit()
     await db.refresh(program)
     
@@ -620,6 +692,10 @@ async def reject_program(
     
     program.approval_status = "rejected"
     program.comments = body.comments or "Program rejected by SuperAdmin"
+    await log_activity(
+        db, user.id, "REJECT_PROGRAM", "nutrition_programs", str(program.id),
+        {"changed_fields": ["approval_status", "comments"], "approval_status": "rejected"},
+    )
     await db.commit()
     await db.refresh(program)
     
@@ -698,6 +774,11 @@ async def delete_program(
     
     if not program:
         raise HTTPException(404, "Program not found")
+
+    await log_activity(
+        db, user.id, "DELETE_PROGRAM", "nutrition_programs", str(program.id),
+        {"name": program.name},
+    )
     
     # Delete related sessions and participants first
     sessions = list((await db.scalars(
@@ -767,14 +848,14 @@ async def generate_program_report(
         # Calculate statistics
         total_sessions = len(program.sessions) if program.sessions else 0
         total_participants = sum(len(s.participants) for s in program.sessions) if program.sessions else 0
-        attended_count = sum(sum(1 for p in s.participants if p.attended) for s in program.sessions) if program.sessions else 0
+        attended_count = sum(sum(1 for p in s.participants if _participant_attended(p)) for s in program.sessions) if program.sessions else 0
         
         # Calculate per-session data
         session_details = []
         if program.sessions:
             for session in program.sessions:
                 participants = session.participants if session.participants else []
-                attended = sum(1 for p in participants if p.attended)
+                attended = sum(1 for p in participants if _participant_attended(p))
                 session_details.append({
                     "date": session.session_date.isoformat() if session.session_date else "N/A",
                     "participants": len(participants),

@@ -1,0 +1,4973 @@
+{
+  "source": "V1EOPT TOOL JANUARY 2025.xlsx",
+  "version": "2025-01",
+  "notes": "Reference thresholds extracted from hidden male/female reference sheets only. No child records included.",
+  "age": {
+    "male": [
+      {
+        "month": 0,
+        "waz": {
+          "severeMax": 2.1,
+          "underweightMax": 2.4,
+          "normalMax": 4.4
+        },
+        "haz": {
+          "severeMax": 44.1,
+          "stuntedMax": 46,
+          "normalMax": 53.7
+        }
+      },
+      {
+        "month": 1,
+        "waz": {
+          "severeMax": 2.9,
+          "underweightMax": 3.3,
+          "normalMax": 5.8
+        },
+        "haz": {
+          "severeMax": 48.8,
+          "stuntedMax": 50.7,
+          "normalMax": 58.6
+        }
+      },
+      {
+        "month": 2,
+        "waz": {
+          "severeMax": 3.8,
+          "underweightMax": 4.2,
+          "normalMax": 7.1
+        },
+        "haz": {
+          "severeMax": 52.3,
+          "stuntedMax": 54.3,
+          "normalMax": 62.4
+        }
+      },
+      {
+        "month": 3,
+        "waz": {
+          "severeMax": 4.4,
+          "underweightMax": 4.9,
+          "normalMax": 8
+        },
+        "haz": {
+          "severeMax": 55.2,
+          "stuntedMax": 57.2,
+          "normalMax": 65.5
+        }
+      },
+      {
+        "month": 4,
+        "waz": {
+          "severeMax": 4.9,
+          "underweightMax": 5.5,
+          "normalMax": 8.7
+        },
+        "haz": {
+          "severeMax": 57.5,
+          "stuntedMax": 59.6,
+          "normalMax": 68
+        }
+      },
+      {
+        "month": 5,
+        "waz": {
+          "severeMax": 5.3,
+          "underweightMax": 5.9,
+          "normalMax": 9.3
+        },
+        "haz": {
+          "severeMax": 59.5,
+          "stuntedMax": 61.6,
+          "normalMax": 70.1
+        }
+      },
+      {
+        "month": 6,
+        "waz": {
+          "severeMax": 5.7,
+          "underweightMax": 6.3,
+          "normalMax": 9.8
+        },
+        "haz": {
+          "severeMax": 61.1,
+          "stuntedMax": 63.2,
+          "normalMax": 71.9
+        }
+      },
+      {
+        "month": 7,
+        "waz": {
+          "severeMax": 5.9,
+          "underweightMax": 6.6,
+          "normalMax": 10.3
+        },
+        "haz": {
+          "severeMax": 62.6,
+          "stuntedMax": 64.7,
+          "normalMax": 73.5
+        }
+      },
+      {
+        "month": 8,
+        "waz": {
+          "severeMax": 6.2,
+          "underweightMax": 6.8,
+          "normalMax": 10.7
+        },
+        "haz": {
+          "severeMax": 63.9,
+          "stuntedMax": 66.1,
+          "normalMax": 75
+        }
+      },
+      {
+        "month": 9,
+        "waz": {
+          "severeMax": 6.4,
+          "underweightMax": 7,
+          "normalMax": 11
+        },
+        "haz": {
+          "severeMax": 65.1,
+          "stuntedMax": 67.4,
+          "normalMax": 76.5
+        }
+      },
+      {
+        "month": 10,
+        "waz": {
+          "severeMax": 6.6,
+          "underweightMax": 7.3,
+          "normalMax": 11.4
+        },
+        "haz": {
+          "severeMax": 66.3,
+          "stuntedMax": 68.6,
+          "normalMax": 77.9
+        }
+      },
+      {
+        "month": 11,
+        "waz": {
+          "severeMax": 6.8,
+          "underweightMax": 7.5,
+          "normalMax": 11.7
+        },
+        "haz": {
+          "severeMax": 67.5,
+          "stuntedMax": 69.8,
+          "normalMax": 79.2
+        }
+      },
+      {
+        "month": 12,
+        "waz": {
+          "severeMax": 6.9,
+          "underweightMax": 7.6,
+          "normalMax": 12
+        },
+        "haz": {
+          "severeMax": 68.5,
+          "stuntedMax": 70.9,
+          "normalMax": 80.5
+        }
+      },
+      {
+        "month": 13,
+        "waz": {
+          "severeMax": 7.1,
+          "underweightMax": 7.8,
+          "normalMax": 12.3
+        },
+        "haz": {
+          "severeMax": 69.5,
+          "stuntedMax": 72,
+          "normalMax": 81.8
+        }
+      },
+      {
+        "month": 14,
+        "waz": {
+          "severeMax": 7.2,
+          "underweightMax": 8,
+          "normalMax": 12.6
+        },
+        "haz": {
+          "severeMax": 70.5,
+          "stuntedMax": 73,
+          "normalMax": 83
+        }
+      },
+      {
+        "month": 15,
+        "waz": {
+          "severeMax": 7.4,
+          "underweightMax": 8.2,
+          "normalMax": 12.8
+        },
+        "haz": {
+          "severeMax": 71.5,
+          "stuntedMax": 74,
+          "normalMax": 84.2
+        }
+      },
+      {
+        "month": 16,
+        "waz": {
+          "severeMax": 7.5,
+          "underweightMax": 8.3,
+          "normalMax": 13.1
+        },
+        "haz": {
+          "severeMax": 72.4,
+          "stuntedMax": 74.9,
+          "normalMax": 85.4
+        }
+      },
+      {
+        "month": 17,
+        "waz": {
+          "severeMax": 7.7,
+          "underweightMax": 8.5,
+          "normalMax": 13.4
+        },
+        "haz": {
+          "severeMax": 73.2,
+          "stuntedMax": 75.9,
+          "normalMax": 86.5
+        }
+      },
+      {
+        "month": 18,
+        "waz": {
+          "severeMax": 7.8,
+          "underweightMax": 8.7,
+          "normalMax": 13.7
+        },
+        "haz": {
+          "severeMax": 74.1,
+          "stuntedMax": 76.8,
+          "normalMax": 87.7
+        }
+      },
+      {
+        "month": 19,
+        "waz": {
+          "severeMax": 8,
+          "underweightMax": 8.8,
+          "normalMax": 13.9
+        },
+        "haz": {
+          "severeMax": 74.9,
+          "stuntedMax": 77.6,
+          "normalMax": 88.8
+        }
+      },
+      {
+        "month": 20,
+        "waz": {
+          "severeMax": 8.1,
+          "underweightMax": 9,
+          "normalMax": 14.2
+        },
+        "haz": {
+          "severeMax": 75.7,
+          "stuntedMax": 78.5,
+          "normalMax": 89.8
+        }
+      },
+      {
+        "month": 21,
+        "waz": {
+          "severeMax": 8.2,
+          "underweightMax": 9.1,
+          "normalMax": 14.5
+        },
+        "haz": {
+          "severeMax": 76.4,
+          "stuntedMax": 79.3,
+          "normalMax": 90.9
+        }
+      },
+      {
+        "month": 22,
+        "waz": {
+          "severeMax": 8.4,
+          "underweightMax": 9.3,
+          "normalMax": 14.7
+        },
+        "haz": {
+          "severeMax": 77.1,
+          "stuntedMax": 80.1,
+          "normalMax": 91.9
+        }
+      },
+      {
+        "month": 23,
+        "waz": {
+          "severeMax": 8.5,
+          "underweightMax": 9.4,
+          "normalMax": 15
+        },
+        "haz": {
+          "severeMax": 77.9,
+          "stuntedMax": 80.9,
+          "normalMax": 92.9
+        }
+      },
+      {
+        "month": 24,
+        "waz": {
+          "severeMax": 8.6,
+          "underweightMax": 9.6,
+          "normalMax": 15.3
+        },
+        "haz": {
+          "severeMax": 77.9,
+          "stuntedMax": 80.9,
+          "normalMax": 93.2
+        }
+      },
+      {
+        "month": 25,
+        "waz": {
+          "severeMax": 8.8,
+          "underweightMax": 9.7,
+          "normalMax": 15.5
+        },
+        "haz": {
+          "severeMax": 78.5,
+          "stuntedMax": 81.6,
+          "normalMax": 94.2
+        }
+      },
+      {
+        "month": 26,
+        "waz": {
+          "severeMax": 8.9,
+          "underweightMax": 9.9,
+          "normalMax": 15.8
+        },
+        "haz": {
+          "severeMax": 79.2,
+          "stuntedMax": 82.4,
+          "normalMax": 95.2
+        }
+      },
+      {
+        "month": 27,
+        "waz": {
+          "severeMax": 9,
+          "underweightMax": 10,
+          "normalMax": 16.1
+        },
+        "haz": {
+          "severeMax": 79.8,
+          "stuntedMax": 83,
+          "normalMax": 96.1
+        }
+      },
+      {
+        "month": 28,
+        "waz": {
+          "severeMax": 9.1,
+          "underweightMax": 10.1,
+          "normalMax": 16.3
+        },
+        "haz": {
+          "severeMax": 80.4,
+          "stuntedMax": 83.7,
+          "normalMax": 97
+        }
+      },
+      {
+        "month": 29,
+        "waz": {
+          "severeMax": 9.2,
+          "underweightMax": 10.3,
+          "normalMax": 16.6
+        },
+        "haz": {
+          "severeMax": 81,
+          "stuntedMax": 84.4,
+          "normalMax": 97.9
+        }
+      },
+      {
+        "month": 30,
+        "waz": {
+          "severeMax": 9.4,
+          "underweightMax": 10.4,
+          "normalMax": 16.9
+        },
+        "haz": {
+          "severeMax": 81.6,
+          "stuntedMax": 85,
+          "normalMax": 98.7
+        }
+      },
+      {
+        "month": 31,
+        "waz": {
+          "severeMax": 9.5,
+          "underweightMax": 10.6,
+          "normalMax": 17.1
+        },
+        "haz": {
+          "severeMax": 82.2,
+          "stuntedMax": 85.6,
+          "normalMax": 99.6
+        }
+      },
+      {
+        "month": 32,
+        "waz": {
+          "severeMax": 9.6,
+          "underweightMax": 10.7,
+          "normalMax": 17.4
+        },
+        "haz": {
+          "severeMax": 82.7,
+          "stuntedMax": 86.3,
+          "normalMax": 100.4
+        }
+      },
+      {
+        "month": 33,
+        "waz": {
+          "severeMax": 9.7,
+          "underweightMax": 10.8,
+          "normalMax": 17.6
+        },
+        "haz": {
+          "severeMax": 83.3,
+          "stuntedMax": 86.8,
+          "normalMax": 101.2
+        }
+      },
+      {
+        "month": 34,
+        "waz": {
+          "severeMax": 9.8,
+          "underweightMax": 10.9,
+          "normalMax": 17.8
+        },
+        "haz": {
+          "severeMax": 83.8,
+          "stuntedMax": 87.4,
+          "normalMax": 102
+        }
+      },
+      {
+        "month": 35,
+        "waz": {
+          "severeMax": 9.9,
+          "underweightMax": 11.1,
+          "normalMax": 18.1
+        },
+        "haz": {
+          "severeMax": 84.3,
+          "stuntedMax": 88,
+          "normalMax": 102.7
+        }
+      },
+      {
+        "month": 36,
+        "waz": {
+          "severeMax": 10,
+          "underweightMax": 11.2,
+          "normalMax": 18.3
+        },
+        "haz": {
+          "severeMax": 84.9,
+          "stuntedMax": 88.6,
+          "normalMax": 103.5
+        }
+      },
+      {
+        "month": 37,
+        "waz": {
+          "severeMax": 10.1,
+          "underweightMax": 11.3,
+          "normalMax": 18.6
+        },
+        "haz": {
+          "severeMax": 85.4,
+          "stuntedMax": 89.1,
+          "normalMax": 104.2
+        }
+      },
+      {
+        "month": 38,
+        "waz": {
+          "severeMax": 10.2,
+          "underweightMax": 11.4,
+          "normalMax": 18.8
+        },
+        "haz": {
+          "severeMax": 85.9,
+          "stuntedMax": 89.7,
+          "normalMax": 105
+        }
+      },
+      {
+        "month": 39,
+        "waz": {
+          "severeMax": 10.3,
+          "underweightMax": 11.5,
+          "normalMax": 19
+        },
+        "haz": {
+          "severeMax": 86.4,
+          "stuntedMax": 90.2,
+          "normalMax": 105.7
+        }
+      },
+      {
+        "month": 40,
+        "waz": {
+          "severeMax": 10.4,
+          "underweightMax": 11.7,
+          "normalMax": 19.3
+        },
+        "haz": {
+          "severeMax": 86.9,
+          "stuntedMax": 90.8,
+          "normalMax": 106.4
+        }
+      },
+      {
+        "month": 41,
+        "waz": {
+          "severeMax": 10.5,
+          "underweightMax": 11.8,
+          "normalMax": 19.5
+        },
+        "haz": {
+          "severeMax": 87.4,
+          "stuntedMax": 91.3,
+          "normalMax": 107.1
+        }
+      },
+      {
+        "month": 42,
+        "waz": {
+          "severeMax": 10.6,
+          "underweightMax": 11.9,
+          "normalMax": 19.7
+        },
+        "haz": {
+          "severeMax": 87.9,
+          "stuntedMax": 91.8,
+          "normalMax": 107.8
+        }
+      },
+      {
+        "month": 43,
+        "waz": {
+          "severeMax": 10.7,
+          "underweightMax": 12,
+          "normalMax": 20
+        },
+        "haz": {
+          "severeMax": 88.3,
+          "stuntedMax": 92.3,
+          "normalMax": 108.5
+        }
+      },
+      {
+        "month": 44,
+        "waz": {
+          "severeMax": 10.8,
+          "underweightMax": 12.1,
+          "normalMax": 20.2
+        },
+        "haz": {
+          "severeMax": 88.8,
+          "stuntedMax": 92.9,
+          "normalMax": 109.1
+        }
+      },
+      {
+        "month": 45,
+        "waz": {
+          "severeMax": 10.9,
+          "underweightMax": 12.3,
+          "normalMax": 20.5
+        },
+        "haz": {
+          "severeMax": 89.3,
+          "stuntedMax": 93.4,
+          "normalMax": 109.8
+        }
+      },
+      {
+        "month": 46,
+        "waz": {
+          "severeMax": 11,
+          "underweightMax": 12.4,
+          "normalMax": 20.7
+        },
+        "haz": {
+          "severeMax": 89.7,
+          "stuntedMax": 93.9,
+          "normalMax": 110.4
+        }
+      },
+      {
+        "month": 47,
+        "waz": {
+          "severeMax": 11.1,
+          "underweightMax": 12.5,
+          "normalMax": 20.9
+        },
+        "haz": {
+          "severeMax": 90.2,
+          "stuntedMax": 94.3,
+          "normalMax": 111.1
+        }
+      },
+      {
+        "month": 48,
+        "waz": {
+          "severeMax": 11.2,
+          "underweightMax": 12.6,
+          "normalMax": 21.2
+        },
+        "haz": {
+          "severeMax": 90.6,
+          "stuntedMax": 94.8,
+          "normalMax": 111.7
+        }
+      },
+      {
+        "month": 49,
+        "waz": {
+          "severeMax": 11.3,
+          "underweightMax": 12.7,
+          "normalMax": 21.4
+        },
+        "haz": {
+          "severeMax": 91.1,
+          "stuntedMax": 95.3,
+          "normalMax": 112.4
+        }
+      },
+      {
+        "month": 50,
+        "waz": {
+          "severeMax": 11.4,
+          "underweightMax": 12.8,
+          "normalMax": 21.7
+        },
+        "haz": {
+          "severeMax": 91.5,
+          "stuntedMax": 95.8,
+          "normalMax": 113
+        }
+      },
+      {
+        "month": 51,
+        "waz": {
+          "severeMax": 11.5,
+          "underweightMax": 13,
+          "normalMax": 21.9
+        },
+        "haz": {
+          "severeMax": 92,
+          "stuntedMax": 96.3,
+          "normalMax": 113.6
+        }
+      },
+      {
+        "month": 52,
+        "waz": {
+          "severeMax": 11.6,
+          "underweightMax": 13.1,
+          "normalMax": 22.2
+        },
+        "haz": {
+          "severeMax": 92.4,
+          "stuntedMax": 96.8,
+          "normalMax": 114.2
+        }
+      },
+      {
+        "month": 53,
+        "waz": {
+          "severeMax": 11.7,
+          "underweightMax": 13.2,
+          "normalMax": 22.4
+        },
+        "haz": {
+          "severeMax": 92.9,
+          "stuntedMax": 97.3,
+          "normalMax": 114.9
+        }
+      },
+      {
+        "month": 54,
+        "waz": {
+          "severeMax": 11.8,
+          "underweightMax": 13.3,
+          "normalMax": 22.7
+        },
+        "haz": {
+          "severeMax": 93.3,
+          "stuntedMax": 97.7,
+          "normalMax": 115.5
+        }
+      },
+      {
+        "month": 55,
+        "waz": {
+          "severeMax": 11.9,
+          "underweightMax": 13.4,
+          "normalMax": 22.9
+        },
+        "haz": {
+          "severeMax": 93.8,
+          "stuntedMax": 98.2,
+          "normalMax": 116.1
+        }
+      },
+      {
+        "month": 56,
+        "waz": {
+          "severeMax": 12,
+          "underweightMax": 13.5,
+          "normalMax": 23.2
+        },
+        "haz": {
+          "severeMax": 94.2,
+          "stuntedMax": 98.7,
+          "normalMax": 116.7
+        }
+      },
+      {
+        "month": 57,
+        "waz": {
+          "severeMax": 12.1,
+          "underweightMax": 13.6,
+          "normalMax": 23.4
+        },
+        "haz": {
+          "severeMax": 94.6,
+          "stuntedMax": 99.2,
+          "normalMax": 117.4
+        }
+      },
+      {
+        "month": 58,
+        "waz": {
+          "severeMax": 12.2,
+          "underweightMax": 13.7,
+          "normalMax": 23.7
+        },
+        "haz": {
+          "severeMax": 95.1,
+          "stuntedMax": 99.6,
+          "normalMax": 118
+        }
+      },
+      {
+        "month": 59,
+        "waz": {
+          "severeMax": 12.3,
+          "underweightMax": 13.9,
+          "normalMax": 23.9
+        },
+        "haz": {
+          "severeMax": 95.5,
+          "stuntedMax": 100.1,
+          "normalMax": 118.6
+        }
+      }
+    ],
+    "female": [
+      {
+        "month": 0,
+        "waz": {
+          "severeMax": 2,
+          "underweightMax": 2.3,
+          "normalMax": 4.2
+        },
+        "haz": {
+          "severeMax": 43.5,
+          "stuntedMax": 45.3,
+          "normalMax": 52.9
+        }
+      },
+      {
+        "month": 1,
+        "waz": {
+          "severeMax": 2.7,
+          "underweightMax": 3.1,
+          "normalMax": 5.5
+        },
+        "haz": {
+          "severeMax": 47.7,
+          "stuntedMax": 49.7,
+          "normalMax": 57.6
+        }
+      },
+      {
+        "month": 2,
+        "waz": {
+          "severeMax": 3.4,
+          "underweightMax": 3.8,
+          "normalMax": 6.6
+        },
+        "haz": {
+          "severeMax": 50.9,
+          "stuntedMax": 52.9,
+          "normalMax": 61.1
+        }
+      },
+      {
+        "month": 3,
+        "waz": {
+          "severeMax": 4,
+          "underweightMax": 4.4,
+          "normalMax": 7.5
+        },
+        "haz": {
+          "severeMax": 53.4,
+          "stuntedMax": 55.5,
+          "normalMax": 64
+        }
+      },
+      {
+        "month": 4,
+        "waz": {
+          "severeMax": 4.4,
+          "underweightMax": 4.9,
+          "normalMax": 8.2
+        },
+        "haz": {
+          "severeMax": 55.5,
+          "stuntedMax": 57.7,
+          "normalMax": 66.4
+        }
+      },
+      {
+        "month": 5,
+        "waz": {
+          "severeMax": 4.8,
+          "underweightMax": 5.3,
+          "normalMax": 8.8
+        },
+        "haz": {
+          "severeMax": 57.3,
+          "stuntedMax": 59.5,
+          "normalMax": 68.5
+        }
+      },
+      {
+        "month": 6,
+        "waz": {
+          "severeMax": 5.1,
+          "underweightMax": 5.6,
+          "normalMax": 9.3
+        },
+        "haz": {
+          "severeMax": 58.8,
+          "stuntedMax": 61.1,
+          "normalMax": 70.3
+        }
+      },
+      {
+        "month": 7,
+        "waz": {
+          "severeMax": 5.3,
+          "underweightMax": 5.9,
+          "normalMax": 9.8
+        },
+        "haz": {
+          "severeMax": 60.2,
+          "stuntedMax": 62.6,
+          "normalMax": 71.9
+        }
+      },
+      {
+        "month": 8,
+        "waz": {
+          "severeMax": 5.6,
+          "underweightMax": 6.2,
+          "normalMax": 10.2
+        },
+        "haz": {
+          "severeMax": 61.6,
+          "stuntedMax": 63.9,
+          "normalMax": 73.5
+        }
+      },
+      {
+        "month": 9,
+        "waz": {
+          "severeMax": 5.8,
+          "underweightMax": 6.4,
+          "normalMax": 10.5
+        },
+        "haz": {
+          "severeMax": 62.8,
+          "stuntedMax": 65.2,
+          "normalMax": 75
+        }
+      },
+      {
+        "month": 10,
+        "waz": {
+          "severeMax": 5.9,
+          "underweightMax": 6.6,
+          "normalMax": 10.9
+        },
+        "haz": {
+          "severeMax": 64,
+          "stuntedMax": 66.4,
+          "normalMax": 76.4
+        }
+      },
+      {
+        "month": 11,
+        "waz": {
+          "severeMax": 6.1,
+          "underweightMax": 6.8,
+          "normalMax": 11.2
+        },
+        "haz": {
+          "severeMax": 65.1,
+          "stuntedMax": 67.6,
+          "normalMax": 77.8
+        }
+      },
+      {
+        "month": 12,
+        "waz": {
+          "severeMax": 6.3,
+          "underweightMax": 6.9,
+          "normalMax": 11.5
+        },
+        "haz": {
+          "severeMax": 66.2,
+          "stuntedMax": 68.8,
+          "normalMax": 79.2
+        }
+      },
+      {
+        "month": 13,
+        "waz": {
+          "severeMax": 6.4,
+          "underweightMax": 7.1,
+          "normalMax": 11.8
+        },
+        "haz": {
+          "severeMax": 67.2,
+          "stuntedMax": 69.9,
+          "normalMax": 80.5
+        }
+      },
+      {
+        "month": 14,
+        "waz": {
+          "severeMax": 6.6,
+          "underweightMax": 7.3,
+          "normalMax": 12.1
+        },
+        "haz": {
+          "severeMax": 68.2,
+          "stuntedMax": 70.9,
+          "normalMax": 81.7
+        }
+      },
+      {
+        "month": 15,
+        "waz": {
+          "severeMax": 6.7,
+          "underweightMax": 7.5,
+          "normalMax": 12.4
+        },
+        "haz": {
+          "severeMax": 69.2,
+          "stuntedMax": 71.9,
+          "normalMax": 83
+        }
+      },
+      {
+        "month": 16,
+        "waz": {
+          "severeMax": 6.9,
+          "underweightMax": 7.6,
+          "normalMax": 12.6
+        },
+        "haz": {
+          "severeMax": 70.1,
+          "stuntedMax": 72.9,
+          "normalMax": 84.2
+        }
+      },
+      {
+        "month": 17,
+        "waz": {
+          "severeMax": 7,
+          "underweightMax": 7.8,
+          "normalMax": 12.9
+        },
+        "haz": {
+          "severeMax": 71,
+          "stuntedMax": 73.9,
+          "normalMax": 85.4
+        }
+      },
+      {
+        "month": 18,
+        "waz": {
+          "severeMax": 7.2,
+          "underweightMax": 8,
+          "normalMax": 13.2
+        },
+        "haz": {
+          "severeMax": 71.9,
+          "stuntedMax": 74.8,
+          "normalMax": 86.5
+        }
+      },
+      {
+        "month": 19,
+        "waz": {
+          "severeMax": 7.3,
+          "underweightMax": 8.1,
+          "normalMax": 13.5
+        },
+        "haz": {
+          "severeMax": 72.7,
+          "stuntedMax": 75.7,
+          "normalMax": 87.6
+        }
+      },
+      {
+        "month": 20,
+        "waz": {
+          "severeMax": 7.5,
+          "underweightMax": 8.3,
+          "normalMax": 13.7
+        },
+        "haz": {
+          "severeMax": 73.6,
+          "stuntedMax": 76.6,
+          "normalMax": 88.7
+        }
+      },
+      {
+        "month": 21,
+        "waz": {
+          "severeMax": 7.6,
+          "underweightMax": 8.5,
+          "normalMax": 14
+        },
+        "haz": {
+          "severeMax": 74.4,
+          "stuntedMax": 77.4,
+          "normalMax": 89.8
+        }
+      },
+      {
+        "month": 22,
+        "waz": {
+          "severeMax": 7.8,
+          "underweightMax": 8.6,
+          "normalMax": 14.3
+        },
+        "haz": {
+          "severeMax": 75.1,
+          "stuntedMax": 78.3,
+          "normalMax": 90.8
+        }
+      },
+      {
+        "month": 23,
+        "waz": {
+          "severeMax": 7.9,
+          "underweightMax": 8.8,
+          "normalMax": 14.6
+        },
+        "haz": {
+          "severeMax": 75.9,
+          "stuntedMax": 79.1,
+          "normalMax": 91.9
+        }
+      },
+      {
+        "month": 24,
+        "waz": {
+          "severeMax": 8.1,
+          "underweightMax": 8.9,
+          "normalMax": 14.8
+        },
+        "haz": {
+          "severeMax": 75.9,
+          "stuntedMax": 79.2,
+          "normalMax": 92.2
+        }
+      },
+      {
+        "month": 25,
+        "waz": {
+          "severeMax": 8.2,
+          "underweightMax": 9.1,
+          "normalMax": 15.1
+        },
+        "haz": {
+          "severeMax": 76.7,
+          "stuntedMax": 79.9,
+          "normalMax": 93.1
+        }
+      },
+      {
+        "month": 26,
+        "waz": {
+          "severeMax": 8.4,
+          "underweightMax": 9.3,
+          "normalMax": 15.4
+        },
+        "haz": {
+          "severeMax": 77.4,
+          "stuntedMax": 80.7,
+          "normalMax": 94.1
+        }
+      },
+      {
+        "month": 27,
+        "waz": {
+          "severeMax": 8.5,
+          "underweightMax": 9.4,
+          "normalMax": 15.7
+        },
+        "haz": {
+          "severeMax": 78,
+          "stuntedMax": 81.4,
+          "normalMax": 95
+        }
+      },
+      {
+        "month": 28,
+        "waz": {
+          "severeMax": 8.6,
+          "underweightMax": 9.6,
+          "normalMax": 16
+        },
+        "haz": {
+          "severeMax": 78.7,
+          "stuntedMax": 82.1,
+          "normalMax": 96
+        }
+      },
+      {
+        "month": 29,
+        "waz": {
+          "severeMax": 8.8,
+          "underweightMax": 9.7,
+          "normalMax": 16.2
+        },
+        "haz": {
+          "severeMax": 79.4,
+          "stuntedMax": 82.8,
+          "normalMax": 96.9
+        }
+      },
+      {
+        "month": 30,
+        "waz": {
+          "severeMax": 8.9,
+          "underweightMax": 9.9,
+          "normalMax": 16.5
+        },
+        "haz": {
+          "severeMax": 80,
+          "stuntedMax": 83.5,
+          "normalMax": 97.7
+        }
+      },
+      {
+        "month": 31,
+        "waz": {
+          "severeMax": 9,
+          "underweightMax": 10,
+          "normalMax": 16.8
+        },
+        "haz": {
+          "severeMax": 80.6,
+          "stuntedMax": 84.2,
+          "normalMax": 98.6
+        }
+      },
+      {
+        "month": 32,
+        "waz": {
+          "severeMax": 9.1,
+          "underweightMax": 10.2,
+          "normalMax": 17.1
+        },
+        "haz": {
+          "severeMax": 81.2,
+          "stuntedMax": 84.8,
+          "normalMax": 99.4
+        }
+      },
+      {
+        "month": 33,
+        "waz": {
+          "severeMax": 9.3,
+          "underweightMax": 10.3,
+          "normalMax": 17.3
+        },
+        "haz": {
+          "severeMax": 81.8,
+          "stuntedMax": 85.5,
+          "normalMax": 100.3
+        }
+      },
+      {
+        "month": 34,
+        "waz": {
+          "severeMax": 9.4,
+          "underweightMax": 10.4,
+          "normalMax": 17.6
+        },
+        "haz": {
+          "severeMax": 82.4,
+          "stuntedMax": 86.1,
+          "normalMax": 101.1
+        }
+      },
+      {
+        "month": 35,
+        "waz": {
+          "severeMax": 9.5,
+          "underweightMax": 10.6,
+          "normalMax": 17.9
+        },
+        "haz": {
+          "severeMax": 83,
+          "stuntedMax": 86.7,
+          "normalMax": 101.9
+        }
+      },
+      {
+        "month": 36,
+        "waz": {
+          "severeMax": 9.6,
+          "underweightMax": 10.7,
+          "normalMax": 18.1
+        },
+        "haz": {
+          "severeMax": 83.5,
+          "stuntedMax": 87.3,
+          "normalMax": 102.7
+        }
+      },
+      {
+        "month": 37,
+        "waz": {
+          "severeMax": 9.7,
+          "underweightMax": 10.8,
+          "normalMax": 18.4
+        },
+        "haz": {
+          "severeMax": 84.1,
+          "stuntedMax": 87.9,
+          "normalMax": 103.4
+        }
+      },
+      {
+        "month": 38,
+        "waz": {
+          "severeMax": 9.8,
+          "underweightMax": 11,
+          "normalMax": 18.7
+        },
+        "haz": {
+          "severeMax": 84.6,
+          "stuntedMax": 88.5,
+          "normalMax": 104.2
+        }
+      },
+      {
+        "month": 39,
+        "waz": {
+          "severeMax": 9.9,
+          "underweightMax": 11.1,
+          "normalMax": 19
+        },
+        "haz": {
+          "severeMax": 85.2,
+          "stuntedMax": 89.1,
+          "normalMax": 105
+        }
+      },
+      {
+        "month": 40,
+        "waz": {
+          "severeMax": 10.1,
+          "underweightMax": 11.2,
+          "normalMax": 19.2
+        },
+        "haz": {
+          "severeMax": 85.7,
+          "stuntedMax": 89.7,
+          "normalMax": 105.7
+        }
+      },
+      {
+        "month": 41,
+        "waz": {
+          "severeMax": 10.2,
+          "underweightMax": 11.4,
+          "normalMax": 19.5
+        },
+        "haz": {
+          "severeMax": 86.2,
+          "stuntedMax": 90.3,
+          "normalMax": 106.4
+        }
+      },
+      {
+        "month": 42,
+        "waz": {
+          "severeMax": 10.3,
+          "underweightMax": 11.5,
+          "normalMax": 19.8
+        },
+        "haz": {
+          "severeMax": 86.7,
+          "stuntedMax": 90.8,
+          "normalMax": 107.2
+        }
+      },
+      {
+        "month": 43,
+        "waz": {
+          "severeMax": 10.4,
+          "underweightMax": 11.6,
+          "normalMax": 20.1
+        },
+        "haz": {
+          "severeMax": 87.3,
+          "stuntedMax": 91.4,
+          "normalMax": 107.9
+        }
+      },
+      {
+        "month": 44,
+        "waz": {
+          "severeMax": 10.5,
+          "underweightMax": 11.7,
+          "normalMax": 20.4
+        },
+        "haz": {
+          "severeMax": 87.8,
+          "stuntedMax": 91.9,
+          "normalMax": 108.6
+        }
+      },
+      {
+        "month": 45,
+        "waz": {
+          "severeMax": 10.6,
+          "underweightMax": 11.9,
+          "normalMax": 20.7
+        },
+        "haz": {
+          "severeMax": 88.3,
+          "stuntedMax": 92.4,
+          "normalMax": 109.3
+        }
+      },
+      {
+        "month": 46,
+        "waz": {
+          "severeMax": 10.7,
+          "underweightMax": 12,
+          "normalMax": 20.9
+        },
+        "haz": {
+          "severeMax": 88.8,
+          "stuntedMax": 93,
+          "normalMax": 110
+        }
+      },
+      {
+        "month": 47,
+        "waz": {
+          "severeMax": 10.8,
+          "underweightMax": 12.1,
+          "normalMax": 21.2
+        },
+        "haz": {
+          "severeMax": 89.2,
+          "stuntedMax": 93.5,
+          "normalMax": 110.7
+        }
+      },
+      {
+        "month": 48,
+        "waz": {
+          "severeMax": 10.9,
+          "underweightMax": 12.2,
+          "normalMax": 21.5
+        },
+        "haz": {
+          "severeMax": 89.7,
+          "stuntedMax": 94,
+          "normalMax": 111.3
+        }
+      },
+      {
+        "month": 49,
+        "waz": {
+          "severeMax": 11,
+          "underweightMax": 12.3,
+          "normalMax": 21.8
+        },
+        "haz": {
+          "severeMax": 90.2,
+          "stuntedMax": 94.5,
+          "normalMax": 112
+        }
+      },
+      {
+        "month": 50,
+        "waz": {
+          "severeMax": 11.1,
+          "underweightMax": 12.4,
+          "normalMax": 22.1
+        },
+        "haz": {
+          "severeMax": 90.6,
+          "stuntedMax": 95,
+          "normalMax": 112.7
+        }
+      },
+      {
+        "month": 51,
+        "waz": {
+          "severeMax": 11.2,
+          "underweightMax": 12.6,
+          "normalMax": 22.4
+        },
+        "haz": {
+          "severeMax": 91.1,
+          "stuntedMax": 95.5,
+          "normalMax": 113.3
+        }
+      },
+      {
+        "month": 52,
+        "waz": {
+          "severeMax": 11.3,
+          "underweightMax": 12.7,
+          "normalMax": 22.6
+        },
+        "haz": {
+          "severeMax": 91.6,
+          "stuntedMax": 96,
+          "normalMax": 114
+        }
+      },
+      {
+        "month": 53,
+        "waz": {
+          "severeMax": 11.4,
+          "underweightMax": 12.8,
+          "normalMax": 22.9
+        },
+        "haz": {
+          "severeMax": 92,
+          "stuntedMax": 96.5,
+          "normalMax": 114.6
+        }
+      },
+      {
+        "month": 54,
+        "waz": {
+          "severeMax": 11.5,
+          "underweightMax": 12.9,
+          "normalMax": 23.2
+        },
+        "haz": {
+          "severeMax": 92.5,
+          "stuntedMax": 97,
+          "normalMax": 115.2
+        }
+      },
+      {
+        "month": 55,
+        "waz": {
+          "severeMax": 11.6,
+          "underweightMax": 13.1,
+          "normalMax": 23.5
+        },
+        "haz": {
+          "severeMax": 92.9,
+          "stuntedMax": 97.5,
+          "normalMax": 115.9
+        }
+      },
+      {
+        "month": 56,
+        "waz": {
+          "severeMax": 11.7,
+          "underweightMax": 13.2,
+          "normalMax": 23.8
+        },
+        "haz": {
+          "severeMax": 93.3,
+          "stuntedMax": 98,
+          "normalMax": 116.5
+        }
+      },
+      {
+        "month": 57,
+        "waz": {
+          "severeMax": 11.8,
+          "underweightMax": 13.3,
+          "normalMax": 24.1
+        },
+        "haz": {
+          "severeMax": 93.8,
+          "stuntedMax": 98.4,
+          "normalMax": 117.1
+        }
+      },
+      {
+        "month": 58,
+        "waz": {
+          "severeMax": 11.9,
+          "underweightMax": 13.4,
+          "normalMax": 24.4
+        },
+        "haz": {
+          "severeMax": 94.2,
+          "stuntedMax": 98.9,
+          "normalMax": 117.7
+        }
+      },
+      {
+        "month": 59,
+        "waz": {
+          "severeMax": 12,
+          "underweightMax": 13.5,
+          "normalMax": 24.6
+        },
+        "haz": {
+          "severeMax": 94.6,
+          "stuntedMax": 99.4,
+          "normalMax": 118.3
+        }
+      }
+    ]
+  },
+  "weightForLengthHeight": {
+    "male": {
+      "length": [
+        {
+          "cm": 45,
+          "severeMax": 1.8,
+          "wastedMax": 1.9,
+          "normalMax": 3,
+          "overweightMax": 3.3
+        },
+        {
+          "cm": 45.5,
+          "severeMax": 1.8,
+          "wastedMax": 2,
+          "normalMax": 3.1,
+          "overweightMax": 3.4
+        },
+        {
+          "cm": 46,
+          "severeMax": 1.9,
+          "wastedMax": 2.1,
+          "normalMax": 3.1,
+          "overweightMax": 3.5
+        },
+        {
+          "cm": 46.5,
+          "severeMax": 2,
+          "wastedMax": 2.2,
+          "normalMax": 3.2,
+          "overweightMax": 3.6
+        },
+        {
+          "cm": 47,
+          "severeMax": 2,
+          "wastedMax": 2.2,
+          "normalMax": 3.3,
+          "overweightMax": 3.7
+        },
+        {
+          "cm": 47.5,
+          "severeMax": 2.1,
+          "wastedMax": 2.3,
+          "normalMax": 3.4,
+          "overweightMax": 3.8
+        },
+        {
+          "cm": 48,
+          "severeMax": 2.2,
+          "wastedMax": 2.4,
+          "normalMax": 3.6,
+          "overweightMax": 3.9
+        },
+        {
+          "cm": 48.5,
+          "severeMax": 2.2,
+          "wastedMax": 2.5,
+          "normalMax": 3.7,
+          "overweightMax": 4
+        },
+        {
+          "cm": 49,
+          "severeMax": 2.3,
+          "wastedMax": 2.5,
+          "normalMax": 3.8,
+          "overweightMax": 4.2
+        },
+        {
+          "cm": 49.5,
+          "severeMax": 2.4,
+          "wastedMax": 2.6,
+          "normalMax": 3.9,
+          "overweightMax": 4.3
+        },
+        {
+          "cm": 50,
+          "severeMax": 2.5,
+          "wastedMax": 2.7,
+          "normalMax": 4,
+          "overweightMax": 4.4
+        },
+        {
+          "cm": 50.5,
+          "severeMax": 2.6,
+          "wastedMax": 2.8,
+          "normalMax": 4.1,
+          "overweightMax": 4.5
+        },
+        {
+          "cm": 51,
+          "severeMax": 2.6,
+          "wastedMax": 2.9,
+          "normalMax": 4.2,
+          "overweightMax": 4.7
+        },
+        {
+          "cm": 51.5,
+          "severeMax": 2.7,
+          "wastedMax": 3,
+          "normalMax": 4.4,
+          "overweightMax": 4.8
+        },
+        {
+          "cm": 52,
+          "severeMax": 2.8,
+          "wastedMax": 3.1,
+          "normalMax": 4.5,
+          "overweightMax": 5
+        },
+        {
+          "cm": 52.5,
+          "severeMax": 2.9,
+          "wastedMax": 3.2,
+          "normalMax": 4.6,
+          "overweightMax": 5.1
+        },
+        {
+          "cm": 53,
+          "severeMax": 3,
+          "wastedMax": 3.3,
+          "normalMax": 4.8,
+          "overweightMax": 5.3
+        },
+        {
+          "cm": 53.5,
+          "severeMax": 3.1,
+          "wastedMax": 3.4,
+          "normalMax": 4.9,
+          "overweightMax": 5.4
+        },
+        {
+          "cm": 54,
+          "severeMax": 3.2,
+          "wastedMax": 3.5,
+          "normalMax": 5.1,
+          "overweightMax": 5.6
+        },
+        {
+          "cm": 54.5,
+          "severeMax": 3.3,
+          "wastedMax": 3.6,
+          "normalMax": 5.3,
+          "overweightMax": 5.8
+        },
+        {
+          "cm": 55,
+          "severeMax": 3.5,
+          "wastedMax": 3.7,
+          "normalMax": 5.4,
+          "overweightMax": 6
+        },
+        {
+          "cm": 55.5,
+          "severeMax": 3.6,
+          "wastedMax": 3.9,
+          "normalMax": 5.6,
+          "overweightMax": 6.1
+        },
+        {
+          "cm": 56,
+          "severeMax": 3.7,
+          "wastedMax": 4,
+          "normalMax": 5.8,
+          "overweightMax": 6.3
+        },
+        {
+          "cm": 56.5,
+          "severeMax": 3.8,
+          "wastedMax": 4.1,
+          "normalMax": 5.9,
+          "overweightMax": 6.5
+        },
+        {
+          "cm": 57,
+          "severeMax": 3.9,
+          "wastedMax": 4.2,
+          "normalMax": 6.1,
+          "overweightMax": 6.7
+        },
+        {
+          "cm": 57.5,
+          "severeMax": 4,
+          "wastedMax": 4.4,
+          "normalMax": 6.3,
+          "overweightMax": 6.9
+        },
+        {
+          "cm": 58,
+          "severeMax": 4.2,
+          "wastedMax": 4.5,
+          "normalMax": 6.4,
+          "overweightMax": 7.1
+        },
+        {
+          "cm": 58.5,
+          "severeMax": 4.3,
+          "wastedMax": 4.6,
+          "normalMax": 6.6,
+          "overweightMax": 7.2
+        },
+        {
+          "cm": 59,
+          "severeMax": 4.4,
+          "wastedMax": 4.7,
+          "normalMax": 6.8,
+          "overweightMax": 7.4
+        },
+        {
+          "cm": 59.5,
+          "severeMax": 4.5,
+          "wastedMax": 4.9,
+          "normalMax": 7,
+          "overweightMax": 7.6
+        },
+        {
+          "cm": 60,
+          "severeMax": 4.6,
+          "wastedMax": 5,
+          "normalMax": 7.1,
+          "overweightMax": 7.8
+        },
+        {
+          "cm": 60.5,
+          "severeMax": 4.7,
+          "wastedMax": 5.1,
+          "normalMax": 7.3,
+          "overweightMax": 8
+        },
+        {
+          "cm": 61,
+          "severeMax": 4.8,
+          "wastedMax": 5.2,
+          "normalMax": 7.4,
+          "overweightMax": 8.1
+        },
+        {
+          "cm": 61.5,
+          "severeMax": 4.9,
+          "wastedMax": 5.3,
+          "normalMax": 7.6,
+          "overweightMax": 8.3
+        },
+        {
+          "cm": 62,
+          "severeMax": 5,
+          "wastedMax": 5.5,
+          "normalMax": 7.7,
+          "overweightMax": 8.5
+        },
+        {
+          "cm": 62.5,
+          "severeMax": 5.1,
+          "wastedMax": 5.6,
+          "normalMax": 7.9,
+          "overweightMax": 8.6
+        },
+        {
+          "cm": 63,
+          "severeMax": 5.2,
+          "wastedMax": 5.7,
+          "normalMax": 8,
+          "overweightMax": 8.8
+        },
+        {
+          "cm": 63.5,
+          "severeMax": 5.3,
+          "wastedMax": 5.8,
+          "normalMax": 8.2,
+          "overweightMax": 8.9
+        },
+        {
+          "cm": 64,
+          "severeMax": 5.4,
+          "wastedMax": 5.9,
+          "normalMax": 8.3,
+          "overweightMax": 9.1
+        },
+        {
+          "cm": 64.5,
+          "severeMax": 5.5,
+          "wastedMax": 6,
+          "normalMax": 8.5,
+          "overweightMax": 9.3
+        },
+        {
+          "cm": 65,
+          "severeMax": 5.6,
+          "wastedMax": 6.1,
+          "normalMax": 8.6,
+          "overweightMax": 9.4
+        },
+        {
+          "cm": 65.5,
+          "severeMax": 5.7,
+          "wastedMax": 6.2,
+          "normalMax": 8.7,
+          "overweightMax": 9.6
+        },
+        {
+          "cm": 66,
+          "severeMax": 5.8,
+          "wastedMax": 6.3,
+          "normalMax": 8.9,
+          "overweightMax": 9.7
+        },
+        {
+          "cm": 66.5,
+          "severeMax": 5.9,
+          "wastedMax": 6.4,
+          "normalMax": 9,
+          "overweightMax": 9.9
+        },
+        {
+          "cm": 67,
+          "severeMax": 6,
+          "wastedMax": 6.5,
+          "normalMax": 9.2,
+          "overweightMax": 10
+        },
+        {
+          "cm": 67.5,
+          "severeMax": 6.1,
+          "wastedMax": 6.6,
+          "normalMax": 9.3,
+          "overweightMax": 10.2
+        },
+        {
+          "cm": 68,
+          "severeMax": 6.2,
+          "wastedMax": 6.7,
+          "normalMax": 9.4,
+          "overweightMax": 10.3
+        },
+        {
+          "cm": 68.5,
+          "severeMax": 6.3,
+          "wastedMax": 6.8,
+          "normalMax": 9.6,
+          "overweightMax": 10.5
+        },
+        {
+          "cm": 69,
+          "severeMax": 6.4,
+          "wastedMax": 6.9,
+          "normalMax": 9.7,
+          "overweightMax": 10.6
+        },
+        {
+          "cm": 69.5,
+          "severeMax": 6.5,
+          "wastedMax": 7,
+          "normalMax": 9.8,
+          "overweightMax": 10.8
+        },
+        {
+          "cm": 70,
+          "severeMax": 6.5,
+          "wastedMax": 7.1,
+          "normalMax": 10,
+          "overweightMax": 10.9
+        },
+        {
+          "cm": 70.5,
+          "severeMax": 6.6,
+          "wastedMax": 7.2,
+          "normalMax": 10.1,
+          "overweightMax": 11.1
+        },
+        {
+          "cm": 71,
+          "severeMax": 6.7,
+          "wastedMax": 7.3,
+          "normalMax": 10.2,
+          "overweightMax": 11.2
+        },
+        {
+          "cm": 71.5,
+          "severeMax": 6.8,
+          "wastedMax": 7.4,
+          "normalMax": 10.4,
+          "overweightMax": 11.3
+        },
+        {
+          "cm": 72,
+          "severeMax": 6.9,
+          "wastedMax": 7.5,
+          "normalMax": 10.5,
+          "overweightMax": 11.5
+        },
+        {
+          "cm": 72.5,
+          "severeMax": 7,
+          "wastedMax": 7.5,
+          "normalMax": 10.6,
+          "overweightMax": 11.6
+        },
+        {
+          "cm": 73,
+          "severeMax": 7.1,
+          "wastedMax": 7.6,
+          "normalMax": 10.8,
+          "overweightMax": 11.8
+        },
+        {
+          "cm": 73.5,
+          "severeMax": 7.1,
+          "wastedMax": 7.7,
+          "normalMax": 10.9,
+          "overweightMax": 11.9
+        },
+        {
+          "cm": 74,
+          "severeMax": 7.2,
+          "wastedMax": 7.8,
+          "normalMax": 11,
+          "overweightMax": 12.1
+        },
+        {
+          "cm": 74.5,
+          "severeMax": 7.3,
+          "wastedMax": 7.9,
+          "normalMax": 11.2,
+          "overweightMax": 12.2
+        },
+        {
+          "cm": 75,
+          "severeMax": 7.4,
+          "wastedMax": 8,
+          "normalMax": 11.3,
+          "overweightMax": 12.3
+        },
+        {
+          "cm": 75.5,
+          "severeMax": 7.5,
+          "wastedMax": 8.1,
+          "normalMax": 11.4,
+          "overweightMax": 12.5
+        },
+        {
+          "cm": 76,
+          "severeMax": 7.5,
+          "wastedMax": 8.2,
+          "normalMax": 11.5,
+          "overweightMax": 12.6
+        },
+        {
+          "cm": 76.5,
+          "severeMax": 7.6,
+          "wastedMax": 8.2,
+          "normalMax": 11.6,
+          "overweightMax": 12.7
+        },
+        {
+          "cm": 77,
+          "severeMax": 7.7,
+          "wastedMax": 8.3,
+          "normalMax": 11.7,
+          "overweightMax": 12.8
+        },
+        {
+          "cm": 77.5,
+          "severeMax": 7.8,
+          "wastedMax": 8.4,
+          "normalMax": 11.9,
+          "overweightMax": 13
+        },
+        {
+          "cm": 78,
+          "severeMax": 7.8,
+          "wastedMax": 8.5,
+          "normalMax": 12,
+          "overweightMax": 13.1
+        },
+        {
+          "cm": 78.5,
+          "severeMax": 7.9,
+          "wastedMax": 8.6,
+          "normalMax": 12.1,
+          "overweightMax": 13.2
+        },
+        {
+          "cm": 79,
+          "severeMax": 8,
+          "wastedMax": 8.6,
+          "normalMax": 12.2,
+          "overweightMax": 13.3
+        },
+        {
+          "cm": 79.5,
+          "severeMax": 8.1,
+          "wastedMax": 8.7,
+          "normalMax": 12.3,
+          "overweightMax": 13.4
+        },
+        {
+          "cm": 80,
+          "severeMax": 8.1,
+          "wastedMax": 8.8,
+          "normalMax": 12.4,
+          "overweightMax": 13.6
+        },
+        {
+          "cm": 80.5,
+          "severeMax": 8.2,
+          "wastedMax": 8.9,
+          "normalMax": 12.5,
+          "overweightMax": 13.7
+        },
+        {
+          "cm": 81,
+          "severeMax": 8.3,
+          "wastedMax": 9,
+          "normalMax": 12.6,
+          "overweightMax": 13.8
+        },
+        {
+          "cm": 81.5,
+          "severeMax": 8.4,
+          "wastedMax": 9,
+          "normalMax": 12.7,
+          "overweightMax": 13.9
+        },
+        {
+          "cm": 82,
+          "severeMax": 8.4,
+          "wastedMax": 9.1,
+          "normalMax": 12.8,
+          "overweightMax": 14
+        },
+        {
+          "cm": 82.5,
+          "severeMax": 8.5,
+          "wastedMax": 9.2,
+          "normalMax": 13,
+          "overweightMax": 14.2
+        },
+        {
+          "cm": 83,
+          "severeMax": 8.6,
+          "wastedMax": 9.3,
+          "normalMax": 13.1,
+          "overweightMax": 14.3
+        },
+        {
+          "cm": 83.5,
+          "severeMax": 8.7,
+          "wastedMax": 9.4,
+          "normalMax": 13.2,
+          "overweightMax": 14.4
+        },
+        {
+          "cm": 84,
+          "severeMax": 8.8,
+          "wastedMax": 9.5,
+          "normalMax": 13.3,
+          "overweightMax": 14.6
+        },
+        {
+          "cm": 84.5,
+          "severeMax": 8.9,
+          "wastedMax": 9.6,
+          "normalMax": 13.5,
+          "overweightMax": 14.7
+        },
+        {
+          "cm": 85,
+          "severeMax": 9,
+          "wastedMax": 9.7,
+          "normalMax": 13.6,
+          "overweightMax": 14.9
+        },
+        {
+          "cm": 85.5,
+          "severeMax": 9.1,
+          "wastedMax": 9.8,
+          "normalMax": 13.7,
+          "overweightMax": 15
+        },
+        {
+          "cm": 86,
+          "severeMax": 9.2,
+          "wastedMax": 9.9,
+          "normalMax": 13.9,
+          "overweightMax": 15.2
+        },
+        {
+          "cm": 86.5,
+          "severeMax": 9.3,
+          "wastedMax": 10,
+          "normalMax": 14,
+          "overweightMax": 15.3
+        },
+        {
+          "cm": 87,
+          "severeMax": 9.4,
+          "wastedMax": 10.1,
+          "normalMax": 14.2,
+          "overweightMax": 15.5
+        },
+        {
+          "cm": 87.5,
+          "severeMax": 9.5,
+          "wastedMax": 10.3,
+          "normalMax": 14.3,
+          "overweightMax": 15.6
+        },
+        {
+          "cm": 88,
+          "severeMax": 9.6,
+          "wastedMax": 10.4,
+          "normalMax": 14.5,
+          "overweightMax": 15.8
+        },
+        {
+          "cm": 88.5,
+          "severeMax": 9.7,
+          "wastedMax": 10.5,
+          "normalMax": 14.6,
+          "overweightMax": 15.9
+        },
+        {
+          "cm": 89,
+          "severeMax": 9.8,
+          "wastedMax": 10.6,
+          "normalMax": 14.7,
+          "overweightMax": 16.1
+        },
+        {
+          "cm": 89.5,
+          "severeMax": 9.9,
+          "wastedMax": 10.7,
+          "normalMax": 14.9,
+          "overweightMax": 16.2
+        },
+        {
+          "cm": 90,
+          "severeMax": 10,
+          "wastedMax": 10.8,
+          "normalMax": 15,
+          "overweightMax": 16.4
+        },
+        {
+          "cm": 90.5,
+          "severeMax": 10.1,
+          "wastedMax": 10.9,
+          "normalMax": 15.1,
+          "overweightMax": 16.5
+        },
+        {
+          "cm": 91,
+          "severeMax": 10.2,
+          "wastedMax": 11,
+          "normalMax": 15.3,
+          "overweightMax": 16.7
+        },
+        {
+          "cm": 91.5,
+          "severeMax": 10.3,
+          "wastedMax": 11.1,
+          "normalMax": 15.4,
+          "overweightMax": 16.8
+        },
+        {
+          "cm": 92,
+          "severeMax": 10.4,
+          "wastedMax": 11.2,
+          "normalMax": 15.6,
+          "overweightMax": 17
+        },
+        {
+          "cm": 92.5,
+          "severeMax": 10.5,
+          "wastedMax": 11.3,
+          "normalMax": 15.7,
+          "overweightMax": 17.1
+        },
+        {
+          "cm": 93,
+          "severeMax": 10.6,
+          "wastedMax": 11.4,
+          "normalMax": 15.8,
+          "overweightMax": 17.3
+        },
+        {
+          "cm": 93.5,
+          "severeMax": 10.6,
+          "wastedMax": 11.5,
+          "normalMax": 16,
+          "overweightMax": 17.4
+        },
+        {
+          "cm": 94,
+          "severeMax": 10.7,
+          "wastedMax": 11.6,
+          "normalMax": 16.1,
+          "overweightMax": 17.6
+        },
+        {
+          "cm": 94.5,
+          "severeMax": 10.8,
+          "wastedMax": 11.7,
+          "normalMax": 16.3,
+          "overweightMax": 17.7
+        },
+        {
+          "cm": 95,
+          "severeMax": 10.9,
+          "wastedMax": 11.8,
+          "normalMax": 16.4,
+          "overweightMax": 17.9
+        },
+        {
+          "cm": 95.5,
+          "severeMax": 11,
+          "wastedMax": 11.9,
+          "normalMax": 16.5,
+          "overweightMax": 18
+        },
+        {
+          "cm": 96,
+          "severeMax": 11.1,
+          "wastedMax": 12,
+          "normalMax": 16.7,
+          "overweightMax": 18.2
+        },
+        {
+          "cm": 96.5,
+          "severeMax": 11.2,
+          "wastedMax": 12.1,
+          "normalMax": 16.8,
+          "overweightMax": 18.4
+        },
+        {
+          "cm": 97,
+          "severeMax": 11.3,
+          "wastedMax": 12.2,
+          "normalMax": 17,
+          "overweightMax": 18.5
+        },
+        {
+          "cm": 97.5,
+          "severeMax": 11.4,
+          "wastedMax": 12.3,
+          "normalMax": 17.1,
+          "overweightMax": 18.7
+        },
+        {
+          "cm": 98,
+          "severeMax": 11.5,
+          "wastedMax": 12.4,
+          "normalMax": 17.3,
+          "overweightMax": 18.9
+        },
+        {
+          "cm": 98.5,
+          "severeMax": 11.6,
+          "wastedMax": 12.5,
+          "normalMax": 17.5,
+          "overweightMax": 19.1
+        },
+        {
+          "cm": 99,
+          "severeMax": 11.7,
+          "wastedMax": 12.6,
+          "normalMax": 17.6,
+          "overweightMax": 19.2
+        },
+        {
+          "cm": 99.5,
+          "severeMax": 11.8,
+          "wastedMax": 12.7,
+          "normalMax": 17.8,
+          "overweightMax": 19.4
+        },
+        {
+          "cm": 100,
+          "severeMax": 11.9,
+          "wastedMax": 12.8,
+          "normalMax": 18,
+          "overweightMax": 19.6
+        },
+        {
+          "cm": 100.5,
+          "severeMax": 12,
+          "wastedMax": 12.9,
+          "normalMax": 18.1,
+          "overweightMax": 19.8
+        },
+        {
+          "cm": 101,
+          "severeMax": 12.1,
+          "wastedMax": 13.1,
+          "normalMax": 18.3,
+          "overweightMax": 20
+        },
+        {
+          "cm": 101.5,
+          "severeMax": 12.2,
+          "wastedMax": 13.2,
+          "normalMax": 18.5,
+          "overweightMax": 20.2
+        },
+        {
+          "cm": 102,
+          "severeMax": 12.3,
+          "wastedMax": 13.3,
+          "normalMax": 18.7,
+          "overweightMax": 20.4
+        },
+        {
+          "cm": 102.5,
+          "severeMax": 12.4,
+          "wastedMax": 13.4,
+          "normalMax": 18.8,
+          "overweightMax": 20.6
+        },
+        {
+          "cm": 103,
+          "severeMax": 12.5,
+          "wastedMax": 13.5,
+          "normalMax": 19,
+          "overweightMax": 20.8
+        },
+        {
+          "cm": 103.5,
+          "severeMax": 12.6,
+          "wastedMax": 13.6,
+          "normalMax": 19.2,
+          "overweightMax": 21
+        },
+        {
+          "cm": 104,
+          "severeMax": 12.7,
+          "wastedMax": 13.8,
+          "normalMax": 19.4,
+          "overweightMax": 21.2
+        },
+        {
+          "cm": 104.5,
+          "severeMax": 12.8,
+          "wastedMax": 13.9,
+          "normalMax": 19.6,
+          "overweightMax": 21.5
+        },
+        {
+          "cm": 105,
+          "severeMax": 12.9,
+          "wastedMax": 14,
+          "normalMax": 19.8,
+          "overweightMax": 21.7
+        },
+        {
+          "cm": 105.5,
+          "severeMax": 13.1,
+          "wastedMax": 14.1,
+          "normalMax": 20,
+          "overweightMax": 21.9
+        },
+        {
+          "cm": 106,
+          "severeMax": 13.2,
+          "wastedMax": 14.3,
+          "normalMax": 20.2,
+          "overweightMax": 22.1
+        },
+        {
+          "cm": 106.5,
+          "severeMax": 13.3,
+          "wastedMax": 14.4,
+          "normalMax": 20.43,
+          "overweightMax": 22.4
+        },
+        {
+          "cm": 107,
+          "severeMax": 13.4,
+          "wastedMax": 14.5,
+          "normalMax": 20.6,
+          "overweightMax": 22.6
+        },
+        {
+          "cm": 107.5,
+          "severeMax": 13.5,
+          "wastedMax": 14.6,
+          "normalMax": 20.8,
+          "overweightMax": 22.8
+        },
+        {
+          "cm": 108,
+          "severeMax": 13.6,
+          "wastedMax": 14.8,
+          "normalMax": 21,
+          "overweightMax": 23.1
+        },
+        {
+          "cm": 108.5,
+          "severeMax": 13.7,
+          "wastedMax": 14.9,
+          "normalMax": 21.2,
+          "overweightMax": 23.3
+        },
+        {
+          "cm": 109,
+          "severeMax": 13.9,
+          "wastedMax": 15,
+          "normalMax": 21.4,
+          "overweightMax": 23.6
+        },
+        {
+          "cm": 109.5,
+          "severeMax": 14,
+          "wastedMax": 15.2,
+          "normalMax": 21.7,
+          "overweightMax": 23.8
+        },
+        {
+          "cm": 110,
+          "severeMax": 14.1,
+          "wastedMax": 15.3,
+          "normalMax": 21.9,
+          "overweightMax": 24.1
+        }
+      ],
+      "height": [
+        {
+          "cm": 65,
+          "severeMax": 5.8,
+          "wastedMax": 6.2,
+          "normalMax": 8.8,
+          "overweightMax": 9.6
+        },
+        {
+          "cm": 65.5,
+          "severeMax": 5.9,
+          "wastedMax": 6.3,
+          "normalMax": 8.9,
+          "overweightMax": 9.8
+        },
+        {
+          "cm": 66,
+          "severeMax": 6,
+          "wastedMax": 6.4,
+          "normalMax": 9.1,
+          "overweightMax": 9.9
+        },
+        {
+          "cm": 66.5,
+          "severeMax": 6,
+          "wastedMax": 6.5,
+          "normalMax": 9.2,
+          "overweightMax": 10.1
+        },
+        {
+          "cm": 67,
+          "severeMax": 6.1,
+          "wastedMax": 6.6,
+          "normalMax": 9.4,
+          "overweightMax": 10.2
+        },
+        {
+          "cm": 67.5,
+          "severeMax": 6.2,
+          "wastedMax": 6.7,
+          "normalMax": 9.5,
+          "overweightMax": 10.4
+        },
+        {
+          "cm": 68,
+          "severeMax": 6.3,
+          "wastedMax": 6.8,
+          "normalMax": 9.6,
+          "overweightMax": 10.5
+        },
+        {
+          "cm": 68.5,
+          "severeMax": 6.4,
+          "wastedMax": 6.9,
+          "normalMax": 9.8,
+          "overweightMax": 10.7
+        },
+        {
+          "cm": 69,
+          "severeMax": 6.5,
+          "wastedMax": 7,
+          "normalMax": 9.9,
+          "overweightMax": 10.8
+        },
+        {
+          "cm": 69.5,
+          "severeMax": 6.6,
+          "wastedMax": 7.1,
+          "normalMax": 10,
+          "overweightMax": 11
+        },
+        {
+          "cm": 70,
+          "severeMax": 6.7,
+          "wastedMax": 7.2,
+          "normalMax": 10.2,
+          "overweightMax": 11.1
+        },
+        {
+          "cm": 70.5,
+          "severeMax": 6.8,
+          "wastedMax": 7.3,
+          "normalMax": 10.3,
+          "overweightMax": 11.3
+        },
+        {
+          "cm": 71,
+          "severeMax": 6.8,
+          "wastedMax": 7.4,
+          "normalMax": 10.4,
+          "overweightMax": 11.4
+        },
+        {
+          "cm": 71.5,
+          "severeMax": 6.9,
+          "wastedMax": 7.5,
+          "normalMax": 10.6,
+          "overweightMax": 11.6
+        },
+        {
+          "cm": 72,
+          "severeMax": 7,
+          "wastedMax": 7.6,
+          "normalMax": 10.7,
+          "overweightMax": 11.7
+        },
+        {
+          "cm": 72.5,
+          "severeMax": 7.1,
+          "wastedMax": 7.7,
+          "normalMax": 10.8,
+          "overweightMax": 11.8
+        },
+        {
+          "cm": 73,
+          "severeMax": 7.2,
+          "wastedMax": 7.8,
+          "normalMax": 11,
+          "overweightMax": 12
+        },
+        {
+          "cm": 73.5,
+          "severeMax": 7.3,
+          "wastedMax": 7.8,
+          "normalMax": 11.1,
+          "overweightMax": 12.1
+        },
+        {
+          "cm": 74,
+          "severeMax": 7.3,
+          "wastedMax": 7.9,
+          "normalMax": 11.2,
+          "overweightMax": 12.2
+        },
+        {
+          "cm": 74.5,
+          "severeMax": 7.4,
+          "wastedMax": 8,
+          "normalMax": 11.3,
+          "overweightMax": 12.4
+        },
+        {
+          "cm": 75,
+          "severeMax": 7.5,
+          "wastedMax": 8.1,
+          "normalMax": 11.4,
+          "overweightMax": 12.5
+        },
+        {
+          "cm": 75.5,
+          "severeMax": 7.6,
+          "wastedMax": 8.2,
+          "normalMax": 11.6,
+          "overweightMax": 12.6
+        },
+        {
+          "cm": 76,
+          "severeMax": 7.6,
+          "wastedMax": 8.3,
+          "normalMax": 11.7,
+          "overweightMax": 12.8
+        },
+        {
+          "cm": 76.5,
+          "severeMax": 7.7,
+          "wastedMax": 8.4,
+          "normalMax": 11.8,
+          "overweightMax": 12.9
+        },
+        {
+          "cm": 77,
+          "severeMax": 7.8,
+          "wastedMax": 8.4,
+          "normalMax": 11.9,
+          "overweightMax": 13
+        },
+        {
+          "cm": 77.5,
+          "severeMax": 7.9,
+          "wastedMax": 8.5,
+          "normalMax": 12,
+          "overweightMax": 13.1
+        },
+        {
+          "cm": 78,
+          "severeMax": 7.9,
+          "wastedMax": 8.6,
+          "normalMax": 12.1,
+          "overweightMax": 13.3
+        },
+        {
+          "cm": 78.5,
+          "severeMax": 8,
+          "wastedMax": 8.7,
+          "normalMax": 12.2,
+          "overweightMax": 13.4
+        },
+        {
+          "cm": 79,
+          "severeMax": 8.1,
+          "wastedMax": 8.7,
+          "normalMax": 12.3,
+          "overweightMax": 13.5
+        },
+        {
+          "cm": 79.5,
+          "severeMax": 8.2,
+          "wastedMax": 8.8,
+          "normalMax": 12.4,
+          "overweightMax": 13.6
+        },
+        {
+          "cm": 80,
+          "severeMax": 8.2,
+          "wastedMax": 8.9,
+          "normalMax": 12.6,
+          "overweightMax": 13.7
+        },
+        {
+          "cm": 80.5,
+          "severeMax": 8.3,
+          "wastedMax": 9,
+          "normalMax": 12.7,
+          "overweightMax": 13.8
+        },
+        {
+          "cm": 81,
+          "severeMax": 8.4,
+          "wastedMax": 9.1,
+          "normalMax": 12.8,
+          "overweightMax": 14
+        },
+        {
+          "cm": 81.5,
+          "severeMax": 8.5,
+          "wastedMax": 9.2,
+          "normalMax": 12.9,
+          "overweightMax": 14.1
+        },
+        {
+          "cm": 82,
+          "severeMax": 8.6,
+          "wastedMax": 9.2,
+          "normalMax": 13,
+          "overweightMax": 14.2
+        },
+        {
+          "cm": 82.5,
+          "severeMax": 8.6,
+          "wastedMax": 9.3,
+          "normalMax": 13.1,
+          "overweightMax": 14.4
+        },
+        {
+          "cm": 83,
+          "severeMax": 8.7,
+          "wastedMax": 9.4,
+          "normalMax": 13.3,
+          "overweightMax": 14.5
+        },
+        {
+          "cm": 83.5,
+          "severeMax": 8.8,
+          "wastedMax": 9.5,
+          "normalMax": 13.4,
+          "overweightMax": 14.6
+        },
+        {
+          "cm": 84,
+          "severeMax": 8.9,
+          "wastedMax": 9.6,
+          "normalMax": 13.5,
+          "overweightMax": 14.8
+        },
+        {
+          "cm": 84.5,
+          "severeMax": 9,
+          "wastedMax": 9.8,
+          "normalMax": 13.7,
+          "overweightMax": 14.9
+        },
+        {
+          "cm": 85,
+          "severeMax": 9.1,
+          "wastedMax": 9.9,
+          "normalMax": 13.8,
+          "overweightMax": 15.1
+        },
+        {
+          "cm": 85.5,
+          "severeMax": 9.2,
+          "wastedMax": 10,
+          "normalMax": 13.9,
+          "overweightMax": 15.2
+        },
+        {
+          "cm": 86,
+          "severeMax": 9.3,
+          "wastedMax": 10.1,
+          "normalMax": 14.1,
+          "overweightMax": 15.4
+        },
+        {
+          "cm": 86.5,
+          "severeMax": 9.4,
+          "wastedMax": 10.2,
+          "normalMax": 14.2,
+          "overweightMax": 15.5
+        },
+        {
+          "cm": 87,
+          "severeMax": 9.5,
+          "wastedMax": 10.3,
+          "normalMax": 14.4,
+          "overweightMax": 15.7
+        },
+        {
+          "cm": 87.5,
+          "severeMax": 9.6,
+          "wastedMax": 10.4,
+          "normalMax": 14.5,
+          "overweightMax": 15.8
+        },
+        {
+          "cm": 88,
+          "severeMax": 9.7,
+          "wastedMax": 10.5,
+          "normalMax": 14.7,
+          "overweightMax": 16
+        },
+        {
+          "cm": 88.5,
+          "severeMax": 9.8,
+          "wastedMax": 10.6,
+          "normalMax": 14.8,
+          "overweightMax": 16.1
+        },
+        {
+          "cm": 89,
+          "severeMax": 9.9,
+          "wastedMax": 10.7,
+          "normalMax": 14.9,
+          "overweightMax": 16.3
+        },
+        {
+          "cm": 89.5,
+          "severeMax": 10,
+          "wastedMax": 10.8,
+          "normalMax": 15.1,
+          "overweightMax": 16.4
+        },
+        {
+          "cm": 90,
+          "severeMax": 10.1,
+          "wastedMax": 10.9,
+          "normalMax": 15.2,
+          "overweightMax": 16.6
+        },
+        {
+          "cm": 90.5,
+          "severeMax": 10.2,
+          "wastedMax": 11,
+          "normalMax": 15.3,
+          "overweightMax": 16.7
+        },
+        {
+          "cm": 91,
+          "severeMax": 10.3,
+          "wastedMax": 11.1,
+          "normalMax": 15.5,
+          "overweightMax": 16.9
+        },
+        {
+          "cm": 91.5,
+          "severeMax": 10.4,
+          "wastedMax": 11.2,
+          "normalMax": 15.6,
+          "overweightMax": 17
+        },
+        {
+          "cm": 92,
+          "severeMax": 10.5,
+          "wastedMax": 11.3,
+          "normalMax": 15.8,
+          "overweightMax": 17.2
+        },
+        {
+          "cm": 92.5,
+          "severeMax": 10.6,
+          "wastedMax": 11.4,
+          "normalMax": 15.9,
+          "overweightMax": 17.3
+        },
+        {
+          "cm": 93,
+          "severeMax": 10.7,
+          "wastedMax": 11.5,
+          "normalMax": 16,
+          "overweightMax": 17.5
+        },
+        {
+          "cm": 93.5,
+          "severeMax": 10.8,
+          "wastedMax": 11.6,
+          "normalMax": 16.2,
+          "overweightMax": 17.6
+        },
+        {
+          "cm": 94,
+          "severeMax": 10.9,
+          "wastedMax": 11.7,
+          "normalMax": 16.3,
+          "overweightMax": 17.8
+        },
+        {
+          "cm": 94.5,
+          "severeMax": 11,
+          "wastedMax": 11.8,
+          "normalMax": 16.5,
+          "overweightMax": 17.9
+        },
+        {
+          "cm": 95,
+          "severeMax": 11,
+          "wastedMax": 11.9,
+          "normalMax": 16.6,
+          "overweightMax": 18.1
+        },
+        {
+          "cm": 95.5,
+          "severeMax": 11.1,
+          "wastedMax": 12,
+          "normalMax": 16.7,
+          "overweightMax": 18.3
+        },
+        {
+          "cm": 96,
+          "severeMax": 11.2,
+          "wastedMax": 12.1,
+          "normalMax": 16.9,
+          "overweightMax": 18.4
+        },
+        {
+          "cm": 96.5,
+          "severeMax": 11.3,
+          "wastedMax": 12.2,
+          "normalMax": 17,
+          "overweightMax": 18.6
+        },
+        {
+          "cm": 97,
+          "severeMax": 11.4,
+          "wastedMax": 12.3,
+          "normalMax": 17.2,
+          "overweightMax": 18.8
+        },
+        {
+          "cm": 97.5,
+          "severeMax": 11.5,
+          "wastedMax": 12.4,
+          "normalMax": 17.4,
+          "overweightMax": 18.9
+        },
+        {
+          "cm": 98,
+          "severeMax": 11.6,
+          "wastedMax": 12.5,
+          "normalMax": 17.5,
+          "overweightMax": 19.1
+        },
+        {
+          "cm": 98.5,
+          "severeMax": 11.7,
+          "wastedMax": 12.7,
+          "normalMax": 17.7,
+          "overweightMax": 19.3
+        },
+        {
+          "cm": 99,
+          "severeMax": 11.8,
+          "wastedMax": 12.8,
+          "normalMax": 17.9,
+          "overweightMax": 19.5
+        },
+        {
+          "cm": 99.5,
+          "severeMax": 11.9,
+          "wastedMax": 12.9,
+          "normalMax": 18,
+          "overweightMax": 19.7
+        },
+        {
+          "cm": 100,
+          "severeMax": 12,
+          "wastedMax": 13,
+          "normalMax": 18.2,
+          "overweightMax": 19.9
+        },
+        {
+          "cm": 100.5,
+          "severeMax": 12.1,
+          "wastedMax": 13.1,
+          "normalMax": 18.4,
+          "overweightMax": 20.1
+        },
+        {
+          "cm": 101,
+          "severeMax": 12.2,
+          "wastedMax": 13.2,
+          "normalMax": 18.5,
+          "overweightMax": 20.3
+        },
+        {
+          "cm": 101.5,
+          "severeMax": 12.3,
+          "wastedMax": 13.3,
+          "normalMax": 18.7,
+          "overweightMax": 20.5
+        },
+        {
+          "cm": 102,
+          "severeMax": 12.4,
+          "wastedMax": 13.5,
+          "normalMax": 18.9,
+          "overweightMax": 20.7
+        },
+        {
+          "cm": 102.5,
+          "severeMax": 12.5,
+          "wastedMax": 13.6,
+          "normalMax": 19.1,
+          "overweightMax": 20.9
+        },
+        {
+          "cm": 103,
+          "severeMax": 12.7,
+          "wastedMax": 13.7,
+          "normalMax": 19.3,
+          "overweightMax": 21.1
+        },
+        {
+          "cm": 103.5,
+          "severeMax": 12.8,
+          "wastedMax": 13.8,
+          "normalMax": 19.5,
+          "overweightMax": 21.3
+        },
+        {
+          "cm": 104,
+          "severeMax": 12.9,
+          "wastedMax": 13.9,
+          "normalMax": 19.7,
+          "overweightMax": 21.6
+        },
+        {
+          "cm": 104.5,
+          "severeMax": 13,
+          "wastedMax": 14.1,
+          "normalMax": 19.9,
+          "overweightMax": 21.8
+        },
+        {
+          "cm": 105,
+          "severeMax": 13.1,
+          "wastedMax": 14.2,
+          "normalMax": 20.1,
+          "overweightMax": 22
+        },
+        {
+          "cm": 105.5,
+          "severeMax": 13.2,
+          "wastedMax": 14.3,
+          "normalMax": 20.3,
+          "overweightMax": 22.2
+        },
+        {
+          "cm": 106,
+          "severeMax": 13.3,
+          "wastedMax": 14.4,
+          "normalMax": 20.5,
+          "overweightMax": 22.5
+        },
+        {
+          "cm": 106.5,
+          "severeMax": 13.4,
+          "wastedMax": 14.6,
+          "normalMax": 20.7,
+          "overweightMax": 22.7
+        },
+        {
+          "cm": 107,
+          "severeMax": 13.6,
+          "wastedMax": 14.7,
+          "normalMax": 20.9,
+          "overweightMax": 22.9
+        },
+        {
+          "cm": 107.5,
+          "severeMax": 13.7,
+          "wastedMax": 14.8,
+          "normalMax": 21.1,
+          "overweightMax": 23.2
+        },
+        {
+          "cm": 108,
+          "severeMax": 13.8,
+          "wastedMax": 15,
+          "normalMax": 21.3,
+          "overweightMax": 23.4
+        },
+        {
+          "cm": 108.5,
+          "severeMax": 13.9,
+          "wastedMax": 15.1,
+          "normalMax": 21.5,
+          "overweightMax": 23.7
+        },
+        {
+          "cm": 109,
+          "severeMax": 14,
+          "wastedMax": 15.2,
+          "normalMax": 21.8,
+          "overweightMax": 23.9
+        },
+        {
+          "cm": 109.5,
+          "severeMax": 14.2,
+          "wastedMax": 15.4,
+          "normalMax": 22,
+          "overweightMax": 24.2
+        },
+        {
+          "cm": 110,
+          "severeMax": 14.3,
+          "wastedMax": 15.5,
+          "normalMax": 22.2,
+          "overweightMax": 24.4
+        },
+        {
+          "cm": 110.5,
+          "severeMax": 14.4,
+          "wastedMax": 15.7,
+          "normalMax": 22.4,
+          "overweightMax": 24.7
+        },
+        {
+          "cm": 111,
+          "severeMax": 14.5,
+          "wastedMax": 15.8,
+          "normalMax": 22.7,
+          "overweightMax": 25
+        },
+        {
+          "cm": 111.5,
+          "severeMax": 14.7,
+          "wastedMax": 15.9,
+          "normalMax": 22.9,
+          "overweightMax": 25.2
+        },
+        {
+          "cm": 112,
+          "severeMax": 14.8,
+          "wastedMax": 16.1,
+          "normalMax": 23.1,
+          "overweightMax": 25.5
+        },
+        {
+          "cm": 112.5,
+          "severeMax": 14.9,
+          "wastedMax": 16.2,
+          "normalMax": 23.4,
+          "overweightMax": 25.8
+        },
+        {
+          "cm": 113,
+          "severeMax": 15.1,
+          "wastedMax": 16.4,
+          "normalMax": 23.6,
+          "overweightMax": 26
+        },
+        {
+          "cm": 113.5,
+          "severeMax": 15.2,
+          "wastedMax": 16.5,
+          "normalMax": 23.9,
+          "overweightMax": 26.3
+        },
+        {
+          "cm": 114,
+          "severeMax": 15.3,
+          "wastedMax": 16.7,
+          "normalMax": 24.1,
+          "overweightMax": 26.6
+        },
+        {
+          "cm": 114.5,
+          "severeMax": 15.5,
+          "wastedMax": 16.8,
+          "normalMax": 24.4,
+          "overweightMax": 26.9
+        },
+        {
+          "cm": 115,
+          "severeMax": 15.6,
+          "wastedMax": 17,
+          "normalMax": 24.6,
+          "overweightMax": 27.2
+        },
+        {
+          "cm": 115.5,
+          "severeMax": 15.7,
+          "wastedMax": 17.1,
+          "normalMax": 24.9,
+          "overweightMax": 27.5
+        },
+        {
+          "cm": 116,
+          "severeMax": 15.9,
+          "wastedMax": 17.3,
+          "normalMax": 25.1,
+          "overweightMax": 27.8
+        },
+        {
+          "cm": 116.5,
+          "severeMax": 16,
+          "wastedMax": 17.4,
+          "normalMax": 25.4,
+          "overweightMax": 28
+        },
+        {
+          "cm": 117,
+          "severeMax": 16.1,
+          "wastedMax": 17.6,
+          "normalMax": 25.6,
+          "overweightMax": 28.3
+        },
+        {
+          "cm": 117.5,
+          "severeMax": 16.3,
+          "wastedMax": 17.8,
+          "normalMax": 25.9,
+          "overweightMax": 28.6
+        },
+        {
+          "cm": 118,
+          "severeMax": 16.4,
+          "wastedMax": 17.9,
+          "normalMax": 26.1,
+          "overweightMax": 28.9
+        },
+        {
+          "cm": 118.5,
+          "severeMax": 16.6,
+          "wastedMax": 18.1,
+          "normalMax": 26.4,
+          "overweightMax": 29.2
+        },
+        {
+          "cm": 119,
+          "severeMax": 16.7,
+          "wastedMax": 18.2,
+          "normalMax": 26.6,
+          "overweightMax": 29.5
+        },
+        {
+          "cm": 119.5,
+          "severeMax": 16.8,
+          "wastedMax": 18.4,
+          "normalMax": 26.9,
+          "overweightMax": 29.8
+        },
+        {
+          "cm": 120,
+          "severeMax": 17,
+          "wastedMax": 18.5,
+          "normalMax": 27.2,
+          "overweightMax": 30.1
+        }
+      ]
+    },
+    "female": {
+      "length": [
+        {
+          "cm": 45,
+          "severeMax": 1.8,
+          "wastedMax": 2,
+          "normalMax": 3,
+          "overweightMax": 3.3
+        },
+        {
+          "cm": 45.5,
+          "severeMax": 1.9,
+          "wastedMax": 2,
+          "normalMax": 3.1,
+          "overweightMax": 3.4
+        },
+        {
+          "cm": 46,
+          "severeMax": 1.9,
+          "wastedMax": 2.1,
+          "normalMax": 3.2,
+          "overweightMax": 3.5
+        },
+        {
+          "cm": 46.5,
+          "severeMax": 2,
+          "wastedMax": 2.2,
+          "normalMax": 3.3,
+          "overweightMax": 3.6
+        },
+        {
+          "cm": 47,
+          "severeMax": 2.1,
+          "wastedMax": 2.3,
+          "normalMax": 3.4,
+          "overweightMax": 3.7
+        },
+        {
+          "cm": 47.5,
+          "severeMax": 2.1,
+          "wastedMax": 2.3,
+          "normalMax": 3.5,
+          "overweightMax": 3.8
+        },
+        {
+          "cm": 48,
+          "severeMax": 2.2,
+          "wastedMax": 2.4,
+          "normalMax": 3.6,
+          "overweightMax": 4
+        },
+        {
+          "cm": 48.5,
+          "severeMax": 2.3,
+          "wastedMax": 2.5,
+          "normalMax": 3.7,
+          "overweightMax": 4.1
+        },
+        {
+          "cm": 49,
+          "severeMax": 2.3,
+          "wastedMax": 2.5,
+          "normalMax": 3.8,
+          "overweightMax": 4.2
+        },
+        {
+          "cm": 49.5,
+          "severeMax": 2.4,
+          "wastedMax": 2.6,
+          "normalMax": 3.9,
+          "overweightMax": 4.3
+        },
+        {
+          "cm": 50,
+          "severeMax": 2.5,
+          "wastedMax": 2.7,
+          "normalMax": 4,
+          "overweightMax": 4.5
+        },
+        {
+          "cm": 50.5,
+          "severeMax": 2.6,
+          "wastedMax": 2.8,
+          "normalMax": 4.2,
+          "overweightMax": 4.6
+        },
+        {
+          "cm": 51,
+          "severeMax": 2.7,
+          "wastedMax": 2.9,
+          "normalMax": 4.3,
+          "overweightMax": 4.8
+        },
+        {
+          "cm": 51.5,
+          "severeMax": 2.7,
+          "wastedMax": 3,
+          "normalMax": 4.4,
+          "overweightMax": 4.9
+        },
+        {
+          "cm": 52,
+          "severeMax": 2.8,
+          "wastedMax": 3.1,
+          "normalMax": 4.6,
+          "overweightMax": 5.1
+        },
+        {
+          "cm": 52.5,
+          "severeMax": 2.9,
+          "wastedMax": 3.2,
+          "normalMax": 4.7,
+          "overweightMax": 5.2
+        },
+        {
+          "cm": 53,
+          "severeMax": 3,
+          "wastedMax": 3.3,
+          "normalMax": 4.9,
+          "overweightMax": 5.4
+        },
+        {
+          "cm": 53.5,
+          "severeMax": 3.1,
+          "wastedMax": 3.4,
+          "normalMax": 5,
+          "overweightMax": 5.5
+        },
+        {
+          "cm": 54,
+          "severeMax": 3.2,
+          "wastedMax": 3.5,
+          "normalMax": 5.2,
+          "overweightMax": 5.7
+        },
+        {
+          "cm": 54.5,
+          "severeMax": 3.3,
+          "wastedMax": 3.6,
+          "normalMax": 5.3,
+          "overweightMax": 5.9
+        },
+        {
+          "cm": 55,
+          "severeMax": 3.4,
+          "wastedMax": 3.7,
+          "normalMax": 5.5,
+          "overweightMax": 6.1
+        },
+        {
+          "cm": 55.5,
+          "severeMax": 3.5,
+          "wastedMax": 3.8,
+          "normalMax": 5.7,
+          "overweightMax": 6.3
+        },
+        {
+          "cm": 56,
+          "severeMax": 3.6,
+          "wastedMax": 3.9,
+          "normalMax": 5.8,
+          "overweightMax": 6.4
+        },
+        {
+          "cm": 56.5,
+          "severeMax": 3.7,
+          "wastedMax": 4,
+          "normalMax": 6,
+          "overweightMax": 6.6
+        },
+        {
+          "cm": 57,
+          "severeMax": 3.8,
+          "wastedMax": 4.2,
+          "normalMax": 6.1,
+          "overweightMax": 6.8
+        },
+        {
+          "cm": 57.5,
+          "severeMax": 3.9,
+          "wastedMax": 4.3,
+          "normalMax": 6.3,
+          "overweightMax": 7
+        },
+        {
+          "cm": 58,
+          "severeMax": 4,
+          "wastedMax": 4.4,
+          "normalMax": 6.5,
+          "overweightMax": 7.1
+        },
+        {
+          "cm": 58.5,
+          "severeMax": 4.1,
+          "wastedMax": 4.5,
+          "normalMax": 6.6,
+          "overweightMax": 7.3
+        },
+        {
+          "cm": 59,
+          "severeMax": 4.2,
+          "wastedMax": 4.6,
+          "normalMax": 6.8,
+          "overweightMax": 7.5
+        },
+        {
+          "cm": 59.5,
+          "severeMax": 4.3,
+          "wastedMax": 4.7,
+          "normalMax": 6.9,
+          "overweightMax": 7.7
+        },
+        {
+          "cm": 60,
+          "severeMax": 4.4,
+          "wastedMax": 4.8,
+          "normalMax": 7.1,
+          "overweightMax": 7.8
+        },
+        {
+          "cm": 60.5,
+          "severeMax": 4.5,
+          "wastedMax": 4.9,
+          "normalMax": 7.3,
+          "overweightMax": 8
+        },
+        {
+          "cm": 61,
+          "severeMax": 4.6,
+          "wastedMax": 5,
+          "normalMax": 7.4,
+          "overweightMax": 8.2
+        },
+        {
+          "cm": 61.5,
+          "severeMax": 4.7,
+          "wastedMax": 5.1,
+          "normalMax": 7.6,
+          "overweightMax": 8.4
+        },
+        {
+          "cm": 62,
+          "severeMax": 4.8,
+          "wastedMax": 5.2,
+          "normalMax": 7.7,
+          "overweightMax": 8.5
+        },
+        {
+          "cm": 62.5,
+          "severeMax": 4.9,
+          "wastedMax": 5.3,
+          "normalMax": 7.8,
+          "overweightMax": 8.7
+        },
+        {
+          "cm": 63,
+          "severeMax": 5,
+          "wastedMax": 5.4,
+          "normalMax": 8,
+          "overweightMax": 8.8
+        },
+        {
+          "cm": 63.5,
+          "severeMax": 5.1,
+          "wastedMax": 5.5,
+          "normalMax": 8.1,
+          "overweightMax": 9
+        },
+        {
+          "cm": 64,
+          "severeMax": 5.2,
+          "wastedMax": 5.6,
+          "normalMax": 8.3,
+          "overweightMax": 9.1
+        },
+        {
+          "cm": 64.5,
+          "severeMax": 5.3,
+          "wastedMax": 5.7,
+          "normalMax": 8.4,
+          "overweightMax": 9.3
+        },
+        {
+          "cm": 65,
+          "severeMax": 5.4,
+          "wastedMax": 5.8,
+          "normalMax": 8.6,
+          "overweightMax": 9.5
+        },
+        {
+          "cm": 65.5,
+          "severeMax": 5.4,
+          "wastedMax": 5.9,
+          "normalMax": 8.7,
+          "overweightMax": 9.6
+        },
+        {
+          "cm": 66,
+          "severeMax": 5.5,
+          "wastedMax": 6,
+          "normalMax": 8.8,
+          "overweightMax": 9.8
+        },
+        {
+          "cm": 66.5,
+          "severeMax": 5.6,
+          "wastedMax": 6.1,
+          "normalMax": 9,
+          "overweightMax": 9.9
+        },
+        {
+          "cm": 67,
+          "severeMax": 5.7,
+          "wastedMax": 6.2,
+          "normalMax": 9.1,
+          "overweightMax": 10
+        },
+        {
+          "cm": 67.5,
+          "severeMax": 5.8,
+          "wastedMax": 6.3,
+          "normalMax": 9.2,
+          "overweightMax": 10.2
+        },
+        {
+          "cm": 68,
+          "severeMax": 5.9,
+          "wastedMax": 6.4,
+          "normalMax": 9.4,
+          "overweightMax": 10.3
+        },
+        {
+          "cm": 68.5,
+          "severeMax": 6,
+          "wastedMax": 6.5,
+          "normalMax": 9.5,
+          "overweightMax": 10.5
+        },
+        {
+          "cm": 69,
+          "severeMax": 6,
+          "wastedMax": 6.6,
+          "normalMax": 9.6,
+          "overweightMax": 10.6
+        },
+        {
+          "cm": 69.5,
+          "severeMax": 6.1,
+          "wastedMax": 6.7,
+          "normalMax": 9.7,
+          "overweightMax": 10.7
+        },
+        {
+          "cm": 70,
+          "severeMax": 6.2,
+          "wastedMax": 6.8,
+          "normalMax": 9.9,
+          "overweightMax": 10.9
+        },
+        {
+          "cm": 70.5,
+          "severeMax": 6.3,
+          "wastedMax": 6.8,
+          "normalMax": 10,
+          "overweightMax": 11
+        },
+        {
+          "cm": 71,
+          "severeMax": 6.4,
+          "wastedMax": 6.9,
+          "normalMax": 10.1,
+          "overweightMax": 11.1
+        },
+        {
+          "cm": 71.5,
+          "severeMax": 6.4,
+          "wastedMax": 7,
+          "normalMax": 10.2,
+          "overweightMax": 11.3
+        },
+        {
+          "cm": 72,
+          "severeMax": 6.5,
+          "wastedMax": 7.1,
+          "normalMax": 10.3,
+          "overweightMax": 11.4
+        },
+        {
+          "cm": 72.5,
+          "severeMax": 6.6,
+          "wastedMax": 7.2,
+          "normalMax": 10.5,
+          "overweightMax": 11.5
+        },
+        {
+          "cm": 73,
+          "severeMax": 6.7,
+          "wastedMax": 7.3,
+          "normalMax": 10.6,
+          "overweightMax": 11.7
+        },
+        {
+          "cm": 73.5,
+          "severeMax": 6.8,
+          "wastedMax": 7.3,
+          "normalMax": 10.7,
+          "overweightMax": 11.8
+        },
+        {
+          "cm": 74,
+          "severeMax": 6.8,
+          "wastedMax": 7.4,
+          "normalMax": 10.8,
+          "overweightMax": 11.9
+        },
+        {
+          "cm": 74.5,
+          "severeMax": 6.9,
+          "wastedMax": 7.5,
+          "normalMax": 10.9,
+          "overweightMax": 12
+        },
+        {
+          "cm": 75,
+          "severeMax": 7,
+          "wastedMax": 7.6,
+          "normalMax": 11,
+          "overweightMax": 12.2
+        },
+        {
+          "cm": 75.5,
+          "severeMax": 7,
+          "wastedMax": 7.7,
+          "normalMax": 11.1,
+          "overweightMax": 12.3
+        },
+        {
+          "cm": 76,
+          "severeMax": 7.1,
+          "wastedMax": 7.7,
+          "normalMax": 11.2,
+          "overweightMax": 12.4
+        },
+        {
+          "cm": 76.5,
+          "severeMax": 7.2,
+          "wastedMax": 7.8,
+          "normalMax": 11.4,
+          "overweightMax": 12.5
+        },
+        {
+          "cm": 77,
+          "severeMax": 7.3,
+          "wastedMax": 7.9,
+          "normalMax": 11.5,
+          "overweightMax": 12.6
+        },
+        {
+          "cm": 77.5,
+          "severeMax": 7.3,
+          "wastedMax": 8,
+          "normalMax": 11.6,
+          "overweightMax": 12.8
+        },
+        {
+          "cm": 78,
+          "severeMax": 7.4,
+          "wastedMax": 8.1,
+          "normalMax": 11.7,
+          "overweightMax": 12.9
+        },
+        {
+          "cm": 78.5,
+          "severeMax": 7.5,
+          "wastedMax": 8.1,
+          "normalMax": 11.8,
+          "overweightMax": 13
+        },
+        {
+          "cm": 79,
+          "severeMax": 7.6,
+          "wastedMax": 8.2,
+          "normalMax": 11.9,
+          "overweightMax": 13.1
+        },
+        {
+          "cm": 79.5,
+          "severeMax": 7.6,
+          "wastedMax": 8.3,
+          "normalMax": 12,
+          "overweightMax": 13.3
+        },
+        {
+          "cm": 80,
+          "severeMax": 7.7,
+          "wastedMax": 8.4,
+          "normalMax": 12.1,
+          "overweightMax": 13.4
+        },
+        {
+          "cm": 80.5,
+          "severeMax": 7.8,
+          "wastedMax": 8.5,
+          "normalMax": 12.3,
+          "overweightMax": 13.5
+        },
+        {
+          "cm": 81,
+          "severeMax": 7.9,
+          "wastedMax": 8.6,
+          "normalMax": 12.4,
+          "overweightMax": 13.7
+        },
+        {
+          "cm": 81.5,
+          "severeMax": 8,
+          "wastedMax": 8.7,
+          "normalMax": 12.5,
+          "overweightMax": 13.8
+        },
+        {
+          "cm": 82,
+          "severeMax": 8,
+          "wastedMax": 8.7,
+          "normalMax": 12.6,
+          "overweightMax": 13.9
+        },
+        {
+          "cm": 82.5,
+          "severeMax": 8.1,
+          "wastedMax": 8.8,
+          "normalMax": 12.8,
+          "overweightMax": 14.1
+        },
+        {
+          "cm": 83,
+          "severeMax": 8.2,
+          "wastedMax": 8.9,
+          "normalMax": 12.9,
+          "overweightMax": 14.2
+        },
+        {
+          "cm": 83.5,
+          "severeMax": 8.3,
+          "wastedMax": 9,
+          "normalMax": 13.1,
+          "overweightMax": 14.4
+        },
+        {
+          "cm": 84,
+          "severeMax": 8.4,
+          "wastedMax": 9.1,
+          "normalMax": 13.2,
+          "overweightMax": 14.5
+        },
+        {
+          "cm": 84.5,
+          "severeMax": 8.5,
+          "wastedMax": 9.2,
+          "normalMax": 13.3,
+          "overweightMax": 14.7
+        },
+        {
+          "cm": 85,
+          "severeMax": 8.6,
+          "wastedMax": 9.3,
+          "normalMax": 13.5,
+          "overweightMax": 14.9
+        },
+        {
+          "cm": 85.5,
+          "severeMax": 8.7,
+          "wastedMax": 9.4,
+          "normalMax": 13.6,
+          "overweightMax": 15
+        },
+        {
+          "cm": 86,
+          "severeMax": 8.8,
+          "wastedMax": 9.6,
+          "normalMax": 13.8,
+          "overweightMax": 15.2
+        },
+        {
+          "cm": 86.5,
+          "severeMax": 8.9,
+          "wastedMax": 9.7,
+          "normalMax": 13.9,
+          "overweightMax": 15.4
+        },
+        {
+          "cm": 87,
+          "severeMax": 9,
+          "wastedMax": 9.8,
+          "normalMax": 14.1,
+          "overweightMax": 15.5
+        },
+        {
+          "cm": 87.5,
+          "severeMax": 9.1,
+          "wastedMax": 9.9,
+          "normalMax": 14.2,
+          "overweightMax": 15.7
+        },
+        {
+          "cm": 88,
+          "severeMax": 9.2,
+          "wastedMax": 10,
+          "normalMax": 14.4,
+          "overweightMax": 15.9
+        },
+        {
+          "cm": 88.5,
+          "severeMax": 9.3,
+          "wastedMax": 10.1,
+          "normalMax": 14.5,
+          "overweightMax": 16
+        },
+        {
+          "cm": 89,
+          "severeMax": 9.4,
+          "wastedMax": 10.2,
+          "normalMax": 14.7,
+          "overweightMax": 16.2
+        },
+        {
+          "cm": 89.5,
+          "severeMax": 9.5,
+          "wastedMax": 10.3,
+          "normalMax": 14.8,
+          "overweightMax": 16.4
+        },
+        {
+          "cm": 90,
+          "severeMax": 9.6,
+          "wastedMax": 10.4,
+          "normalMax": 15,
+          "overweightMax": 16.5
+        },
+        {
+          "cm": 90.5,
+          "severeMax": 9.7,
+          "wastedMax": 10.5,
+          "normalMax": 15.1,
+          "overweightMax": 16.7
+        },
+        {
+          "cm": 91,
+          "severeMax": 9.8,
+          "wastedMax": 10.6,
+          "normalMax": 15.3,
+          "overweightMax": 16.9
+        },
+        {
+          "cm": 91.5,
+          "severeMax": 9.9,
+          "wastedMax": 10.7,
+          "normalMax": 15.5,
+          "overweightMax": 17
+        },
+        {
+          "cm": 92,
+          "severeMax": 10,
+          "wastedMax": 10.8,
+          "normalMax": 15.6,
+          "overweightMax": 17.2
+        },
+        {
+          "cm": 92.5,
+          "severeMax": 10,
+          "wastedMax": 10.9,
+          "normalMax": 15.8,
+          "overweightMax": 17.4
+        },
+        {
+          "cm": 93,
+          "severeMax": 10.1,
+          "wastedMax": 11,
+          "normalMax": 15.9,
+          "overweightMax": 17.5
+        },
+        {
+          "cm": 93.5,
+          "severeMax": 10.2,
+          "wastedMax": 11.1,
+          "normalMax": 16.1,
+          "overweightMax": 17.7
+        },
+        {
+          "cm": 94,
+          "severeMax": 10.3,
+          "wastedMax": 11.2,
+          "normalMax": 16.2,
+          "overweightMax": 17.9
+        },
+        {
+          "cm": 94.5,
+          "severeMax": 10.4,
+          "wastedMax": 11.3,
+          "normalMax": 16.4,
+          "overweightMax": 18
+        },
+        {
+          "cm": 95,
+          "severeMax": 10.5,
+          "wastedMax": 11.4,
+          "normalMax": 16.5,
+          "overweightMax": 18.2
+        },
+        {
+          "cm": 95.5,
+          "severeMax": 10.6,
+          "wastedMax": 11.5,
+          "normalMax": 16.7,
+          "overweightMax": 18.4
+        },
+        {
+          "cm": 96,
+          "severeMax": 10.7,
+          "wastedMax": 11.6,
+          "normalMax": 16.8,
+          "overweightMax": 18.6
+        },
+        {
+          "cm": 96.5,
+          "severeMax": 10.8,
+          "wastedMax": 11.7,
+          "normalMax": 17,
+          "overweightMax": 18.7
+        },
+        {
+          "cm": 97,
+          "severeMax": 10.9,
+          "wastedMax": 11.9,
+          "normalMax": 17.1,
+          "overweightMax": 18.9
+        },
+        {
+          "cm": 97.5,
+          "severeMax": 11,
+          "wastedMax": 12,
+          "normalMax": 17.3,
+          "overweightMax": 19.1
+        },
+        {
+          "cm": 98,
+          "severeMax": 11.1,
+          "wastedMax": 12.1,
+          "normalMax": 17.5,
+          "overweightMax": 19.3
+        },
+        {
+          "cm": 98.5,
+          "severeMax": 11.2,
+          "wastedMax": 12.2,
+          "normalMax": 17.6,
+          "overweightMax": 19.5
+        },
+        {
+          "cm": 99,
+          "severeMax": 11.3,
+          "wastedMax": 12.3,
+          "normalMax": 17.8,
+          "overweightMax": 19.6
+        },
+        {
+          "cm": 99.5,
+          "severeMax": 11.4,
+          "wastedMax": 12.4,
+          "normalMax": 18,
+          "overweightMax": 19.8
+        },
+        {
+          "cm": 100,
+          "severeMax": 11.5,
+          "wastedMax": 12.5,
+          "normalMax": 18.1,
+          "overweightMax": 20
+        },
+        {
+          "cm": 100.5,
+          "severeMax": 11.6,
+          "wastedMax": 12.6,
+          "normalMax": 18.3,
+          "overweightMax": 20.2
+        },
+        {
+          "cm": 101,
+          "severeMax": 11.7,
+          "wastedMax": 12.7,
+          "normalMax": 18.5,
+          "overweightMax": 20.4
+        },
+        {
+          "cm": 101.5,
+          "severeMax": 11.8,
+          "wastedMax": 12.9,
+          "normalMax": 18.7,
+          "overweightMax": 20.6
+        },
+        {
+          "cm": 102,
+          "severeMax": 11.9,
+          "wastedMax": 13,
+          "normalMax": 18.9,
+          "overweightMax": 20.8
+        },
+        {
+          "cm": 102.5,
+          "severeMax": 12,
+          "wastedMax": 13.1,
+          "normalMax": 19,
+          "overweightMax": 21
+        },
+        {
+          "cm": 103,
+          "severeMax": 12.2,
+          "wastedMax": 13.2,
+          "normalMax": 19.2,
+          "overweightMax": 21.3
+        },
+        {
+          "cm": 103.5,
+          "severeMax": 12.3,
+          "wastedMax": 13.4,
+          "normalMax": 19.4,
+          "overweightMax": 21.5
+        },
+        {
+          "cm": 104,
+          "severeMax": 12.4,
+          "wastedMax": 13.5,
+          "normalMax": 19.6,
+          "overweightMax": 21.7
+        },
+        {
+          "cm": 104.5,
+          "severeMax": 12.5,
+          "wastedMax": 13.6,
+          "normalMax": 19.8,
+          "overweightMax": 21.9
+        },
+        {
+          "cm": 105,
+          "severeMax": 12.6,
+          "wastedMax": 13.7,
+          "normalMax": 20,
+          "overweightMax": 22.2
+        },
+        {
+          "cm": 105.5,
+          "severeMax": 12.7,
+          "wastedMax": 13.9,
+          "normalMax": 20.2,
+          "overweightMax": 22.4
+        },
+        {
+          "cm": 106,
+          "severeMax": 12.9,
+          "wastedMax": 14,
+          "normalMax": 20.5,
+          "overweightMax": 22.6
+        },
+        {
+          "cm": 106.5,
+          "severeMax": 13,
+          "wastedMax": 14.2,
+          "normalMax": 20.7,
+          "overweightMax": 22.9
+        },
+        {
+          "cm": 107,
+          "severeMax": 13.1,
+          "wastedMax": 14.3,
+          "normalMax": 20.9,
+          "overweightMax": 23.1
+        },
+        {
+          "cm": 107.5,
+          "severeMax": 13.2,
+          "wastedMax": 14.4,
+          "normalMax": 21.1,
+          "overweightMax": 23.4
+        },
+        {
+          "cm": 108,
+          "severeMax": 13.4,
+          "wastedMax": 14.6,
+          "normalMax": 21.3,
+          "overweightMax": 23.6
+        },
+        {
+          "cm": 108.5,
+          "severeMax": 13.5,
+          "wastedMax": 14.7,
+          "normalMax": 21.6,
+          "overweightMax": 23.9
+        },
+        {
+          "cm": 109,
+          "severeMax": 13.6,
+          "wastedMax": 14.9,
+          "normalMax": 21.8,
+          "overweightMax": 24.2
+        },
+        {
+          "cm": 109.5,
+          "severeMax": 13.8,
+          "wastedMax": 15,
+          "normalMax": 22,
+          "overweightMax": 24.4
+        },
+        {
+          "cm": 110,
+          "severeMax": 13.9,
+          "wastedMax": 15.2,
+          "normalMax": 22.3,
+          "overweightMax": 24.7
+        }
+      ],
+      "height": [
+        {
+          "cm": 65,
+          "severeMax": 5.5,
+          "wastedMax": 6,
+          "normalMax": 8.7,
+          "overweightMax": 9.7
+        },
+        {
+          "cm": 65.5,
+          "severeMax": 5.6,
+          "wastedMax": 6.1,
+          "normalMax": 8.9,
+          "overweightMax": 9.8
+        },
+        {
+          "cm": 66,
+          "severeMax": 5.7,
+          "wastedMax": 6.2,
+          "normalMax": 9,
+          "overweightMax": 10
+        },
+        {
+          "cm": 66.5,
+          "severeMax": 5.7,
+          "wastedMax": 6.3,
+          "normalMax": 9.1,
+          "overweightMax": 10.1
+        },
+        {
+          "cm": 67,
+          "severeMax": 5.8,
+          "wastedMax": 6.3,
+          "normalMax": 9.3,
+          "overweightMax": 10.2
+        },
+        {
+          "cm": 67.5,
+          "severeMax": 5.9,
+          "wastedMax": 6.4,
+          "normalMax": 9.4,
+          "overweightMax": 10.4
+        },
+        {
+          "cm": 68,
+          "severeMax": 6,
+          "wastedMax": 6.5,
+          "normalMax": 9.5,
+          "overweightMax": 10.5
+        },
+        {
+          "cm": 68.5,
+          "severeMax": 6.1,
+          "wastedMax": 6.6,
+          "normalMax": 9.7,
+          "overweightMax": 10.7
+        },
+        {
+          "cm": 69,
+          "severeMax": 6.2,
+          "wastedMax": 6.7,
+          "normalMax": 9.8,
+          "overweightMax": 10.8
+        },
+        {
+          "cm": 69.5,
+          "severeMax": 6.2,
+          "wastedMax": 6.8,
+          "normalMax": 9.9,
+          "overweightMax": 10.9
+        },
+        {
+          "cm": 70,
+          "severeMax": 6.3,
+          "wastedMax": 6.9,
+          "normalMax": 10,
+          "overweightMax": 11.1
+        },
+        {
+          "cm": 70.5,
+          "severeMax": 6.4,
+          "wastedMax": 7,
+          "normalMax": 10.1,
+          "overweightMax": 11.2
+        },
+        {
+          "cm": 71,
+          "severeMax": 6.5,
+          "wastedMax": 7,
+          "normalMax": 10.3,
+          "overweightMax": 11.3
+        },
+        {
+          "cm": 71.5,
+          "severeMax": 6.6,
+          "wastedMax": 7.1,
+          "normalMax": 10.4,
+          "overweightMax": 11.5
+        },
+        {
+          "cm": 72,
+          "severeMax": 6.6,
+          "wastedMax": 7.2,
+          "normalMax": 10.5,
+          "overweightMax": 11.6
+        },
+        {
+          "cm": 72.5,
+          "severeMax": 6.7,
+          "wastedMax": 7.3,
+          "normalMax": 10.6,
+          "overweightMax": 11.7
+        },
+        {
+          "cm": 73,
+          "severeMax": 6.8,
+          "wastedMax": 7.4,
+          "normalMax": 10.7,
+          "overweightMax": 11.8
+        },
+        {
+          "cm": 73.5,
+          "severeMax": 6.9,
+          "wastedMax": 7.5,
+          "normalMax": 10.8,
+          "overweightMax": 12
+        },
+        {
+          "cm": 74,
+          "severeMax": 6.9,
+          "wastedMax": 7.5,
+          "normalMax": 11,
+          "overweightMax": 12.1
+        },
+        {
+          "cm": 74.5,
+          "severeMax": 7,
+          "wastedMax": 7.6,
+          "normalMax": 11.1,
+          "overweightMax": 12.2
+        },
+        {
+          "cm": 75,
+          "severeMax": 7.1,
+          "wastedMax": 7.7,
+          "normalMax": 11.2,
+          "overweightMax": 12.3
+        },
+        {
+          "cm": 75.5,
+          "severeMax": 7.1,
+          "wastedMax": 7.8,
+          "normalMax": 11.3,
+          "overweightMax": 12.5
+        },
+        {
+          "cm": 76,
+          "severeMax": 7.2,
+          "wastedMax": 7.9,
+          "normalMax": 11.4,
+          "overweightMax": 12.6
+        },
+        {
+          "cm": 76.5,
+          "severeMax": 7.3,
+          "wastedMax": 7.9,
+          "normalMax": 11.5,
+          "overweightMax": 12.7
+        },
+        {
+          "cm": 77,
+          "severeMax": 7.4,
+          "wastedMax": 8,
+          "normalMax": 11.6,
+          "overweightMax": 12.8
+        },
+        {
+          "cm": 77.5,
+          "severeMax": 7.4,
+          "wastedMax": 8.1,
+          "normalMax": 11.7,
+          "overweightMax": 12.9
+        },
+        {
+          "cm": 78,
+          "severeMax": 7.5,
+          "wastedMax": 8.2,
+          "normalMax": 11.8,
+          "overweightMax": 13.1
+        },
+        {
+          "cm": 78.5,
+          "severeMax": 7.6,
+          "wastedMax": 8.3,
+          "normalMax": 12,
+          "overweightMax": 13.2
+        },
+        {
+          "cm": 79,
+          "severeMax": 7.7,
+          "wastedMax": 8.3,
+          "normalMax": 12.1,
+          "overweightMax": 13.3
+        },
+        {
+          "cm": 79.5,
+          "severeMax": 7.7,
+          "wastedMax": 8.4,
+          "normalMax": 12.2,
+          "overweightMax": 13.4
+        },
+        {
+          "cm": 80,
+          "severeMax": 7.8,
+          "wastedMax": 8.5,
+          "normalMax": 12.3,
+          "overweightMax": 13.6
+        },
+        {
+          "cm": 80.5,
+          "severeMax": 7.9,
+          "wastedMax": 8.6,
+          "normalMax": 12.4,
+          "overweightMax": 13.7
+        },
+        {
+          "cm": 81,
+          "severeMax": 8,
+          "wastedMax": 8.7,
+          "normalMax": 12.6,
+          "overweightMax": 13.9
+        },
+        {
+          "cm": 81.5,
+          "severeMax": 8.1,
+          "wastedMax": 8.8,
+          "normalMax": 12.7,
+          "overweightMax": 14
+        },
+        {
+          "cm": 82,
+          "severeMax": 8.2,
+          "wastedMax": 8.9,
+          "normalMax": 12.8,
+          "overweightMax": 14.1
+        },
+        {
+          "cm": 82.5,
+          "severeMax": 8.3,
+          "wastedMax": 9,
+          "normalMax": 13,
+          "overweightMax": 14.3
+        },
+        {
+          "cm": 83,
+          "severeMax": 8.4,
+          "wastedMax": 9.1,
+          "normalMax": 13.1,
+          "overweightMax": 14.5
+        },
+        {
+          "cm": 83.5,
+          "severeMax": 8.4,
+          "wastedMax": 9.2,
+          "normalMax": 13.3,
+          "overweightMax": 14.6
+        },
+        {
+          "cm": 84,
+          "severeMax": 8.5,
+          "wastedMax": 9.3,
+          "normalMax": 13.4,
+          "overweightMax": 14.8
+        },
+        {
+          "cm": 84.5,
+          "severeMax": 8.6,
+          "wastedMax": 9.4,
+          "normalMax": 13.5,
+          "overweightMax": 14.9
+        },
+        {
+          "cm": 85,
+          "severeMax": 8.7,
+          "wastedMax": 9.5,
+          "normalMax": 13.7,
+          "overweightMax": 15.1
+        },
+        {
+          "cm": 85.5,
+          "severeMax": 8.8,
+          "wastedMax": 9.6,
+          "normalMax": 13.8,
+          "overweightMax": 15.3
+        },
+        {
+          "cm": 86,
+          "severeMax": 8.9,
+          "wastedMax": 9.7,
+          "normalMax": 14,
+          "overweightMax": 15.4
+        },
+        {
+          "cm": 86.5,
+          "severeMax": 9,
+          "wastedMax": 9.8,
+          "normalMax": 14.2,
+          "overweightMax": 15.6
+        },
+        {
+          "cm": 87,
+          "severeMax": 9.1,
+          "wastedMax": 9.9,
+          "normalMax": 14.3,
+          "overweightMax": 15.8
+        },
+        {
+          "cm": 87.5,
+          "severeMax": 9.2,
+          "wastedMax": 10,
+          "normalMax": 14.5,
+          "overweightMax": 15.9
+        },
+        {
+          "cm": 88,
+          "severeMax": 9.3,
+          "wastedMax": 10.1,
+          "normalMax": 14.6,
+          "overweightMax": 16.1
+        },
+        {
+          "cm": 88.5,
+          "severeMax": 9.4,
+          "wastedMax": 10.2,
+          "normalMax": 14.8,
+          "overweightMax": 16.3
+        },
+        {
+          "cm": 89,
+          "severeMax": 9.5,
+          "wastedMax": 10.3,
+          "normalMax": 14.9,
+          "overweightMax": 16.4
+        },
+        {
+          "cm": 89.5,
+          "severeMax": 9.6,
+          "wastedMax": 10.4,
+          "normalMax": 15.1,
+          "overweightMax": 16.6
+        },
+        {
+          "cm": 90,
+          "severeMax": 9.7,
+          "wastedMax": 10.5,
+          "normalMax": 15.2,
+          "overweightMax": 16.8
+        },
+        {
+          "cm": 90.5,
+          "severeMax": 9.8,
+          "wastedMax": 10.6,
+          "normalMax": 15.4,
+          "overweightMax": 16.9
+        },
+        {
+          "cm": 91,
+          "severeMax": 9.9,
+          "wastedMax": 10.8,
+          "normalMax": 15.5,
+          "overweightMax": 17.1
+        },
+        {
+          "cm": 91.5,
+          "severeMax": 10,
+          "wastedMax": 10.9,
+          "normalMax": 15.7,
+          "overweightMax": 17.3
+        },
+        {
+          "cm": 92,
+          "severeMax": 10.1,
+          "wastedMax": 11,
+          "normalMax": 15.8,
+          "overweightMax": 17.4
+        },
+        {
+          "cm": 92.5,
+          "severeMax": 10.2,
+          "wastedMax": 11.1,
+          "normalMax": 16,
+          "overweightMax": 17.6
+        },
+        {
+          "cm": 93,
+          "severeMax": 10.3,
+          "wastedMax": 11.2,
+          "normalMax": 16.1,
+          "overweightMax": 17.8
+        },
+        {
+          "cm": 93.5,
+          "severeMax": 10.4,
+          "wastedMax": 11.3,
+          "normalMax": 16.3,
+          "overweightMax": 17.9
+        },
+        {
+          "cm": 94,
+          "severeMax": 10.5,
+          "wastedMax": 11.4,
+          "normalMax": 16.4,
+          "overweightMax": 18.1
+        },
+        {
+          "cm": 94.5,
+          "severeMax": 10.6,
+          "wastedMax": 11.5,
+          "normalMax": 16.6,
+          "overweightMax": 18.3
+        },
+        {
+          "cm": 95,
+          "severeMax": 10.7,
+          "wastedMax": 11.6,
+          "normalMax": 16.7,
+          "overweightMax": 18.5
+        },
+        {
+          "cm": 95.5,
+          "severeMax": 10.7,
+          "wastedMax": 11.7,
+          "normalMax": 16.9,
+          "overweightMax": 18.6
+        },
+        {
+          "cm": 96,
+          "severeMax": 10.8,
+          "wastedMax": 11.8,
+          "normalMax": 17,
+          "overweightMax": 18.8
+        },
+        {
+          "cm": 96.5,
+          "severeMax": 10.9,
+          "wastedMax": 11.9,
+          "normalMax": 17.2,
+          "overweightMax": 19
+        },
+        {
+          "cm": 97,
+          "severeMax": 11,
+          "wastedMax": 12,
+          "normalMax": 17.4,
+          "overweightMax": 19.2
+        },
+        {
+          "cm": 97.5,
+          "severeMax": 11.1,
+          "wastedMax": 12.1,
+          "normalMax": 17.5,
+          "overweightMax": 19.3
+        },
+        {
+          "cm": 98,
+          "severeMax": 11.2,
+          "wastedMax": 12.2,
+          "normalMax": 17.7,
+          "overweightMax": 19.5
+        },
+        {
+          "cm": 98.5,
+          "severeMax": 11.3,
+          "wastedMax": 12.3,
+          "normalMax": 17.9,
+          "overweightMax": 19.7
+        },
+        {
+          "cm": 99,
+          "severeMax": 11.4,
+          "wastedMax": 12.4,
+          "normalMax": 18,
+          "overweightMax": 19.9
+        },
+        {
+          "cm": 99.5,
+          "severeMax": 11.5,
+          "wastedMax": 12.6,
+          "normalMax": 18.2,
+          "overweightMax": 20.1
+        },
+        {
+          "cm": 100,
+          "severeMax": 11.6,
+          "wastedMax": 12.7,
+          "normalMax": 18.4,
+          "overweightMax": 20.3
+        },
+        {
+          "cm": 100.5,
+          "severeMax": 11.8,
+          "wastedMax": 12.8,
+          "normalMax": 18.6,
+          "overweightMax": 20.5
+        },
+        {
+          "cm": 101,
+          "severeMax": 11.9,
+          "wastedMax": 12.9,
+          "normalMax": 18.7,
+          "overweightMax": 20.7
+        },
+        {
+          "cm": 101.5,
+          "severeMax": 12,
+          "wastedMax": 13,
+          "normalMax": 18.9,
+          "overweightMax": 20.9
+        },
+        {
+          "cm": 102,
+          "severeMax": 12.1,
+          "wastedMax": 13.2,
+          "normalMax": 19.1,
+          "overweightMax": 21.1
+        },
+        {
+          "cm": 102.5,
+          "severeMax": 12.2,
+          "wastedMax": 13.3,
+          "normalMax": 19.3,
+          "overweightMax": 21.4
+        },
+        {
+          "cm": 103,
+          "severeMax": 12.3,
+          "wastedMax": 13.4,
+          "normalMax": 19.5,
+          "overweightMax": 21.6
+        },
+        {
+          "cm": 103.5,
+          "severeMax": 12.4,
+          "wastedMax": 13.5,
+          "normalMax": 19.7,
+          "overweightMax": 21.8
+        },
+        {
+          "cm": 104,
+          "severeMax": 12.5,
+          "wastedMax": 13.7,
+          "normalMax": 19.9,
+          "overweightMax": 22
+        },
+        {
+          "cm": 104.5,
+          "severeMax": 12.7,
+          "wastedMax": 13.8,
+          "normalMax": 20.1,
+          "overweightMax": 22.3
+        },
+        {
+          "cm": 105,
+          "severeMax": 12.8,
+          "wastedMax": 13.9,
+          "normalMax": 20.3,
+          "overweightMax": 22.5
+        },
+        {
+          "cm": 105.5,
+          "severeMax": 12.9,
+          "wastedMax": 14.1,
+          "normalMax": 20.5,
+          "overweightMax": 22.7
+        },
+        {
+          "cm": 106,
+          "severeMax": 13,
+          "wastedMax": 14.2,
+          "normalMax": 20.8,
+          "overweightMax": 23
+        },
+        {
+          "cm": 106.5,
+          "severeMax": 13.2,
+          "wastedMax": 14.4,
+          "normalMax": 21,
+          "overweightMax": 23.2
+        },
+        {
+          "cm": 107,
+          "severeMax": 13.3,
+          "wastedMax": 14.5,
+          "normalMax": 21.2,
+          "overweightMax": 23.5
+        },
+        {
+          "cm": 107.5,
+          "severeMax": 13.4,
+          "wastedMax": 14.6,
+          "normalMax": 21.4,
+          "overweightMax": 23.7
+        },
+        {
+          "cm": 108,
+          "severeMax": 13.6,
+          "wastedMax": 14.8,
+          "normalMax": 21.7,
+          "overweightMax": 24
+        },
+        {
+          "cm": 108.5,
+          "severeMax": 13.7,
+          "wastedMax": 14.9,
+          "normalMax": 21.9,
+          "overweightMax": 24.3
+        },
+        {
+          "cm": 109,
+          "severeMax": 13.8,
+          "wastedMax": 15.1,
+          "normalMax": 22.1,
+          "overweightMax": 24.5
+        },
+        {
+          "cm": 109.5,
+          "severeMax": 14,
+          "wastedMax": 15.3,
+          "normalMax": 22.4,
+          "overweightMax": 24.8
+        },
+        {
+          "cm": 110,
+          "severeMax": 14.1,
+          "wastedMax": 15.4,
+          "normalMax": 22.6,
+          "overweightMax": 25.1
+        },
+        {
+          "cm": 110.5,
+          "severeMax": 14.3,
+          "wastedMax": 15.6,
+          "normalMax": 22.9,
+          "overweightMax": 25.4
+        },
+        {
+          "cm": 111,
+          "severeMax": 14.4,
+          "wastedMax": 15.7,
+          "normalMax": 23.1,
+          "overweightMax": 25.7
+        },
+        {
+          "cm": 111.5,
+          "severeMax": 14.6,
+          "wastedMax": 15.9,
+          "normalMax": 23.4,
+          "overweightMax": 26
+        },
+        {
+          "cm": 112,
+          "severeMax": 14.7,
+          "wastedMax": 16.1,
+          "normalMax": 23.6,
+          "overweightMax": 26.2
+        },
+        {
+          "cm": 112.5,
+          "severeMax": 14.9,
+          "wastedMax": 16.2,
+          "normalMax": 23.9,
+          "overweightMax": 26.5
+        },
+        {
+          "cm": 113,
+          "severeMax": 15,
+          "wastedMax": 16.4,
+          "normalMax": 24.2,
+          "overweightMax": 26.8
+        },
+        {
+          "cm": 113.5,
+          "severeMax": 15.2,
+          "wastedMax": 16.6,
+          "normalMax": 24.4,
+          "overweightMax": 27.1
+        },
+        {
+          "cm": 114,
+          "severeMax": 15.3,
+          "wastedMax": 16.7,
+          "normalMax": 24.7,
+          "overweightMax": 27.4
+        },
+        {
+          "cm": 114.5,
+          "severeMax": 15.5,
+          "wastedMax": 16.9,
+          "normalMax": 25,
+          "overweightMax": 27.8
+        },
+        {
+          "cm": 115,
+          "severeMax": 15.6,
+          "wastedMax": 17.1,
+          "normalMax": 25.2,
+          "overweightMax": 28.1
+        },
+        {
+          "cm": 115.5,
+          "severeMax": 15.8,
+          "wastedMax": 17.2,
+          "normalMax": 25.5,
+          "overweightMax": 28.4
+        },
+        {
+          "cm": 116,
+          "severeMax": 15.9,
+          "wastedMax": 17.4,
+          "normalMax": 25.8,
+          "overweightMax": 28.7
+        },
+        {
+          "cm": 116.5,
+          "severeMax": 16.1,
+          "wastedMax": 17.6,
+          "normalMax": 26.1,
+          "overweightMax": 29
+        },
+        {
+          "cm": 117,
+          "severeMax": 16.2,
+          "wastedMax": 17.7,
+          "normalMax": 26.3,
+          "overweightMax": 29.3
+        },
+        {
+          "cm": 117.5,
+          "severeMax": 16.4,
+          "wastedMax": 17.9,
+          "normalMax": 26.6,
+          "overweightMax": 29.6
+        },
+        {
+          "cm": 118,
+          "severeMax": 16.5,
+          "wastedMax": 18.1,
+          "normalMax": 26.9,
+          "overweightMax": 29.9
+        },
+        {
+          "cm": 118.5,
+          "severeMax": 16.7,
+          "wastedMax": 18.3,
+          "normalMax": 27.2,
+          "overweightMax": 30.3
+        },
+        {
+          "cm": 119,
+          "severeMax": 16.8,
+          "wastedMax": 18.4,
+          "normalMax": 27.4,
+          "overweightMax": 30.6
+        },
+        {
+          "cm": 119.5,
+          "severeMax": 17,
+          "wastedMax": 18.6,
+          "normalMax": 27.7,
+          "overweightMax": 30.9
+        },
+        {
+          "cm": 120,
+          "severeMax": 17.2,
+          "wastedMax": 18.8,
+          "normalMax": 28,
+          "overweightMax": 31.2
+        }
+      ]
+    }
+  }
+}

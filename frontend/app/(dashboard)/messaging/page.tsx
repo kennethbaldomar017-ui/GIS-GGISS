@@ -20,7 +20,8 @@ import {
   User,
   Building2,
   AlertCircle,
-  Loader2
+  Loader2,
+  Trash2
 } from "lucide-react";
 
 interface Message {
@@ -96,7 +97,7 @@ export default function MessagingPage() {
   };
 
   const { data: inbox, isLoading: inboxLoading, error: inboxError, refetch: refetchInbox } = useQuery({
-    queryKey: ["messages-inbox"],
+    queryKey: ["messages-inbox", user?.id],
     queryFn: () => api.get("/api/messages/inbox").then((r) => r.data),
     enabled: activeTab === "inbox",
     staleTime: 2000, // Cache for 2 seconds
@@ -158,6 +159,23 @@ export default function MessagingPage() {
     mutationFn: (messageId: string) => api.put(`/api/messages/${messageId}/read`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["messages-inbox"] });
+    },
+  });
+
+  const deleteMessageMutation = useMutation({
+    mutationFn: (messageId: string) => api.delete(`/api/messages/${messageId}`),
+    onSuccess: async () => {
+      setSelectedMessage(null);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["messages-inbox"] }),
+        queryClient.invalidateQueries({ queryKey: ["messages-sent"] }),
+      ]);
+      setSuccessMessage("Message deleted from the messaging center.");
+      setTimeout(() => setSuccessMessage(""), 3000);
+    },
+    onError: (error: any) => {
+      const errorMsg = error?.response?.data?.detail || error?.message || "Failed to delete message";
+      setAttachmentError(errorMsg);
     },
   });
 
@@ -327,7 +345,8 @@ export default function MessagingPage() {
   };
 
   const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+    const date = new Date(hasTimezone ? timestamp : `${timestamp}Z`);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
@@ -582,6 +601,19 @@ export default function MessagingPage() {
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={deleteMessageMutation.isPending}
+                    onClick={() => {
+                      if (window.confirm("Delete this message for both sender and recipient? This cannot be undone.")) {
+                        deleteMessageMutation.mutate(selectedMessage.id);
+                      }
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {deleteMessageMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                    Delete
+                  </button>
                   <button
                     type="button"
                     onClick={() => setSelectedMessage(null)}

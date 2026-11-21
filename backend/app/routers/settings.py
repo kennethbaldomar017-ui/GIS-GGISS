@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..database import get_db
-from ..middleware.rbac import get_current_user, require_super_admin
+from ..middleware.rbac import require_super_admin
 from ..models import SystemSetting, User
 import json
 
@@ -11,13 +11,13 @@ router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 
 @router.get("")
-async def get_settings(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def get_settings(db: AsyncSession = Depends(get_db), user: User = Depends(require_super_admin)):
     rows = list((await db.scalars(select(SystemSetting))).all())
     return {r.key: r.value for r in rows}
 
 
 @router.get("/{key}")
-async def get_setting(key: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def get_setting(key: str, db: AsyncSession = Depends(get_db), user: User = Depends(require_super_admin)):
     row = await db.scalar(select(SystemSetting).where(SystemSetting.key == key))
     if not row:
         raise HTTPException(404, "Setting not found")
@@ -58,11 +58,11 @@ class AlertThresholdConfig(BaseModel):
 @router.get("/alert-thresholds")
 async def get_alert_thresholds(
     db: AsyncSession = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_super_admin)
 ):
     """
     Get current alert threshold configuration.
-    Accessible by both admin and superadmin.
+    Restricted to the Super Admin.
     """
     from ..services.population_alerts import get_alert_configuration
     return await get_alert_configuration(db)
@@ -72,19 +72,15 @@ async def get_alert_thresholds(
 async def update_alert_thresholds(
     config: AlertThresholdConfig,
     db: AsyncSession = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_super_admin)
 ):
     """
     Update alert threshold configuration.
-    Accessible by both admin and superadmin.
+    Restricted to the Super Admin.
     
     Args:
         config: Alert threshold values (all optional, will use existing if not provided)
     """
-    # Allow both admin and superadmin
-    if user.role.value not in ["admin", "super_admin"]:
-        raise HTTPException(403, "Only admin and superadmin can configure alert thresholds")
-    
     # Build new thresholds object
     thresholds = {
         "warning": {

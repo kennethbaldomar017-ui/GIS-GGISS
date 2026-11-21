@@ -2,8 +2,10 @@
 import "@/styles/admin.css";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useAuthStore } from "@/store/auth";
 import {
   Sliders,
   Settings as SettingsIcon,
@@ -11,6 +13,7 @@ import {
   MapPin,
   Database,
   Activity,
+  UserRound,
   CheckCircle,
   HelpCircle,
   Save,
@@ -20,6 +23,9 @@ import {
 } from "lucide-react";
 
 export default function SettingsPage() {
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const refreshUser = useAuthStore((state) => state.refreshUser);
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("algorithm");
 
@@ -46,6 +52,12 @@ export default function SettingsPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleteSuccess, setDeleteSuccess] = useState("");
+  const [profileForm, setProfileForm] = useState({
+    username: "", email: "", first_name: "", last_name: "", phone_number: "", address: "",
+    current_password: "", new_password: "",
+  });
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
   
   // Checklist for what to delete
   const [deleteOptions, setDeleteOptions] = useState({
@@ -93,7 +105,57 @@ export default function SettingsPage() {
   const { data: settingsData } = useQuery({
     queryKey: ["settings"],
     queryFn: () => api.get("/api/settings").then((r) => r.data),
+    enabled: user?.role === "super_admin",
   });
+
+  const profileQuery = useQuery({
+    queryKey: ["settings-my-profile"],
+    queryFn: () => api.get("/api/auth/me").then((response) => response.data),
+    enabled: user?.role === "super_admin",
+  });
+
+  useEffect(() => {
+    if (!profileQuery.data) return;
+    setProfileForm((current) => ({
+      ...current,
+      username: profileQuery.data.username || "",
+      email: profileQuery.data.email || "",
+      first_name: profileQuery.data.first_name || "",
+      last_name: profileQuery.data.last_name || "",
+      phone_number: profileQuery.data.phone_number || "",
+      address: profileQuery.data.address || "",
+    }));
+  }, [profileQuery.data]);
+
+  const saveProfileMutation = useMutation({
+    mutationFn: () => api.patch("/api/auth/me", {
+      ...profileForm,
+      new_password: profileForm.new_password || undefined,
+    }),
+    onSuccess: async () => {
+      setProfileMessage("Your profile was updated.");
+      setProfileError("");
+      setProfileForm((current) => ({ ...current, current_password: "", new_password: "" }));
+      await Promise.all([refreshUser(), profileQuery.refetch()]);
+      queryClient.invalidateQueries({ queryKey: ["settings-my-profile"] });
+    },
+    onError: (error: any) => {
+      const detail = error?.response?.data?.detail;
+      setProfileMessage("");
+      setProfileError(detail === "INVALID_PASSWORD" ? "Current password is incorrect." : detail || "Could not update your profile.");
+    },
+  });
+
+  const saveProfile = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setProfileMessage("");
+    setProfileError("");
+    saveProfileMutation.mutate();
+  };
+
+  useEffect(() => {
+    if (user && user.role !== "super_admin") router.replace("/profile");
+  }, [user, router]);
 
   useEffect(() => {
     if (settingsData) {
@@ -188,7 +250,7 @@ export default function SettingsPage() {
     { id: "notification", label: "Notification Settings", icon: Bell },
     { id: "gis", label: "GIS Settings", icon: MapPin },
     { id: "data", label: "Data Management", icon: Database },
-    { id: "logs", label: "Activity Logs", icon: Activity }
+    { id: "profile", label: "My Profile", icon: UserRound }
   ];
 
   return (
@@ -590,6 +652,69 @@ export default function SettingsPage() {
             </form>
           ) : (
             <div className="py-12 space-y-6">
+              {/* SUPER ADMIN PROFILE TAB */}
+              {activeTab === "profile" && (
+                <div className="admin-container space-y-6">
+                  <div className="border-b border-slate-100 pb-3">
+                    <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">My Profile</h3>
+                    <p className="text-xs text-slate-450 mt-0.5">Edit your Super Admin account and personal information.</p>
+                  </div>
+
+                  {profileQuery.isLoading ? (
+                    <div className="flex items-center gap-2 py-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Loading your profile…</div>
+                  ) : profileQuery.isError ? (
+                    <p className="py-6 text-sm text-red-700">Could not load your profile. Refresh the page to try again.</p>
+                  ) : (
+                    <form onSubmit={saveProfile} className="space-y-5">
+                      <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                        <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Super Admin Account</p>
+                        <p className="mt-1 text-xs text-emerald-700">Your role and city-wide access are managed by the system and cannot be changed here.</p>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <label className="block text-xs font-bold text-slate-600">First name
+                          <input required maxLength={100} value={profileForm.first_name} onChange={(event) => setProfileForm({ ...profileForm, first_name: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">Last name
+                          <input required maxLength={100} value={profileForm.last_name} onChange={(event) => setProfileForm({ ...profileForm, last_name: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">Username
+                          <input required minLength={3} maxLength={80} value={profileForm.username} onChange={(event) => setProfileForm({ ...profileForm, username: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">Email
+                          <input required type="email" maxLength={255} value={profileForm.email} onChange={(event) => setProfileForm({ ...profileForm, email: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">Phone number
+                          <input type="tel" maxLength={40} value={profileForm.phone_number} onChange={(event) => setProfileForm({ ...profileForm, phone_number: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">Address
+                          <input maxLength={255} value={profileForm.address} onChange={(event) => setProfileForm({ ...profileForm, address: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                      </div>
+
+                      <div className="grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
+                        <label className="block text-xs font-bold text-slate-600">Current password <span className="font-normal text-slate-500">(required to save)</span>
+                          <input required type="password" autoComplete="current-password" value={profileForm.current_password} onChange={(event) => setProfileForm({ ...profileForm, current_password: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">New password <span className="font-normal text-slate-500">(optional)</span>
+                          <input type="password" minLength={8} maxLength={128} autoComplete="new-password" value={profileForm.new_password} onChange={(event) => setProfileForm({ ...profileForm, new_password: event.target.value })} className="admin-interactive-input mt-1.5 w-full rounded-lg px-3 py-2.5 text-sm font-normal" />
+                        </label>
+                      </div>
+
+                      {profileMessage && <p role="status" className="flex items-center gap-2 text-sm font-semibold text-emerald-700"><CheckCircle className="h-4 w-4" />{profileMessage}</p>}
+                      {profileError && <p role="alert" className="text-sm font-semibold text-red-700">{profileError}</p>}
+
+                      <div className="flex justify-end border-t border-slate-200 pt-4">
+                        <button type="submit" disabled={saveProfileMutation.isPending} className="admin-action-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold disabled:opacity-60">
+                          {saveProfileMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                          {saveProfileMutation.isPending ? "Saving…" : "Save profile"}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )}
+
               {/* GENERAL SETTINGS TAB */}
               {activeTab === "general" && (
                 <div className="admin-container space-y-6">
@@ -1022,40 +1147,6 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              {/* ACTIVITY LOGS TAB */}
-              {activeTab === "logs" && (
-                <div className="admin-container space-y-6">
-                  <div className="border-b border-slate-100 pb-3">
-                    <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Activity Logs</h3>
-                    <p className="text-xs text-slate-450 mt-0.5">View system activity and audit trail.</p>
-                  </div>
-
-                  <div className="space-y-2">
-                    {[
-                      { time: "2:45 PM", action: "superadmin logged in", user: "superadmin" },
-                      { time: "2:30 PM", action: "Backup completed", user: "system" },
-                      { time: "2:15 PM", action: "admin_brgy1 created new child record", user: "admin_brgy1" },
-                      { time: "1:50 PM", action: "System settings updated", user: "superadmin" },
-                      { time: "1:30 PM", action: "Report generated", user: "admin_brgy5" },
-                    ].map((log, i) => (
-                      <div key={i} className="flex items-center gap-3 p-3 border border-slate-150 rounded-lg bg-white">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100">
-                          <Activity className="h-4 w-4 text-slate-600" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-xs font-bold text-slate-700">{log.action}</p>
-                          <p className="text-[10px] text-slate-550 font-medium">by {log.user}</p>
-                        </div>
-                        <span className="text-[10px] text-slate-400 font-bold">{log.time}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex justify-end gap-3">
-                    <button className="admin-action-btn-secondary px-5 py-2.5 rounded-lg text-xs">Export Logs</button>
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>

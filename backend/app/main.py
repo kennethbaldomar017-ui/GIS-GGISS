@@ -33,6 +33,8 @@ app.add_middleware(
         "http://localhost:3000",
         "http://localhost:3001", 
         "http://127.0.0.1:3001",
+        "http://26.64.75.180:3000",
+        "http://26.64.75.180:3001",
         app_settings.frontend_url
     ],
     allow_credentials=True,

@@ -487,7 +487,7 @@ export default function NutritionCalendarPage() {
       {/* Add Event Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h2 className="text-xl font-bold text-slate-900">Add New Event</h2>
               <button
@@ -497,7 +497,7 @@ export default function NutritionCalendarPage() {
                 ✕
               </button>
             </div>
-            <form onSubmit={submitEvent} className="p-6 space-y-4">
+            <form onSubmit={submitEvent} className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Event Type</label>
                 <select
@@ -590,7 +590,7 @@ export default function NutritionCalendarPage() {
                 </select>
                 {usersQuery.isLoading && <p className="text-xs text-slate-400 mt-1">Loading users...</p>}
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
                 <textarea
                   rows={3}
@@ -600,7 +600,7 @@ export default function NutritionCalendarPage() {
                   onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
                 />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="sm:col-span-2 flex items-center gap-2">
                 <input
                   type="checkbox"
                   id="reminder"
@@ -612,12 +612,12 @@ export default function NutritionCalendarPage() {
               </div>
 
               {formError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600" role="alert">
+                <div className="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600" role="alert">
                   {formError}
                 </div>
               )}
 
-              <div className="flex gap-3 pt-4">
+              <div className="sm:col-span-2 flex gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}

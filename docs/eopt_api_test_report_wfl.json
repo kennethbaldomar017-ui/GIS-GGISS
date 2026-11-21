@@ -1,0 +1,55 @@
+{
+  "suite": "e-OPT Plus measurement preview API boundary checks",
+  "timestamp_utc": "2026-11-13T08:38:06.917133+00:00",
+  "endpoint": "/api/measurements/preview",
+  "reference": "V1EOPT TOOL JANUARY 2025.xlsx",
+  "data": "Synthetic values derived from the supplied reference thresholds; no child records used.",
+  "persistence": "Preview endpoint; no database writes.",
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "results": [
+    {
+      "case": "WFL boundary: severely_wasted",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "severely_wasted",
+      "actual": "severely_wasted",
+      "z_scores_null": true
+    },
+    {
+      "case": "WFL boundary: wasted",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "wasted",
+      "actual": "wasted",
+      "z_scores_null": true
+    },
+    {
+      "case": "WFL boundary: normal",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "normal",
+      "actual": "normal",
+      "z_scores_null": true
+    },
+    {
+      "case": "WFL boundary: overweight",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "overweight",
+      "actual": "overweight",
+      "z_scores_null": true
+    },
+    {
+      "case": "WFL above overweight boundary: obese",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": "obese",
+      "actual": "obese",
+      "z_scores_null": true
+    }
+  ]
+}

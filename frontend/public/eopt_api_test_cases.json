@@ -1,0 +1,174 @@
+{
+  "source": "V1EOPT TOOL JANUARY 2025.xlsx",
+  "cases": [
+    {
+      "group": "waz",
+      "name": "WAZ boundary: severely_underweight",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 5.7,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "waz_status",
+      "expected": "severely_underweight"
+    },
+    {
+      "group": "waz",
+      "name": "WAZ boundary: underweight",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 6.3,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "waz_status",
+      "expected": "underweight"
+    },
+    {
+      "group": "waz",
+      "name": "WAZ boundary: normal",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 9.8,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "waz_status",
+      "expected": "normal"
+    },
+    {
+      "group": "waz",
+      "name": "WAZ above normal boundary: overweight",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 9.9,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "waz_status",
+      "expected": "overweight"
+    },
+    {
+      "group": "haz",
+      "name": "HAZ boundary: severely_stunted",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 7.9,
+        "height_cm": 61.1,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "haz_status",
+      "expected": "severely_stunted"
+    },
+    {
+      "group": "haz",
+      "name": "HAZ boundary: stunted",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 7.9,
+        "height_cm": 63.2,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "haz_status",
+      "expected": "stunted"
+    },
+    {
+      "group": "haz",
+      "name": "HAZ boundary: normal",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 7.9,
+        "height_cm": 71.9,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "haz_status",
+      "expected": "normal"
+    },
+    {
+      "group": "haz",
+      "name": "HAZ above normal boundary: tall",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 7.9,
+        "height_cm": 72.0,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "haz_status",
+      "expected": "tall"
+    },
+    {
+      "group": "wfl",
+      "name": "WFL boundary: severely_wasted",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 6.1,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "whz_status",
+      "expected": "severely_wasted"
+    },
+    {
+      "group": "wfl",
+      "name": "WFL boundary: wasted",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 6.6,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "whz_status",
+      "expected": "wasted"
+    },
+    {
+      "group": "wfl",
+      "name": "WFL boundary: normal",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 9.3,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "whz_status",
+      "expected": "normal"
+    },
+    {
+      "group": "wfl",
+      "name": "WFL boundary: overweight",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 10.2,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "whz_status",
+      "expected": "overweight"
+    },
+    {
+      "group": "wfl",
+      "name": "WFL above overweight boundary: obese",
+      "payload": {
+        "sex": "male",
+        "age_months": 6,
+        "weight_kg": 10.299999999999999,
+        "height_cm": 67.5,
+        "measurement_position": "lying_down"
+      },
+      "indicator": "whz_status",
+      "expected": "obese"
+    }
+  ]
+}

@@ -11,6 +11,13 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     gemini_api_key: str = ""
     ip_restriction_enabled: bool = True
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_from_name: str = "GIS-HMS"
+    smtp_starttls: bool = True
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

@@ -1,16 +1,21 @@
 from datetime import datetime, timezone
 from uuid import UUID
-from fastapi import APIRouter, Depends, Request, Query
+from fastapi import APIRouter, Depends, Request, Query, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..database import get_db
 from ..middleware.rbac import get_current_user, require_super_admin
-from ..models import Alert, Child, User
+from ..models import Alert, Child, User, NutritionProgram
 from ..services.audit import log_activity
 from ..services.websocket import manager
 from ..services.population_alerts import generate_population_alerts, get_alert_configuration
 
 router = APIRouter(prefix="/api/alerts", tags=["alerts"])
+
+
+class ResolveAlertIn(BaseModel):
+    program_id: UUID
 
 
 @router.get("")
@@ -46,8 +51,19 @@ async def list_alerts(
 
 
 @router.put("/{alert_id}/resolve")
-async def resolve_alert(alert_id: UUID, request: Request, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def resolve_alert(alert_id: UUID, body: ResolveAlertIn, request: Request, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     alert = await db.get(Alert, alert_id)
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    program = await db.get(NutritionProgram, body.program_id)
+    if not program:
+        raise HTTPException(status_code=400, detail="Create a program before resolving this alert")
+    child = await db.get(Child, alert.child_id)
+    if not child:
+        raise HTTPException(status_code=404, detail="The child linked to this alert could not be found")
+    if user.role.value == "admin":
+        if child.barangay_id != user.barangay_id:
+            raise HTTPException(status_code=403, detail="You can only resolve alerts in your assigned barangay")
     alert.is_resolved = True
     alert.resolved_by = user.id
     alert.resolved_at = datetime.now(timezone.utc)
@@ -64,7 +80,7 @@ async def resolve_alert(alert_id: UUID, request: Request, db: AsyncSession = Dep
             "resolved_by": str(user.id),
             "resolved_at": alert.resolved_at.isoformat()
         },
-        str(alert.child.barangay_id) if alert.child else None
+        str(child.barangay_id)
     )
     
     return {"ok": True}

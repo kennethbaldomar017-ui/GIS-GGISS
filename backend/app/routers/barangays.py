@@ -538,13 +538,23 @@ async def purok_children(purok_id: UUID, db: AsyncSession = Depends(get_db), use
     kids = (await db.scalars(select(Child).where(Child.purok_id == purok_id, Child.is_active == True).order_by(Child.full_name))).all()
     measurements = await latest_measurements(db)
     out = []
+    as_of = date.today()
     for c in kids:
         m = next((x for x in measurements if x.child_id == c.id), None)
-        age = 0
-        if c.birth_date:
-            age = (datetime.now().date() - c.birth_date).days // 365
+        age_months = None
+        if c.birth_date and c.birth_date <= as_of:
+            age_months = (as_of.year - c.birth_date.year) * 12 + as_of.month - c.birth_date.month
+            if as_of.day < c.birth_date.day:
+                age_months -= 1
+        measurement_date_valid = bool(m and m.measurement_date and m.measurement_date >= c.birth_date)
         out.append({
-            "id": str(c.id), "name": c.full_name, "age": age, "sex": c.sex.value if hasattr(c.sex, "value") else "male",
+            "id": str(c.id), "name": c.full_name, "age": age_months,
+            "age_months": age_months,
+            "measurement_age_months": m.age_in_months if measurement_date_valid else None,
+            "measurement_age_issue": bool(m and m.measurement_date and not measurement_date_valid),
+            "measurement_age_days": (as_of - m.measurement_date).days if m and m.measurement_date else None,
+            "age_as_of": as_of.isoformat(),
+            "sex": c.sex.value if hasattr(c.sex, "value") else "male",
             "nutritional_status": m.overall_status.value if m else "unknown",
             "latest_assessment": m.measurement_date.isoformat() if m and m.measurement_date else None,
         })

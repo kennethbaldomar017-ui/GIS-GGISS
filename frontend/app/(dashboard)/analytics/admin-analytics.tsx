@@ -6,12 +6,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import {
-  Calendar,
   ChevronDown,
   ChevronUp,
   AlertCircle,
-  RefreshCw,
-  Zap
+  RefreshCw
 } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -25,7 +23,6 @@ interface AdminAnalyticsProps {
   setExpandedForecast: (value: boolean) => void;
   isRefreshing: boolean;
   handleRefresh: () => Promise<void>;
-  summary: any;
   childMonitoring: any;
   trendData: any[];
   forecastData: any[];
@@ -38,7 +35,6 @@ export function AdminAnalytics({
   setExpandedForecast,
   isRefreshing,
   handleRefresh,
-  summary,
   childMonitoring,
   trendData,
   forecastData,
@@ -49,7 +45,7 @@ export function AdminAnalytics({
   const pieData = getPieData(childMonitoring.data);
   const ageData = getAgeData(childMonitoring.data);
   const genderData = getGenderData(childMonitoring.data);
-  const totals = getTotals(summary.data);
+  const totals = getTotals(childMonitoring.data);
 
   return (
     <div className="admin-container space-y-6">
@@ -93,27 +89,36 @@ export function AdminAnalytics({
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
             {isRefreshing ? "Refreshing..." : "Refresh Now"}
           </button>
-          <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">
-            <Calendar className="h-4 w-4 text-slate-400" />
-            <span>May 1 - May 20, 2026</span>
-          </div>
         </div>
       </div>
+
+      {childMonitoring.isError && (
+        <div role="alert" className="admin-glass-panel flex items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <span>Analytics could not load from the server.</span>
+          <button type="button" onClick={() => childMonitoring.refetch()} className="rounded border border-red-300 bg-white px-3 py-1.5 text-xs font-bold">Retry</button>
+        </div>
+      )}
 
       {/* Main Charts Grid - Barangay Level */}
       <div className="grid gap-6 md:grid-cols-2 auto-rows-max">
         {/* Card 1: Malnutrition Trend (Monthly) */}
         <div className="chart-container h-[320px] flex flex-col">
-          <h3 className="chart-title text-sm tracking-tight mb-4">
-            Malnutrition Trend (Monthly)
-          </h3>
+          <h3 className="chart-title text-sm tracking-tight mb-1">Nutritional Indicators (Monthly Prevalence)</h3>
+          <p className="mb-3 text-[10px] text-slate-500">Each point uses each child’s latest measurement from that month. Gaps mean no measurements were recorded.</p>
           <div className="flex-1 min-h-0 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
                 <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                <Tooltip contentStyle={{ fontSize: 11 }} />
+                <Tooltip
+                  labelFormatter={(label: any, payload: any[]) => {
+                    const sampleSize = Number(payload?.[0]?.payload?.sampleSize || 0);
+                    return sampleSize ? `${label} · ${sampleSize} children assessed` : `${label} · No measurements`;
+                  }}
+                  formatter={(value: any, name: any) => [value == null ? "No data" : `${Number(value).toFixed(1)}%`, name]}
+                  contentStyle={{ fontSize: 11 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
                 <Line type="monotone" dataKey="Underweight" stroke="#fbbf24" strokeWidth={2} dot={{ r: 3 }} />
                 <Line type="monotone" dataKey="Stunted" stroke="#f97316" strokeWidth={2} dot={{ r: 3 }} />
@@ -269,30 +274,26 @@ export function AdminAnalytics({
           {expandedForecast && (
             <>
               {/* Forecast Chart */}
-              <div className="h-[280px] mb-4 w-full">
+              {forecastData.length > 0 ? <div className="h-[280px] mb-4 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={forecastData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" domain={[10, 20]} />
+                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" domain={[0, "auto"]} />
                     <Tooltip contentStyle={{ fontSize: 11 }} />
-                    <Area type="monotone" dataKey="upper" stroke="none" fill="#818cf8" fillOpacity={0.15} name="Upper Bound" />
-                    <Area type="monotone" dataKey="lower" stroke="none" fill="#818cf8" fillOpacity={0.15} name="Lower Bound" />
                     <Line type="monotone" dataKey="actual" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} name="Actual Rate" />
-                    <Line type="monotone" dataKey="forecast" stroke="#818cf8" strokeDasharray="4 4" strokeWidth={2} dot={false} name="Forecast Rate" />
+                    <Line type="monotone" dataKey="forecast" stroke="#818cf8" strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} name="Trend Projection" />
                   </AreaChart>
                 </ResponsiveContainer>
-              </div>
+              </div> : <p className="py-12 text-center text-sm text-slate-500">A trend projection needs at least three months with recorded measurements.</p>}
 
               {/* Forecast Confidence Notice */}
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                 <div className="flex items-start gap-2.5">
                   <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
-                    <h4 className="text-xs font-bold text-amber-900 mb-1">🔄 Real-time Data Updates</h4>
-                    <p className="text-[11px] text-amber-800">
-                      Analytics and AI insights update every 10 seconds. Interpretations are generated based on current barangay data, WHO standards, and NNC guidelines. Critical alerts activate automatically.
-                    </p>
+                    <h4 className="text-xs font-bold text-amber-900 mb-1">Trend projection</h4>
+                    <p className="text-[11px] text-amber-800">The dashed line is a simple projection from the selected year’s recorded monthly malnutrition rates, not a measured result.</p>
                   </div>
                 </div>
               </div>
@@ -306,29 +307,19 @@ export function AdminAnalytics({
 
 // Helper functions
 function getPieData(data: any) {
-  if (data?.barangay_summary) {
-    const summary_data = data.barangay_summary;
-    const total = summary_data.total_children || 1;
-    const normal_percent = ((summary_data.normal / total) * 100).toFixed(1);
-    const underweight_percent = ((summary_data.underweight / total) * 100).toFixed(1);
-    const stunted_percent = ((summary_data.stunted / total) * 100).toFixed(1);
-    const wasted_percent = ((summary_data.wasted / total) * 100).toFixed(1);
-    const severe_percent = ((summary_data.sam / total) * 100).toFixed(1);
-
-    return [
-      { name: "Normal", value: summary_data.normal, color: "#10b981", percent: `${normal_percent}%` },
-      { name: "Underweight", value: summary_data.underweight, color: "#fbbf24", percent: `${underweight_percent}%` },
-      { name: "Stunted", value: summary_data.stunted, color: "#f97316", percent: `${stunted_percent}%` },
-      { name: "Wasted", value: summary_data.wasted, color: "#ef4444", percent: `${wasted_percent}%` },
-      { name: "Severe", value: summary_data.sam, color: "#b91c1c", percent: `${severe_percent}%` }
-    ];
-  }
+  const summaryData = data?.barangay_summary || {};
+  const total = Number(summaryData.total_children || 0);
+  const statusGroups = [
+    { name: "Normal", value: Number(summaryData.normal || 0), color: "#10b981" },
+    { name: "MAM", value: Number(summaryData.mam || 0), color: "#f59e0b" },
+    { name: "SAM", value: Number(summaryData.sam || 0), color: "#dc2626" },
+    { name: "Overweight", value: Number(summaryData.overweight || 0), color: "#8b5cf6" },
+  ];
   return [
-    { name: "Normal", value: 1255, color: "#10b981", percent: "51.2%" },
-    { name: "Underweight", value: 411, color: "#fbbf24", percent: "16.8%" },
-    { name: "Stunted", value: 487, color: "#f97316", percent: "19.9%" },
-    { name: "Wasted", value: 198, color: "#ef4444", percent: "8.1%" },
-    { name: "Severe", value: 102, color: "#b91c1c", percent: "4.1%" }
+    ...statusGroups.map((group) => ({
+      ...group,
+      percent: `${total ? ((group.value / total) * 100).toFixed(1) : "0.0"}%`,
+    })),
   ];
 }
 
@@ -336,19 +327,19 @@ function getAgeData(data: any) {
   if (data?.by_age_group) {
     const ageGroupMap = data.by_age_group;
     return [
-      { group: "0-12 months", count: ageGroupMap["0-11_months"] || 0 },
-      { group: "13-24 months", count: ageGroupMap["12-23_months"] || 0 },
-      { group: "25-36 months", count: ageGroupMap["24-35_months"] || 0 },
-      { group: "37-48 months", count: ageGroupMap["36-47_months"] || 0 },
-      { group: "49-59 months", count: ageGroupMap["48-59_months"] || 0 },
+      { group: "0-11 months", count: ageGroupMap["0-11_months"] || 0 },
+      { group: "12-23 months", count: ageGroupMap["12-23_months"] || 0 },
+      { group: "24-35 months", count: ageGroupMap["24-35_months"] || 0 },
+      { group: "36-47 months", count: ageGroupMap["36-47_months"] || 0 },
+      { group: "48-59 months", count: ageGroupMap["48-59_months"] || 0 },
     ];
   }
   return [
-    { group: "0-12 months", count: 0 },
-    { group: "13-24 months", count: 0 },
-    { group: "25-36 months", count: 0 },
-    { group: "37-48 months", count: 0 },
-    { group: "49-59 months", count: 0 },
+    { group: "0-11 months", count: 0 },
+    { group: "12-23 months", count: 0 },
+    { group: "24-35 months", count: 0 },
+    { group: "36-47 months", count: 0 },
+    { group: "48-59 months", count: 0 },
   ];
 }
 
@@ -367,11 +358,5 @@ function getGenderData(data: any) {
 }
 
 function getTotals(data: any) {
-  const total = data?.total_children || 2453;
-  const normal = Math.round(total * 0.512);
-  const underweight = Math.round(total * 0.168);
-  const stunted = Math.round(total * 0.199);
-  const wasted = Math.round(total * 0.081);
-  const severe = Math.round(total * 0.041);
-  return { total, normal, underweight, stunted, wasted, severe };
+  return { total: Number(data?.barangay_summary?.total_children || 0) };
 }

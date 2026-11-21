@@ -29,6 +29,7 @@ export default function AssessmentsPage() {
   const [muac, setMuac] = useState("");
   const [notes, setNotes] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [measurementPosition, setMeasurementPosition] = useState("standing");
   const [isSaving, setIsSaving] = useState(false);
 
   // Queries
@@ -83,6 +84,7 @@ export default function AssessmentsPage() {
         measurement_date: date,
         weight_kg: Number(weight),
         height_cm: Number(height),
+        measurement_position: measurementPosition,
         muac_cm: muac ? Number(muac) : undefined,
         notes: notes || undefined
       });
@@ -113,7 +115,7 @@ export default function AssessmentsPage() {
             Assessments Module
           </h1>
           <p className="text-sm text-slate-500 font-medium mt-1">
-            Conduct child growth assessments and analyze Z-scores
+            Record growth measurements and review e-OPT status categories
           </p>
         </div>
       </div>
@@ -145,7 +147,11 @@ export default function AssessmentsPage() {
 
               <select
                 value={selectedChildId}
-                onChange={(e) => setSelectedChildId(e.target.value)}
+                onChange={(e) => {
+                  setSelectedChildId(e.target.value);
+                  const chosen = childrenQuery.data?.find((c: any) => c.id === e.target.value);
+                  setMeasurementPosition(chosen?.age_months < 24 ? "lying_down" : "standing");
+                }}
                 className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white text-slate-700 focus:outline-none"
               >
                 <option value="">-- Choose Child from list --</option>
@@ -154,6 +160,14 @@ export default function AssessmentsPage() {
                     {c.full_name} ({c.age_months}m, {c.sex})
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5">Measurement position</label>
+              <select value={measurementPosition} onChange={(e) => setMeasurementPosition(e.target.value)} className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white">
+                <option value="lying_down">Measured lying down</option>
+                <option value="standing">Measured standing</option>
               </select>
             </div>
 
@@ -271,13 +285,13 @@ export default function AssessmentsPage() {
 
               {/* Z-Score Indicators (4 Cards) */}
               <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">WHO Z-Score Classifications</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">e-OPT Plus Status Categories</p>
                 <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
                   {/* WFA Card */}
                   <div className="border border-slate-150 rounded-xl p-3 text-center">
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Weight-for-Age</p>
                     <p className="text-xs font-black text-slate-800 mt-2">
-                      {latestMeasurement?.waz ? `WAZ: ${latestMeasurement.waz}` : "N/A"}
+                      {latestMeasurement?.waz_status?.replace(/_/g, " ") || "N/A"}
                     </p>
                     <div className="mt-1.5">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${
@@ -294,7 +308,7 @@ export default function AssessmentsPage() {
                   <div className="border border-slate-150 rounded-xl p-3 text-center">
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Height-for-Age</p>
                     <p className="text-xs font-black text-slate-800 mt-2">
-                      {latestMeasurement?.haz ? `HAZ: ${latestMeasurement.haz}` : "N/A"}
+                      {latestMeasurement?.haz_status?.replace(/_/g, " ") || "N/A"}
                     </p>
                     <div className="mt-1.5">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${
@@ -310,7 +324,7 @@ export default function AssessmentsPage() {
                   <div className="border border-slate-150 rounded-xl p-3 text-center">
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Weight-for-Height</p>
                     <p className="text-xs font-black text-slate-800 mt-2">
-                      {latestMeasurement?.whz ? `WHZ: ${latestMeasurement.whz}` : "N/A"}
+                      {latestMeasurement?.whz_status?.replace(/_/g, " ") || "N/A"}
                     </p>
                     <div className="mt-1.5">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${
@@ -381,9 +395,9 @@ export default function AssessmentsPage() {
                         <th>Weight</th>
                         <th>Height</th>
                         <th>MUAC</th>
-                        <th>WAZ</th>
-                        <th>HAZ</th>
-                        <th>WHZ</th>
+                        <th>Weight-for-age</th>
+                        <th>Height-for-age</th>
+                        <th>Weight-for-length/height</th>
                         <th className="pr-3 text-right">Status</th>
                       </tr>
                     </thead>
@@ -399,9 +413,9 @@ export default function AssessmentsPage() {
                             <td className="font-semibold text-slate-700">{m.weight_kg} kg</td>
                             <td className="font-semibold text-slate-700">{m.height_cm} cm</td>
                             <td className="font-semibold text-slate-700">{m.muac_cm || "N/A"} cm</td>
-                            <td className="font-semibold text-slate-600">{m.waz || "-"}</td>
-                            <td className="font-semibold text-slate-600">{m.haz || "-"}</td>
-                            <td className="font-semibold text-slate-600">{m.whz || "-"}</td>
+                            <td className="font-semibold text-slate-600">{m.waz_status?.replace(/_/g, " ") || "-"}</td>
+                            <td className="font-semibold text-slate-600">{m.haz_status?.replace(/_/g, " ") || "-"}</td>
+                            <td className="font-semibold text-slate-600">{m.whz_status?.replace(/_/g, " ") || "-"}</td>
                             <td className="pr-3 text-right">
                               <Badge tone={m.overall_status}>{m.overall_status.replace(/_/g, " ")}</Badge>
                             </td>

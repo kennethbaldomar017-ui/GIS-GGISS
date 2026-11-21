@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, MapPin, Home, Building, AlertTriangle, Brain } from "lucide-react";
+import { Layers, MapPin, Home, Building, Target, Brain } from "lucide-react";
 
 type HeatmapColorMode = "red-yellow-green" | "blue-purple" | "fire" | "ocean" | "cool";
 
@@ -52,7 +52,7 @@ export function MapControls({
         {/* Malnutrition Hotspots */}
         <label className="flex items-center justify-between cursor-pointer group">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-3.5 w-3.5 text-red-500" />
+            <Target className="h-3.5 w-3.5 text-red-500" />
             <span className="text-xs font-medium text-slate-700">Malnutrition Hotspots</span>
           </div>
           <input

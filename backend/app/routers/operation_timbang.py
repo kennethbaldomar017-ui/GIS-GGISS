@@ -11,7 +11,7 @@ Based on Philippine DOH Operation Timbang Plus program
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
-from sqlalchemy import or_, func, select
+from sqlalchemy import or_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from datetime import datetime, date
@@ -20,8 +20,9 @@ import pandas as pd
 import io
 from ..database import get_db
 from ..middleware.rbac import assert_barangay_scope, get_current_user
-from ..models import User, Child, Measurement, Barangay, Purok
-from ..models.entities import Sex, WazStatus, HazStatus, WhzStatus, OverallStatus
+from ..models import User, Child, Measurement, Barangay, Purok, Alert, ProgramParticipant
+from ..models.entities import Sex, WazStatus, HazStatus, WhzStatus, OverallStatus, MalnutritionCase
+from ..services.alerts import alerts_for_measurement
 
 router = APIRouter(prefix="/api/operation-timbang", tags=["operation-timbang"])
 
@@ -471,6 +472,8 @@ async def create_record(
             overall_status=nutritional["overall_status"]
         )
         db.add(measurement)
+        await db.flush()
+        db.add_all(alerts_for_measurement(child, measurement))
         await db.commit()
         
         return {
@@ -561,6 +564,18 @@ async def update_record(
             child.guardian_name = payload["mother_name"]
         if "indigenous_child" in payload:
             child.is_indigenous = parse_indigenous_value(payload["indigenous_child"])
+        if "sex" in payload:
+            sex_value = str(payload["sex"]).strip().lower()
+            child.sex = Sex({"m": "male", "f": "female"}.get(sex_value, sex_value))
+        if "location" in payload and str(payload["location"]).strip():
+            location = str(payload["location"]).strip()
+            purok = await db.scalar(select(Purok).where(
+                Purok.barangay_id == child.barangay_id,
+                Purok.name.ilike(f"%{location}%"),
+            ).order_by(Purok.name).limit(1))
+            if not purok:
+                raise HTTPException(status_code=400, detail=f"Purok '{location}' was not found in the child's barangay")
+            child.purok_id = purok.id
         
         # Parse dates
         dob_str = payload.get("date_of_birth", str(child.birth_date))
@@ -624,6 +639,17 @@ async def delete_record(
         if not child:
             raise HTTPException(status_code=404, detail="Child record not found")
         assert_barangay_scope(user, child.barangay_id)
+
+        # Preserve linked alerts, attendance, and case history while removing
+        # their optional pointer to this measurement.
+        await db.execute(update(Alert).where(Alert.measurement_id == record_id).values(measurement_id=None))
+        await db.execute(update(ProgramParticipant).where(ProgramParticipant.measurement_id == record_id).values(measurement_id=None))
+        await db.execute(update(MalnutritionCase).where(
+            MalnutritionCase.first_measurement_id == record_id
+        ).values(first_measurement_id=None))
+        await db.execute(update(MalnutritionCase).where(
+            MalnutritionCase.current_status_measurement_id == record_id
+        ).values(current_status_measurement_id=None))
 
         await db.delete(measurement)
         await db.commit()

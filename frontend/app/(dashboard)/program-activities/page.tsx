@@ -1,7 +1,7 @@
 "use client";
 import "@/styles/admin.css";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/auth";
@@ -46,6 +46,9 @@ interface Program {
   status: string;
   registered_children: number;
   total_children: number;
+  budget_amount?: number | null;
+  funding_source?: string;
+  total_registered?: number;
 }
 
 interface Child {
@@ -70,6 +73,9 @@ export default function ProgramActivitiesPage() {
   const { addToast } = useToast();
   const queryClient = useQueryClient();
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
+  const [selectedSummaryCard, setSelectedSummaryCard] = useState<"total" | "active" | "beneficiaries" | "month" | null>(null);
+  const [editingBudget, setEditingBudget] = useState(false);
+  const [budgetDraft, setBudgetDraft] = useState("");
   const [activeTab, setActiveTab] = useState<"programs" | "accomplishments">("programs");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [programToDelete, setProgramToDelete] = useState<any>(null);
@@ -79,6 +85,7 @@ export default function ProgramActivitiesPage() {
   const [scanMode, setScanMode] = useState(false);
   const [manualSearch, setManualSearch] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [alertToResolveAfterCreate, setAlertToResolveAfterCreate] = useState<string | null>(null);
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const [showCommentModal, setShowCommentModal] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
@@ -86,6 +93,13 @@ export default function ProgramActivitiesPage() {
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [actionType, setActionType] = useState<"approve" | "reject" | "revision" | null>(null);
   const [comment, setComment] = useState("");
+
+  useEffect(() => {
+    const alertId = new URLSearchParams(window.location.search).get("resolveAlert");
+    if (!alertId) return;
+    setAlertToResolveAfterCreate(alertId);
+    setShowCreateModal(true);
+  }, []);
 
   // Form state for creating program
   const [programForm, setProgramForm] = useState({
@@ -186,10 +200,52 @@ export default function ProgramActivitiesPage() {
   });
 
   const checkInMutation = useMutation({
-    mutationFn: (childId: number) => 
-      api.post(`/api/programs/${selectedProgram?.id}/check-in`, { child_id: childId }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["program-children"] });
+    mutationFn: ({ childId, attended }: { childId: string; attended: boolean }) =>
+      api.post(`/api/programs/${selectedProgram?.id}/check-in`, { child_id: childId, attended }),
+    onMutate: async ({ childId, attended }) => {
+      const queryKey = ["program-children", selectedProgram?.id];
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<Child[]>(queryKey);
+      queryClient.setQueryData<Child[]>(queryKey, (current) => current?.map((child) =>
+        child.id === childId
+          ? { ...child, attended, check_in_time: attended ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : undefined }
+          : child
+      ));
+      return { queryKey, previous };
+    },
+    onSuccess: (response, variables, context) => {
+      const status = response.data?.status;
+      const responseMatchesRequest = variables.attended
+        ? status === "attended" || status === "checked_in"
+        : status === "pending";
+      if (!responseMatchesRequest) {
+        if (context?.previous) queryClient.setQueryData(context.queryKey, context.previous);
+        addToast("The attendance server is outdated and did not apply the Pending change. Restart or deploy the updated backend.", "error");
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: context?.queryKey ?? ["program-children", selectedProgram?.id] });
+    },
+    onError: (error: any, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(context.queryKey, context.previous);
+      addToast(error?.response?.data?.detail || "Could not update participant attendance.", "error");
+    },
+  });
+
+  const updateBudgetMutation = useMutation({
+    mutationFn: ({ programId, amount }: { programId: string; amount: number }) =>
+      api.put(`/api/programs/${programId}/budget`, { budget_amount: amount }),
+    onSuccess: (response, variables) => {
+      const budgetAmount = Number(response.data.budget_amount);
+      setSelectedProgram((current) => current?.id === variables.programId
+        ? { ...current, budget_amount: budgetAmount }
+        : current);
+      setEditingBudget(false);
+      queryClient.invalidateQueries({ queryKey: ["programs"] });
+      queryClient.invalidateQueries({ queryKey: ["accomplishments-programs"] });
+      addToast("Program budget saved.", "success");
+    },
+    onError: (error: any) => {
+      addToast(error?.response?.data?.detail || "Could not save the program budget.", "error");
     },
   });
 
@@ -452,7 +508,27 @@ export default function ProgramActivitiesPage() {
       // Auto-select the newly created program
       setSelectedProgram(response.data);
 
-      setFormMessage("✅ Program created successfully!");
+      let creationMessage = "✅ Program created successfully!";
+      if (alertToResolveAfterCreate) {
+        try {
+          await api.put(`/api/alerts/${alertToResolveAfterCreate}/resolve`, { program_id: response.data.id });
+          queryClient.invalidateQueries({ queryKey: ["alerts-list"] });
+          setAlertToResolveAfterCreate(null);
+          window.history.replaceState({}, "", "/program-activities");
+          creationMessage = "✅ Program created and alert resolved!";
+          addToast("Program created and alert resolved.", "success");
+        } catch (resolveError: any) {
+          console.error("Program was created but its alert could not be resolved:", resolveError);
+          const reason = resolveError?.response?.data?.detail || resolveError?.message || "Unknown server error";
+          setAlertToResolveAfterCreate(null);
+          window.history.replaceState({}, "", "/program-activities");
+          creationMessage = `✅ Program created, but the alert remains pending: ${reason}`;
+          addToast(`Program created, but alert resolution failed: ${reason}`, "error");
+          queryClient.invalidateQueries({ queryKey: ["alerts-list"] });
+        }
+      }
+
+      setFormMessage(creationMessage);
       setProgramForm({
         name: "",
         type: "",
@@ -525,15 +601,41 @@ export default function ProgramActivitiesPage() {
     child.name.toLowerCase().includes(manualSearch.toLowerCase()) ||
     child.qr_code.toLowerCase().includes(manualSearch.toLowerCase())
   ) || [];
+  const programList = (programs || []) as Program[];
+  const activePrograms = programList.filter((program) => program.status === "active");
+  const currentMonthPrograms = programList.filter((program) => {
+    const scheduledDate = new Date(program.date);
+    const now = new Date();
+    return !Number.isNaN(scheduledDate.getTime())
+      && scheduledDate.getFullYear() === now.getFullYear()
+      && scheduledDate.getMonth() === now.getMonth();
+  });
+  const summaryPrograms = selectedSummaryCard === "active"
+    ? activePrograms
+    : selectedSummaryCard === "month"
+      ? currentMonthPrograms
+      : selectedSummaryCard === "beneficiaries"
+        ? programList
+        : programList;
+  const summaryCardTitle = selectedSummaryCard
+    ? {
+        total: "All Programs",
+        active: "Active Programs",
+        beneficiaries: "Beneficiary Details",
+        month: "Programs Scheduled This Month",
+      }[selectedSummaryCard]
+    : "";
+  const isCityFundedProgram = selectedProgram?.funding_source?.trim().toLowerCase() === "city funded program";
+  const canEditBudget = user?.role === "super_admin" || (!!selectedProgram?.funding_source && !isCityFundedProgram);
 
-  const handleCheckIn = (childId: number) => {
-    checkInMutation.mutate(childId);
+  const handleCheckIn = (childId: string, attended = true) => {
+    checkInMutation.mutate({ childId, attended });
   };
 
   const handleQRScan = (qrCode: string) => {
     const child = children?.find((c: Child) => c.qr_code === qrCode);
     if (child && !child.attended) {
-      handleCheckIn(child.id);
+      handleCheckIn(child.id, true);
     }
   };
 
@@ -609,7 +711,7 @@ export default function ProgramActivitiesPage() {
         <>
           {/* Program Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="admin-glass-panel p-5">
+            <button type="button" onClick={() => setSelectedSummaryCard("total")} aria-haspopup="dialog" className="admin-glass-panel w-full cursor-pointer p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Programs</p>
@@ -619,9 +721,9 @@ export default function ProgramActivitiesPage() {
                   <Target className="h-5 w-5 text-blue-600" />
                 </div>
               </div>
-            </div>
+            </button>
 
-            <div className="admin-glass-panel p-5">
+            <button type="button" onClick={() => setSelectedSummaryCard("active")} aria-haspopup="dialog" className="admin-glass-panel w-full cursor-pointer p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Active Today</p>
@@ -633,9 +735,9 @@ export default function ProgramActivitiesPage() {
                   <Play className="h-5 w-5 text-green-600" />
                 </div>
               </div>
-            </div>
+            </button>
 
-            <div className="admin-glass-panel p-5">
+            <button type="button" onClick={() => setSelectedSummaryCard("beneficiaries")} aria-haspopup="dialog" className="admin-glass-panel w-full cursor-pointer p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Beneficiaries</p>
@@ -647,20 +749,70 @@ export default function ProgramActivitiesPage() {
                   <Users className="h-5 w-5 text-purple-600" />
                 </div>
               </div>
-            </div>
+            </button>
 
-            <div className="admin-glass-panel p-5">
+            <button type="button" onClick={() => setSelectedSummaryCard("month")} aria-haspopup="dialog" className="admin-glass-panel w-full cursor-pointer p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">This Month</p>
-                  <p className="text-2xl font-bold text-slate-900 mt-1">12</p>
+                  <p className="text-2xl font-bold text-slate-900 mt-1">{currentMonthPrograms.length}</p>
                 </div>
                 <div className="h-10 w-10 rounded-full bg-orange-50 flex items-center justify-center">
                   <Calendar className="h-5 w-5 text-orange-600" />
                 </div>
               </div>
-            </div>
+            </button>
           </div>
+
+          {selectedSummaryCard && (
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4"
+              onClick={() => setSelectedSummaryCard(null)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="program-summary-title"
+                className="admin-glass-panel max-h-[85vh] w-full max-w-2xl overflow-y-auto shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="flex items-center justify-between border-b border-slate-200 p-5">
+                  <div>
+                    <h3 id="program-summary-title" className="text-lg font-bold text-slate-900">{summaryCardTitle}</h3>
+                    <p className="mt-1 text-xs text-slate-500">Click outside or close this window to return to the summary cards.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSummaryCard(null)}
+                    aria-label="Close summary details"
+                    className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-100"
+                  >
+                    <XCircle className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="divide-y divide-slate-200">
+                  {summaryPrograms.length > 0 ? summaryPrograms.map((program) => (
+                    <div key={program.id} className="flex items-center justify-between gap-4 p-4">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-900">{program.name}</p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {program.date} · {program.time} · {program.location}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-xs font-semibold capitalize text-slate-700">{program.status}</p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {program.registered_children} / {program.total_children} beneficiaries
+                        </p>
+                      </div>
+                    </div>
+                  )) : (
+                    <p className="p-8 text-center text-sm text-slate-500">No programs match this summary.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Programs List */}
           <div className="admin-glass-panel">
@@ -725,7 +877,11 @@ export default function ProgramActivitiesPage() {
                     />
                     <div
                       className="flex items-center justify-between flex-1 cursor-pointer"
-                      onClick={() => setSelectedProgram(selectedProgram?.id === program.id ? null : program)}
+                      onClick={() => {
+                        setEditingBudget(false);
+                        updateBudgetMutation.reset();
+                        setSelectedProgram(selectedProgram?.id === program.id ? null : program);
+                      }}
                     >
                       <div className="flex items-start gap-4">
                         <div className={`h-12 w-12 rounded-lg flex items-center justify-center shrink-0 ${
@@ -840,16 +996,18 @@ export default function ProgramActivitiesPage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-xs text-slate-600 uppercase font-semibold mb-1">Total Registered</p>
-                          <p className="text-3xl font-bold text-blue-600">{selectedProgram.registered_children}</p>
+                          <p className="text-3xl font-bold text-blue-600">{children?.length ?? 0}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-slate-600 uppercase font-semibold mb-1">Capacity</p>
-                          <p className="text-2xl font-bold text-slate-900">{selectedProgram.total_children}</p>
+                          <p className="text-2xl font-bold text-slate-900">{Math.max(selectedProgram.total_children || 0, children?.length ?? 0)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-slate-600 uppercase font-semibold mb-1">Fill Rate</p>
                           <p className="text-2xl font-bold text-purple-600">
-                            {((selectedProgram.registered_children / selectedProgram.total_children) * 100).toFixed(0)}%
+                            {(children && children.length > 0
+                              ? (children.length / Math.max(selectedProgram.total_children || 0, children.length)) * 100
+                              : 0).toFixed(0)}%
                           </p>
                         </div>
                       </div>
@@ -878,19 +1036,18 @@ export default function ProgramActivitiesPage() {
                                 </div>
                               </div>
                               <div className="flex items-center gap-3">
-                                {child.attended ? (
-                                  <div className="flex items-center gap-2 text-green-600">
-                                    <CheckCircle className="h-5 w-5" />
-                                    <div className="text-right">
-                                      <p className="text-xs font-bold">Attended</p>
-                                      <p className="text-[10px] text-slate-500">{child.check_in_time}</p>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium">
-                                    Registered
-                                  </span>
-                                )}
+                                <label className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold ${child.attended ? "text-green-700" : "text-amber-700"}`}>
+                                  <input
+                                    type="checkbox"
+                                    checked={child.attended}
+                                    disabled={checkInMutation.isPending}
+                                    onChange={(event) => handleCheckIn(child.id, event.target.checked)}
+                                    className="h-4 w-4 rounded border-slate-300 accent-green-600"
+                                    aria-label={`Mark ${child.name} as attended`}
+                                  />
+                                  <span>{child.attended ? "Attended" : "Pending"}</span>
+                                  {child.attended && child.check_in_time && <span className="text-[10px] font-normal text-slate-500">{child.check_in_time}</span>}
+                                </label>
                               </div>
                             </div>
                           </div>
@@ -973,34 +1130,35 @@ export default function ProgramActivitiesPage() {
                   {/* Budget Information */}
                   <div className="mb-6">
                     <h5 className="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">💰 Budget & Financial Summary</h5>
-                    <div className="grid grid-cols-4 gap-4">
-                      <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 border border-blue-200">
-                        <p className="text-xs text-blue-700 uppercase font-semibold mb-1">Estimated Budget</p>
-                        <p className="text-xl font-bold text-blue-900">
-                          ₱{(selectedProgram as any).budget_amount?.toLocaleString() || '0'}
-                        </p>
-                        <p className="text-xs text-blue-600 mt-1">Per month</p>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="mb-1 text-xs font-semibold uppercase text-blue-700">Program Budget</p>
+                            {!editingBudget || !canEditBudget ? (
+                              <p className="text-xl font-bold text-blue-900">₱{Number(selectedProgram.budget_amount ?? 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                            ) : (
+                              <label className="flex items-center gap-2 text-sm font-semibold text-blue-900">
+                                <span>₱</span>
+                                <input aria-label="Program budget amount" type="number" min="0" step="0.01" value={budgetDraft} onChange={(event) => setBudgetDraft(event.target.value)} className="w-40 rounded-md border border-blue-300 bg-white px-2 py-1.5 text-base font-bold text-slate-900" />
+                              </label>
+                            )}
+                          </div>
+                          {!editingBudget && canEditBudget && <button type="button" onClick={() => { setBudgetDraft(String(selectedProgram.budget_amount ?? 0)); updateBudgetMutation.reset(); setEditingBudget(true); }} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50">Edit budget</button>}
+                        </div>
+                        {editingBudget && canEditBudget && <div className="mt-3 flex gap-2">
+                          <button type="button" onClick={() => { const amount = Number(budgetDraft); if (Number.isFinite(amount) && amount >= 0) updateBudgetMutation.mutate({ programId: selectedProgram.id, amount }); }} disabled={updateBudgetMutation.isPending || !budgetDraft.trim() || !Number.isFinite(Number(budgetDraft)) || Number(budgetDraft) < 0} className="rounded-md bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                            {updateBudgetMutation.isPending ? "Saving…" : "Save budget"}
+                          </button>
+                          <button type="button" onClick={() => { setEditingBudget(false); updateBudgetMutation.reset(); }} disabled={updateBudgetMutation.isPending} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50">Cancel</button>
+                        </div>}
+                        <p className="mt-1 text-xs text-blue-600">Saved for this program</p>
+                        {!canEditBudget && <p className="mt-1 text-xs font-medium text-amber-700">City-funded budgets can only be edited by a Super Admin.</p>}
                       </div>
-                      <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4 border border-green-200">
-                        <p className="text-xs text-green-700 uppercase font-semibold mb-1">Annual Projection</p>
-                        <p className="text-xl font-bold text-green-900">
-                          ₱{(((selectedProgram as any).budget_amount || 0) * 12)?.toLocaleString()}
-                        </p>
-                        <p className="text-xs text-green-600 mt-1">12 months</p>
-                      </div>
-                      <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4 border border-purple-200">
-                        <p className="text-xs text-purple-700 uppercase font-semibold mb-1">Total Participants</p>
-                        <p className="text-xl font-bold text-purple-900">
-                          {(selectedProgram as any).total_registered || selectedProgram.registered_children}
-                        </p>
-                        <p className="text-xs text-purple-600 mt-1">Beneficiaries</p>
-                      </div>
-                      <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border border-orange-200">
-                        <p className="text-xs text-orange-700 uppercase font-semibold mb-1">Cost Per Child</p>
-                        <p className="text-xl font-bold text-orange-900">
-                          ₱{(((selectedProgram as any).budget_amount || 0) / Math.max((selectedProgram as any).total_registered || selectedProgram.registered_children || 1, 1)).toFixed(0)}
-                        </p>
-                        <p className="text-xs text-orange-600 mt-1">Average cost</p>
+                      <div className="rounded-lg border border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100 p-4">
+                        <p className="mb-1 text-xs font-semibold uppercase text-purple-700">Registered Participants</p>
+                        <p className="text-xl font-bold text-purple-900">{Number((selectedProgram as any).total_registered ?? selectedProgram.total_children ?? selectedProgram.registered_children ?? 0).toLocaleString()}</p>
+                        <p className="mt-1 text-xs text-purple-600">Beneficiaries</p>
                       </div>
                     </div>
                   </div>
@@ -1154,7 +1312,7 @@ export default function ProgramActivitiesPage() {
                     <h3 className="text-lg font-bold text-slate-900">📊 Program Details</h3>
                     <p className="text-sm text-slate-500 mt-1">{selectedProgram.name}</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setSelectedProgram(null)}
                     className="text-slate-400 hover:text-slate-600"
                   >
@@ -1164,7 +1322,6 @@ export default function ProgramActivitiesPage() {
               </div>
 
               <div className="p-6 space-y-6">
-                {/* Program Overview */}
                 <div>
                   <h5 className="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">Program Overview</h5>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -1194,7 +1351,6 @@ export default function ProgramActivitiesPage() {
                   </div>
                 </div>
 
-                {/* Participants Summary */}
                 <div>
                   <h5 className="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">Participants Summary</h5>
                   <div className="grid grid-cols-3 gap-4">
@@ -1209,7 +1365,9 @@ export default function ProgramActivitiesPage() {
                     <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4 border border-purple-200">
                       <p className="text-xs text-purple-700 uppercase font-semibold mb-1">Fill Rate</p>
                       <p className="text-2xl font-bold text-purple-900">
-                        {((selectedProgram.registered_children / selectedProgram.total_children) * 100).toFixed(0)}%
+                        {selectedProgram.total_children > 0
+                          ? ((selectedProgram.registered_children / selectedProgram.total_children) * 100).toFixed(0)
+                          : 0}%
                       </p>
                     </div>
                   </div>
@@ -1703,7 +1861,7 @@ export default function ProgramActivitiesPage() {
       {/* Create Program Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
               <h2 className="text-lg font-extrabold text-slate-800">Create New Program</h2>
               <button 
@@ -1714,7 +1872,13 @@ export default function ProgramActivitiesPage() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateProgram} className="space-y-4">
+            {alertToResolveAfterCreate && (
+              <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                Create and save a program to resolve the selected alert. The alert will stay pending if program creation fails.
+              </div>
+            )}
+
+            <form onSubmit={handleCreateProgram} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Program Name *
@@ -1781,7 +1945,7 @@ export default function ProgramActivitiesPage() {
               
               {/* AI Budget Recommendation Display */}
               {aiRecommendation && (
-                <div className="col-span-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="col-span-1 sm:col-span-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 mt-0.5">
                       <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
@@ -1872,7 +2036,7 @@ export default function ProgramActivitiesPage() {
                 ) : null}
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Description (Optional)
                 </label>
@@ -1886,7 +2050,7 @@ export default function ProgramActivitiesPage() {
               </div>
 
               {formMessage && (
-                <div className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                <div className={`sm:col-span-2 rounded-lg px-3 py-2 text-xs font-semibold ${
                   formMessage.includes("✅") 
                     ? "bg-green-50 border border-green-200 text-green-700"
                     : "bg-red-50 border border-red-200 text-red-700"
@@ -1895,7 +2059,7 @@ export default function ProgramActivitiesPage() {
                 </div>
               )}
 
-              <div className="flex gap-2 pt-2">
+              <div className="sm:col-span-2 flex gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}

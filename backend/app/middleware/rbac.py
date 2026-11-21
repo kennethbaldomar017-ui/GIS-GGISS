@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,16 +12,10 @@ from ..utils.security import decode_token, verify_password
 bearer = HTTPBearer(auto_error=False)
 
 
-async def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    db: AsyncSession = Depends(get_db),
+async def _authenticated_user(
+    credentials: HTTPAuthorizationCredentials | None,
+    db: AsyncSession,
 ) -> User:
-    """
-    Validates JWT token and returns the current authenticated user.
-    
-    Used by: ALL protected endpoints
-    Raises: 401 if token is missing, invalid, or user is inactive
-    """
     if not credentials:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing bearer token")
     try:
@@ -32,9 +26,30 @@ async def get_current_user(
     except JWTError as exc:
         raise HTTPException(status_code=401, detail="Invalid or expired token") from exc
     user = await db.get(User, UUID(user_id))
-    if not user or not user.is_active:
+    if not user or not user.is_active or getattr(user.account_status, "value", user.account_status) != "active":
         raise HTTPException(status_code=401, detail="Inactive or missing user")
+    db.sync_session.info["activity_actor"] = (user.id, user.barangay_id)
     return user
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    """Authenticate users and deny application access until onboarding is complete."""
+    user = await _authenticated_user(credentials, db)
+    if user.must_change_password or not user.profile_completed:
+        step = "password" if user.must_change_password else "profile"
+        raise HTTPException(status_code=403, detail={"code": "ONBOARDING_REQUIRED", "step": step})
+    return user
+
+
+async def get_current_user_for_onboarding(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    """Authenticate users for the limited onboarding and session-status endpoints."""
+    return await _authenticated_user(credentials, db)
 
 
 async def require_super_admin(user: User = Depends(get_current_user)) -> User:

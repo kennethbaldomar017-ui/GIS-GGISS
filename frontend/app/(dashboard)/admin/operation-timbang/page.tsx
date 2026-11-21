@@ -1,14 +1,14 @@
 "use client";
 import "@/styles/admin.css";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/auth";
 import {
   Plus, Search, Eye, Edit3, X, Save, Loader2,
-  Trash2, AlertTriangle, MapPin, User, Badge, Weight, FileText, Upload, Download, CheckCircle, AlertCircle
+  Trash2, AlertTriangle, MapPin, User, Badge, Weight, FileText, Upload, Download, CheckCircle, AlertCircle, Printer
 } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import SuperAdminOPTPlusPage from "./superadmin-opt-plus";
@@ -61,8 +61,19 @@ function ImportModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
 
       setResult(response.data);
       
-      // Clear all related caches and force a hard refetch
-      await queryClient.invalidateQueries({ queryKey: ["operation-timbang"], exact: false });
+      // Refresh all nutrition views so imported measurements appear throughout the system.
+      const relatedQueries = [
+        "operation-timbang", "opt-plus-report", "opt-plus-analytics",
+        "superadmin-opt-plus", "superadmin-opt-plus-report", "children",
+        "assessments-children", "summary", "dashboard-alerts", "dashboard-ranking",
+        "dashboard-compliance", "dashboard-trend", "dashboard-age-distribution",
+        "alerts-list", "alerts-children", "alerts-barangays", "analytics-child-monitoring",
+        "analytics-prevalence-trend", "nutritional-status-analytics", "reports",
+        "all-children", "growth-history",
+      ];
+      await Promise.all(relatedQueries.map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey: [queryKey], exact: false })
+      ));
       
       // Hard refetch after a brief delay to ensure database is updated
       setTimeout(async () => {
@@ -312,10 +323,16 @@ function ImportModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
 }
 
 // OPT Plus Report Component
-function OptPlusReportSection() {
+function OptPlusReportSection({ savedPeriod }: { savedPeriod: { year: number; month: number } | null }) {
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
   const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    if (!savedPeriod) return;
+    setSelectedYear(savedPeriod.year);
+    setSelectedMonth(savedPeriod.month);
+  }, [savedPeriod]);
 
   const optPlusQuery = useQuery({
     queryKey: ["opt-plus-report", selectedYear, selectedMonth],
@@ -716,10 +733,31 @@ export default function OperationTimbangPage() {
   const [tab, setTab] = useState<TabId>("list");
   const [editId, setEditId] = useState<string | null>(null);
   const [viewRecord, setViewRecord] = useState<OperationTimbangRecord | null>(null);
+  const [recordToDelete, setRecordToDelete] = useState<OperationTimbangRecord | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedPurok, setSelectedPurok] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [printRequested, setPrintRequested] = useState(false);
+  const printWindowRef = useRef<Window | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [savedReportPeriod, setSavedReportPeriod] = useState<{ year: number; month: number } | null>(null);
+  const [recordFeedback, setRecordFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  const refreshNutritionViews = async () => {
+    const relatedQueries = [
+      "operation-timbang", "opt-plus-report", "opt-plus-analytics",
+      "superadmin-opt-plus", "superadmin-opt-plus-report", "children",
+      "assessments-children", "summary", "dashboard-alerts", "dashboard-ranking",
+      "dashboard-compliance", "dashboard-trend", "dashboard-age-distribution",
+      "alerts-list", "alerts-children", "alerts-barangays", "analytics-child-monitoring",
+      "analytics-prevalence-trend", "nutritional-status-analytics", "reports",
+      "opt-plus-analytics-table", "all-children", "growth-history",
+    ];
+    await Promise.all(relatedQueries.map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey: [queryKey], exact: false })
+    ));
+  };
 
   const [form, setForm] = useState({
     child_name: "",
@@ -736,7 +774,9 @@ export default function OperationTimbangPage() {
 
   const recordsQ = useQuery({
     queryKey: ["operation-timbang", selectedYear, selectedPurok],
-    queryFn: () => api.get("/api/operation-timbang").then(r => r.data?.data || r.data || []),
+    // Assessment Records must include every measurement, even children outside
+    // the 0–59 month reporting group. Keep the report's age rules separate.
+    queryFn: () => api.get("/api/operation-timbang/all-records?limit=500").then(r => r.data?.data || r.data || []),
     retry: false,
     staleTime: 0, // Always consider data stale
     refetchOnMount: true,
@@ -779,66 +819,72 @@ export default function OperationTimbangPage() {
       );
     }
     
-    // Show only the latest record per unique child
-    const childMap = new Map<string, any>();
-    records.forEach((record: any) => {
-      const child_id = record.child_id;
-      const existing = childMap.get(child_id);
-      
-      // Keep the most recent record for each child
-      if (!existing || new Date(record.actual_date_visit) > new Date(existing.actual_date_visit)) {
-        childMap.set(child_id, record);
-      }
-    });
-    
-    return Array.from(childMap.values());
+    // This is an assessment history table: retain multiple measurements per child.
+    return records;
   }, [recordsQ.data, selectedYear, selectedPurok, search]);
+
+  const recordsPerPage = 10;
+  const pageCount = Math.max(1, Math.ceil(filteredRecords.length / recordsPerPage));
+  const pageRecords = printRequested
+    ? filteredRecords
+    : filteredRecords.slice((currentPage - 1) * recordsPerPage, currentPage * recordsPerPage);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedYear, selectedPurok, search]);
+
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, pageCount));
+  }, [pageCount]);
 
   const createMutation = useMutation({
     mutationFn: (data: any) => api.post("/api/operation-timbang", data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["operation-timbang"] });
+    onSuccess: async (_response, submittedRecord) => {
+      await refreshNutritionViews();
+      const visitDate = new Date(`${submittedRecord.actual_date_visit}T00:00:00`);
+      if (!Number.isNaN(visitDate.getTime())) {
+        setSelectedYear(visitDate.getFullYear());
+        setSavedReportPeriod({ year: visitDate.getFullYear(), month: visitDate.getMonth() + 1 });
+      }
       setForm({
         child_name: "", mother_name: "", location: "", indigenous_child: "NO", sex: "M",
         date_of_birth: "", actual_date_visit: new Date().toISOString().split("T")[0],
         weight: 0, height: 0, notes: ""
       });
       setTab("list");
-      alert("Record created successfully!");
+      setRecordFeedback({ type: "success", message: `Record for ${submittedRecord.child_name} was saved and is now included in the assessment history.` });
     },
     onError: (error: any) => {
-      alert(`Error: ${error?.response?.data?.detail || error?.message || "Failed to create"}`);
+      setRecordFeedback({ type: "error", message: error?.response?.data?.detail || error?.message || "Failed to create the record." });
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: any) => api.put(`/api/operation-timbang/${id}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["operation-timbang"] });
+    onSuccess: async () => {
+      await refreshNutritionViews();
       setTab("list");
       setEditId(null);
-      alert("Record updated successfully!");
+      setRecordFeedback({ type: "success", message: "Record updated successfully." });
     },
     onError: (error: any) => {
-      alert(`Error: ${error?.response?.data?.detail || error?.message || "Failed to update"}`);
+      setRecordFeedback({ type: "error", message: error?.response?.data?.detail || error?.message || "Failed to update the record." });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/api/operation-timbang/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["operation-timbang"] });
-      alert("Record deleted successfully!");
-    },
-    onError: (error: any) => {
-      alert(`Error: ${error?.response?.data?.detail || error?.message || "Failed to delete"}`);
+    onSuccess: async () => {
+      await refreshNutritionViews();
+      setRecordToDelete(null);
+      setRecordFeedback({ type: "success", message: "Measurement record deleted successfully." });
     },
   });
 
   const deleteAllMutation = useMutation({
     mutationFn: () => api.delete("/api/operation-timbang/bulk/delete-all"),
-    onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ["operation-timbang"] });
+    onSuccess: async (response) => {
+      await refreshNutritionViews();
       const data = response.data;
       alert(`✓ Successfully deleted all records!\n\nDeleted: ${data.deleted_count} records\nScope: ${data.user_role === "super_admin" ? "All barangays" : `Barangay ${user?.barangay_name}`}`);
     },
@@ -875,6 +921,71 @@ export default function OperationTimbangPage() {
     const today = new Date();
     return (today.getFullYear() - birth.getFullYear()) * 12 + (today.getMonth() - birth.getMonth());
   };
+
+  const handlePrintTable = () => {
+    const printWindow = window.open("", "_blank", "width=1280,height=900");
+    if (!printWindow) {
+      alert("Please allow pop-ups to print the Operation Timbang table.");
+      return;
+    }
+    printWindowRef.current = printWindow;
+    setPrintRequested(true);
+  };
+
+  useEffect(() => {
+    if (!printRequested) return;
+    const table = document.querySelector<HTMLTableElement>(".opt-print-area table");
+    const printWindow = printWindowRef.current;
+    if (!table || !printWindow) {
+      printWindow?.close();
+      printWindowRef.current = null;
+      setPrintRequested(false);
+      return;
+    }
+
+    const tableCopy = table.cloneNode(true) as HTMLTableElement;
+    const originalNodes = [table, ...Array.from(table.querySelectorAll<HTMLElement>("*"))];
+    const copiedNodes = [tableCopy, ...Array.from(tableCopy.querySelectorAll<HTMLElement>("*"))];
+    originalNodes.forEach((node, index) => {
+      const copiedNode = copiedNodes[index] as HTMLElement | undefined;
+      if (!copiedNode) return;
+      const style = window.getComputedStyle(node);
+      copiedNode.style.backgroundColor = style.backgroundColor;
+      copiedNode.style.color = style.color;
+      copiedNode.style.fontWeight = style.fontWeight;
+    });
+    tableCopy.querySelectorAll(".opt-print-hide").forEach((element) => element.remove());
+
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html>
+      <html><head><meta charset="utf-8"><title>Operation Timbang Plus — Assessment Records</title>
+      <style>
+        @page { size: landscape; margin: 8mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; color: #111827; font: 8pt Arial, sans-serif; }
+        h1 { margin: 0 0 3mm; font-size: 15pt; }
+        .print-meta { margin: 0 0 4mm; font-size: 9pt; }
+        table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8pt; }
+        th, td { padding: 4px 5px; border: 1px solid #475569; text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
+        thead { display: table-header-group; }
+        tr { break-inside: avoid; page-break-inside: avoid; }
+        th, td { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        @media screen { body { padding: 16px; } table { min-width: 1100px; } }
+      </style></head><body></body></html>`);
+    printWindow.document.close();
+
+    const title = printWindow.document.createElement("h1");
+    title.textContent = "Operation Timbang Plus — Assessment Records";
+    const meta = printWindow.document.createElement("p");
+    meta.className = "print-meta";
+    meta.textContent = `Year: ${selectedYear} · Purok: ${selectedPurok || "All Puroks"} · ${filteredRecords.length} records${search ? ` · Search: ${search}` : ""}`;
+    printWindow.document.body.append(title, meta, tableCopy);
+    printWindow.onafterprint = () => printWindow.close();
+    printWindow.focus();
+    printWindow.print();
+    printWindowRef.current = null;
+    setPrintRequested(false);
+  }, [printRequested, selectedYear, selectedPurok, filteredRecords.length, search]);
 
   // NOW do the role checks after all hooks are declared
   // SuperAdmin gets dedicated OPT Plus view
@@ -928,6 +1039,12 @@ export default function OperationTimbangPage() {
             }}
             className="p-8 space-y-4"
           >
+            {recordFeedback && (
+              <div role={recordFeedback.type === "error" ? "alert" : "status"} className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${recordFeedback.type === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+                <span>{recordFeedback.message}</span>
+                <button type="button" onClick={() => setRecordFeedback(null)} aria-label="Dismiss message" className="shrink-0 rounded p-0.5 hover:bg-black/5"><X className="h-4 w-4" /></button>
+              </div>
+            )}
             {/* Row 1: Location & Mother */}
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -1088,6 +1205,13 @@ export default function OperationTimbangPage() {
       <ViewModal record={viewRecord} onClose={() => setViewRecord(null)} />
       {showImport && <ImportModal onClose={() => setShowImport(false)} onSuccess={() => setTab("list")} />}
 
+      {recordFeedback && (
+        <div role={recordFeedback.type === "error" ? "alert" : "status"} className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-sm ${recordFeedback.type === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+          <span>{recordFeedback.message}</span>
+          <button type="button" onClick={() => setRecordFeedback(null)} aria-label="Dismiss message" className="shrink-0 rounded p-0.5 hover:bg-black/5"><X className="h-4 w-4" /></button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="admin-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -1098,6 +1222,13 @@ export default function OperationTimbangPage() {
           <p className="text-sm mt-1">Nutritional Assessment & Monitoring Tool</p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handlePrintTable}
+            className="admin-action-btn-secondary flex items-center gap-2 px-4 py-2.5 text-xs opt-print-hide"
+          >
+            <Printer className="h-4 w-4" /> Print Table
+          </button>
           <button 
             onClick={() => setShowImport(true)} 
             className="admin-action-btn-primary flex items-center gap-2 px-4 py-2.5 text-xs"
@@ -1135,9 +1266,15 @@ export default function OperationTimbangPage() {
       </div>
 
       {/* Records Table */}
+      <div className="opt-print-area">
+        <div className="opt-print-only mb-3">
+          <h1 className="text-xl font-bold">Operation Timbang Plus — Assessment Records</h1>
+          <p className="text-sm">Year: {selectedYear} · Purok: {selectedPurok || "All Puroks"} · {filteredRecords.length} records</p>
+          {search && <p className="text-sm">Search: {search}</p>}
+        </div>
       <Panel title="📋 Assessment Records">
         {/* Year and Purok Filters */}
-        <div className="mb-4 p-4 bg-gradient-to-r from-teal-50 to-green-50 border border-teal-200 rounded-lg">
+        <div className="opt-print-hide mb-4 p-4 bg-gradient-to-r from-teal-50 to-green-50 border border-teal-200 rounded-lg">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-slate-800 text-sm">🔍 Filters</h3>
             <button
@@ -1186,7 +1323,7 @@ export default function OperationTimbangPage() {
           </div>
         </div>
         
-        <div className="relative mb-4">
+        <div className="opt-print-hide relative mb-4">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input type="text" placeholder="Search by name, mother, or location..." value={search} onChange={(e) => setSearch(e.target.value)} className="admin-interactive-input w-full pl-9 pr-3 py-2 rounded-lg text-sm" />
         </div>
@@ -1207,7 +1344,7 @@ export default function OperationTimbangPage() {
                 <th colSpan={1} className="border border-teal-800 py-2 px-2 text-center font-bold">Weight</th>
                 <th colSpan={1} className="border border-teal-800 py-2 px-2 text-center font-bold">Height</th>
                 <th colSpan={4} className="border border-yellow-500 bg-yellow-400 py-2 px-2 text-center font-bold text-black">NO DATA ENTRY REQUIRED - VALUES WILL BE AUTO-CALCULATED</th>
-                <th colSpan={1} className="border border-teal-800 py-2 px-2 text-center font-bold">Actions</th>
+                <th colSpan={1} className="opt-print-hide border border-teal-800 py-2 px-2 text-center font-bold">Actions</th>
               </tr>
               
               {/* Header Row 2 - Sub-labels */}
@@ -1226,7 +1363,7 @@ export default function OperationTimbangPage() {
                 <th className="border border-yellow-500 bg-yellow-300 text-slate-900 py-1 px-2 text-center font-bold text-xs">Weight-for-Age Status</th>
                 <th className="border border-yellow-500 bg-yellow-300 text-slate-900 py-1 px-2 text-center font-bold text-xs">Height-for-Age Status</th>
                 <th className="border border-yellow-500 bg-yellow-300 text-slate-900 py-1 px-2 text-center font-bold text-xs">Weight-for-Height/Length Status</th>
-                <th className="border border-slate-600 py-2 px-2 text-center font-semibold text-xs"></th>
+                <th className="opt-print-hide border border-slate-600 py-2 px-2 text-center font-semibold text-xs"></th>
               </tr>
             </thead>
             
@@ -1240,8 +1377,8 @@ export default function OperationTimbangPage() {
                     <button type="button" onClick={() => recordsQ.refetch()} className="mt-2 underline">Retry</button>
                   </td>
                 </tr>
-              ) : Array.isArray(filteredRecords) && filteredRecords.length > 0 ? (
-                filteredRecords.map((record: any, idx: number) => {
+              ) : Array.isArray(pageRecords) && pageRecords.length > 0 ? (
+                pageRecords.map((record: any, idx: number) => {
                   const ageMonths = calculateAge(record.date_of_birth);
                   const getWFAColor = (status: string) => {
                     switch(status) {
@@ -1280,7 +1417,7 @@ export default function OperationTimbangPage() {
 
                   return (
                     <tr key={record.id} className="admin-table-row">
-                      <td className="admin-table-cell border border-slate-100 text-center font-semibold">{idx + 1}</td>
+                      <td className="admin-table-cell border border-slate-100 text-center font-semibold">{printRequested ? idx + 1 : (currentPage - 1) * recordsPerPage + idx + 1}</td>
                       <td className="admin-table-cell border border-slate-100 text-left text-slate-700">{record.location}</td>
                       <td className="admin-table-cell border border-slate-100 text-left text-slate-700">{record.mother_name}</td>
                       <td className="admin-table-cell border border-slate-100 text-left font-semibold text-slate-900">{record.child_name}</td>
@@ -1294,10 +1431,10 @@ export default function OperationTimbangPage() {
                       <td className={`admin-table-cell border border-yellow-300 text-center font-bold text-xs ${getWFAColor(record.weight_for_age)}`}>{record.weight_for_age}</td>
                       <td className={`admin-table-cell border border-yellow-300 text-center font-bold text-xs ${getHFAColor(record.height_for_age)}`}>{record.height_for_age}</td>
                       <td className={`admin-table-cell border border-yellow-300 text-center font-bold text-xs ${getWFHColor(record.weight_for_height)}`}>{record.weight_for_height}</td>
-                      <td className="admin-table-cell border border-slate-100 text-center space-x-1 flex justify-center items-center">
-                        <button onClick={() => setViewRecord(record)} className="admin-action-btn-secondary p-1 rounded text-blue-600 transition" title="View"><Eye className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => { setForm(record); setEditId(record.id); setTab("edit"); }} className="admin-action-btn-secondary p-1 rounded text-amber-600 transition" title="Edit"><Edit3 className="h-3.5 w-3.5" /></button>
-                        <button onClick={() => deleteMutation.mutate(record.id)} className="admin-action-btn-secondary p-1 rounded text-red-655 transition" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+                      <td className="opt-print-hide admin-table-cell border border-slate-100 text-center space-x-1 flex justify-center items-center">
+                        <button type="button" onClick={() => setViewRecord(record)} className="admin-action-btn-secondary p-1.5 rounded text-blue-600 transition hover:bg-blue-50" title="View record" aria-label={`View ${record.child_name}`}><Eye className="h-3.5 w-3.5" /></button>
+                        <button type="button" onClick={() => { setForm({ ...record, sex: record.sex.toLowerCase().startsWith("f") ? "F" : "M", notes: "" }); setEditId(record.id); setTab("edit"); }} className="admin-action-btn-secondary p-1.5 rounded text-amber-600 transition hover:bg-amber-50" title="Edit record" aria-label={`Edit ${record.child_name}`}><Edit3 className="h-3.5 w-3.5" /></button>
+                        <button type="button" onClick={() => { deleteMutation.reset(); setRecordFeedback(null); setRecordToDelete(record); }} disabled={deleteMutation.isPending} className="admin-action-btn-secondary p-1.5 rounded text-red-600 transition hover:bg-red-50 disabled:opacity-50" title="Delete record" aria-label={`Delete ${record.child_name}`}><Trash2 className="h-3.5 w-3.5" /></button>
                       </td>
                     </tr>
                   );
@@ -1308,17 +1445,69 @@ export default function OperationTimbangPage() {
             </tbody>
           </table>
         </div>
+        {!recordsQ.isLoading && !recordsQ.isError && (
+          <div className="opt-print-hide mt-4 flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-slate-600">
+              Showing {filteredRecords.length === 0 ? 0 : (currentPage - 1) * recordsPerPage + 1}
+              –{Math.min(currentPage * recordsPerPage, filteredRecords.length)} of {filteredRecords.length} records
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                disabled={currentPage <= 1}
+                className="admin-action-btn-secondary rounded px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="min-w-20 text-center text-xs font-semibold text-slate-700">
+                Page {currentPage} of {pageCount}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))}
+                disabled={currentPage >= pageCount}
+                className="admin-action-btn-secondary rounded px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </Panel>
+      </div>
 
       {/* OPT Plus Report Section */}
       <Panel title="📊 OPT Plus Report - Real-Time Tallies">
-        <OptPlusReportSection />
+        <OptPlusReportSection savedPeriod={savedReportPeriod} />
       </Panel>
 
       {/* Detailed Analytics Section */}
       <Panel title="📈 Detailed Nutritional Analytics">
         <OptPlusAnalytics selectedYear={new Date().getFullYear()} />
       </Panel>
+
+      {recordToDelete && (
+        <div className="admin-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => !deleteMutation.isPending && setRecordToDelete(null)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="delete-record-title" className="admin-modal-content w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-4 flex items-start gap-3">
+              <div className="rounded-full bg-red-100 p-2 text-red-600"><Trash2 className="h-5 w-5" /></div>
+              <div>
+                <h2 id="delete-record-title" className="text-lg font-bold text-slate-900">Delete measurement record?</h2>
+                <p className="mt-1 text-sm text-slate-600">Delete the {new Date(recordToDelete.actual_date_visit).toLocaleDateString()} measurement for <strong>{recordToDelete.child_name}</strong>? This cannot be undone.</p>
+              </div>
+            </div>
+            {deleteMutation.isError && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{(deleteMutation.error as any)?.response?.data?.detail || "Could not delete this record. Please retry."}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setRecordToDelete(null)} disabled={deleteMutation.isPending} className="admin-action-btn-secondary rounded-lg px-4 py-2 text-sm disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={() => deleteMutation.mutate(recordToDelete.id)} disabled={deleteMutation.isPending} className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+                {deleteMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                {deleteMutation.isPending ? "Deleting…" : "Delete record"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
