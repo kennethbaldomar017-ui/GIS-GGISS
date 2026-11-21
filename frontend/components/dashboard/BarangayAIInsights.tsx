@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import {
   AlertTriangle, TrendingUp, Users, Target, Clock, CheckCircle,
@@ -54,6 +55,11 @@ interface AIInsight {
     age_as_of?: string;
     sex: string;
     current_status?: string | null;
+    waz_status?: string | null;
+    haz_status?: string | null;
+    whz_status?: string | null;
+    weight?: number;
+    height?: number;
     risk_score: number;
     risk_level: string;
     risk_factors: string[];
@@ -100,6 +106,7 @@ interface Decision {
   description: string;
   metrics_source: string[];
   status: "active" | "reviewed" | "actioned";
+  child_ids?: string[];
 }
 
 export default function BarangayAIInsights() {
@@ -108,6 +115,8 @@ export default function BarangayAIInsights() {
   const [error, setError] = useState<string | null>(null);
   const [expandedChild, setExpandedChild] = useState<string | null>(null);
   const [expandedIntervention, setExpandedIntervention] = useState<number | null>(null);
+  const [expandedDecision, setExpandedDecision] = useState<string | null>(null);
+  const [expandedHubInterventions, setExpandedHubInterventions] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [decisions, setDecisions] = useState<Decision[]>([]);
@@ -127,6 +136,7 @@ export default function BarangayAIInsights() {
         title: `🚨 ${newInsights.barangay_summary.critical_cases} Critical Case(s) Detected`,
         description: `Immediate action required: ${newInsights.barangay_summary.critical_cases} child(ren) with severe malnutrition (SAM) need urgent referral to health facility.`,
         metrics_source: ["critical_cases", "risk_score"],
+        child_ids: newInsights.critical_cases.map((child) => child.child_id),
         status: "active"
       });
     }
@@ -209,6 +219,7 @@ export default function BarangayAIInsights() {
           title: rec.title || `Critical support plan for ${rec.child_name || "at-risk child"}`,
           description: rec.description || rec.interventions?.map((item) => item.action).join("; ") || "Review the recommended intervention and follow up with the child’s caregiver.",
           metrics_source: [rec.type || "recommended_interventions"],
+          child_ids: rec.child_id ? [rec.child_id] : [],
           status: "active"
         });
       }
@@ -414,18 +425,21 @@ export default function BarangayAIInsights() {
             {/* Recommendation Priority */}
             {insights.recommended_interventions && insights.recommended_interventions.length > 0 && (
               <div className="bg-teal-950/50 border border-teal-700/50 rounded-lg p-3">
-                <p className="text-sm font-bold text-teal-300 mb-2">📋 {insights.recommended_interventions.length} Recommended Interventions</p>
-                <div className="space-y-1.5">
-                  {insights.recommended_interventions.slice(0, 3).map((rec, idx) => (
-                    <div key={idx} className="text-xs text-teal-200 flex items-start gap-2">
-                      <span className="font-bold text-teal-400 flex-shrink-0">{idx + 1}.</span>
-                      <span className="line-clamp-1">{rec.title || rec.type}</span>
-                    </div>
-                  ))}
-                  {insights.recommended_interventions.length > 3 && (
-                    <p className="text-xs text-teal-300 italic">+ {insights.recommended_interventions.length - 3} more recommendations below</p>
-                  )}
-                </div>
+                <button type="button" aria-expanded={expandedHubInterventions} onClick={() => setExpandedHubInterventions(!expandedHubInterventions)} className="flex w-full items-center justify-between gap-3 text-left">
+                  <span><span className="block text-sm font-bold text-teal-200">{insights.recommended_interventions.length} Recommended Interventions</span><span className="mt-1 block text-[10px] text-teal-300">Expand to review the reasons, case details, and suggested actions.</span></span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-teal-200 transition-transform ${expandedHubInterventions ? "rotate-180" : ""}`} />
+                </button>
+                {expandedHubInterventions && <div className="mt-3 max-h-96 space-y-2 overflow-y-auto border-t border-teal-700 pt-3">{insights.recommended_interventions.map((rec, idx) => {
+                  const child = rec.child_id ? insights.at_risk_children.find((candidate) => candidate.child_id === rec.child_id) : undefined;
+                  return <article key={rec.child_id || `${rec.type}-${idx}`} className="rounded-md border border-teal-700 bg-slate-900/50 p-3 text-xs text-teal-100">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold">{idx + 1}. {rec.title || rec.child_name || rec.type.replace(/_/g, " ")}</h4><span className="rounded-full bg-teal-800 px-2 py-0.5 text-[9px] font-bold uppercase">{rec.priority || rec.risk_level || "follow-up"}</span></div>
+                    <p className="mt-1 leading-relaxed">{rec.description || "Review this recommendation with the barangay nutrition team."}</p>
+                    {child && <div className="mt-2 rounded border border-teal-800 bg-teal-950/60 p-2"><Link href={`/children/${child.child_id}`} className="font-bold text-white underline underline-offset-2">{child.child_name} · Open child record</Link><p className="mt-1">Age {child.age_months == null ? "unknown—verify birth date" : `${child.age_months} months`} · risk score {child.risk_score}/100 · assessed {formatMeasurementDate(child.last_measurement)}{child.measurement_age_days != null ? ` (${child.measurement_age_days} days ago)` : ""}</p><p>WAZ {formatStatus(child.waz_status)} · HAZ {formatStatus(child.haz_status)} · WHZ {formatStatus(child.whz_status)}</p><p>Factors: {child.risk_factors.join(", ") || "none"}</p></div>}
+                    {rec.action_items?.length ? <div className="mt-2"><p className="font-semibold">Suggested actions</p><ol className="mt-1 list-inside list-decimal space-y-1">{rec.action_items.map((action, actionIndex) => <li key={actionIndex}>{action}</li>)}</ol></div> : null}
+                    {rec.interventions?.length ? <ol className="mt-2 list-inside list-decimal space-y-2">{rec.interventions.map((action, actionIndex) => <li key={actionIndex}><b>{action.action}</b><p className="pl-4 text-teal-300">Reason: {action.rationale} · Timing: {action.timeline}</p></li>)}</ol> : null}
+                    {rec.expected_outcome && <p className="mt-2"><b>Expected outcome:</b> {rec.expected_outcome}</p>}
+                  </article>;
+                })}</div>}
               </div>
             )}
           </div>
@@ -443,10 +457,12 @@ export default function BarangayAIInsights() {
           </div>
 
           <div className="space-y-2 max-h-96 overflow-y-auto">
-            {decisions.map((decision) => (
-              <div
+            {decisions.map((decision) => {
+              const affectedChildren = insights.at_risk_children.filter((child) => decision.child_ids?.includes(child.child_id));
+              const expanded = expandedDecision === decision.id;
+              return <article
                 key={decision.id}
-                className={`rounded-lg border p-3 transition-all ${
+                className={`overflow-hidden rounded-lg border transition-all ${
                   decision.status === "active"
                     ? decision.type === "critical_alert"
                       ? "bg-red-50 border-red-200 shadow-sm"
@@ -456,8 +472,8 @@ export default function BarangayAIInsights() {
                     : "bg-slate-50 border-slate-200 opacity-75"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1">
+                <button type="button" aria-expanded={expanded} onClick={() => setExpandedDecision(expanded ? null : decision.id)} className="flex w-full items-start justify-between gap-2 p-3 text-left">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       {decision.type === "critical_alert" && (
                         <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0" />
@@ -471,27 +487,23 @@ export default function BarangayAIInsights() {
                       <p className="text-sm font-bold text-slate-900">{decision.title}</p>
                     </div>
                     <p className="text-xs text-slate-700 ml-6">{decision.description}</p>
-                    <div className="flex items-center gap-2 mt-2 ml-6">
-                      <span className="text-[10px] text-slate-500 font-semibold">Metrics:</span>
-                      <div className="flex gap-1 flex-wrap">
-                        {decision.metrics_source.map((m) => (
-                          <span key={m} className="text-[9px] bg-white px-1.5 py-0.5 rounded text-slate-600 font-semibold">
-                            {m}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
                   </div>
-                  <span className={`text-xs font-bold px-2 py-1 rounded whitespace-nowrap ${
+                  <div className="flex shrink-0 items-center gap-2"><span className={`text-xs font-bold px-2 py-1 rounded whitespace-nowrap ${
                     decision.status === "active"
                       ? "bg-red-100 text-red-700"
                       : "bg-slate-100 text-slate-600"
                   }`}>
                     {decision.status.toUpperCase()}
-                  </span>
-                </div>
-              </div>
-            ))}
+                  </span><ChevronDown className={`h-4 w-4 text-slate-600 transition-transform ${expanded ? "rotate-180" : ""}`} /></div>
+                </button>
+                {expanded && <div className="space-y-2 border-t border-slate-200 bg-white/70 px-3 pb-3 pt-2 text-xs text-slate-700">
+                  <p><b>Alert type:</b> {decision.type.replace(/_/g, " ")} · <b>Status:</b> {decision.status}</p>
+                  <div className="flex flex-wrap items-center gap-1"><b className="mr-1">Based on:</b>{decision.metrics_source.map((metric) => <span key={metric} className="rounded bg-slate-100 px-2 py-0.5 text-[10px]">{metric.replace(/_/g, " ")}</span>)}</div>
+                  {affectedChildren.length > 0 ? <div className="rounded-md border border-red-200 bg-red-50 p-2"><p className="mb-1 font-bold text-red-900">Affected children ({affectedChildren.length})</p><ul className="space-y-2">{affectedChildren.map((child) => <li key={child.child_id} className="border-t border-red-100 pt-2 first:border-0 first:pt-0"><Link href={`/children/${child.child_id}`} className="font-bold text-blue-800 underline underline-offset-2" onClick={(event) => event.stopPropagation()}>{child.child_name} · Open child record</Link><p className="mt-0.5">Age {child.age_months == null ? "unavailable—verify birth date" : `${child.age_months} months`} · {child.sex} · Risk {child.risk_score}/100 · assessed {child.last_measurement ? new Date(child.last_measurement).toLocaleDateString() : "date unavailable"}{child.measurement_age_days != null ? ` (${child.measurement_age_days} days ago)` : ""}</p><p>Overall: {formatStatus(child.current_status)} · WAZ: {formatStatus(child.waz_status)} · HAZ: {formatStatus(child.haz_status)} · WHZ: {formatStatus(child.whz_status)}</p><p>Recorded measurements: {child.weight == null ? "weight unavailable" : `${child.weight} kg`} · {child.height == null ? "height unavailable" : `${child.height} cm`}</p><p>Recorded factors: {child.risk_factors.join(", ") || "none"}</p>{child.measurement_age_issue && <p className="font-semibold text-red-800">Record warning: {child.measurement_age_issue}</p>}</li>)}</ul></div> : <p>Review the current barangay indicators and verify the underlying assessments with the assigned health worker.</p>}
+                  <p className="text-[10px] text-slate-500">Rule-based decision support from the latest available assessment data. Health staff should confirm the record and determine appropriate care.</p>
+                </div>}
+              </article>;
+            })}
           </div>
         </div>
       )}
@@ -580,7 +592,7 @@ export default function BarangayAIInsights() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <p className="font-semibold text-slate-900">{idx + 1}. {child.child_name}</p>
+                    <p className="font-semibold text-slate-900">{idx + 1}. <Link href={`/children/${child.child_id}`} className="text-blue-800 underline underline-offset-2" onClick={(event) => event.stopPropagation()}>{child.child_name} · Open child record</Link></p>
                     <p className="text-sm text-slate-600">Current age: {child.age_months == null ? "unavailable—check birth date" : `${child.age_months} months`} | Risk: {child.risk_score}</p>
                     <p className="mt-1 text-xs text-slate-500">
                       Last assessed {child.last_measurement ? new Date(child.last_measurement).toLocaleDateString() : "date unavailable"}
@@ -605,6 +617,9 @@ export default function BarangayAIInsights() {
                   <div className="mt-4 pt-4 border-t border-slate-200 space-y-2">
                     <p className="text-sm"><span className="font-semibold">Status:</span> {formatStatus(child.current_status)}</p>
                     <p className="text-sm"><span className="font-semibold">Last Measured:</span> {formatMeasurementDate(child.last_measurement)}</p>
+                    <p className="text-sm"><span className="font-semibold">Indicators:</span> WAZ {formatStatus(child.waz_status)} · HAZ {formatStatus(child.haz_status)} · WHZ {formatStatus(child.whz_status)}</p>
+                    <p className="text-sm"><span className="font-semibold">Recorded risk factors:</span> {child.risk_factors.join(", ") || "none"}</p>
+                    <p className="text-sm"><span className="font-semibold">Assessment age:</span> {child.measurement_age_days ?? "unknown"} days</p>
                     <p className="text-sm text-red-700 font-semibold mt-3">⚠️ Immediate action: Refer to health facility for MNT</p>
                   </div>
                 )}
@@ -624,6 +639,7 @@ export default function BarangayAIInsights() {
 
           <div className="space-y-4">
             {insights.recommended_interventions.map((intervention, idx) => {
+              const childDetails = intervention.child_id ? insights.at_risk_children.find((child) => child.child_id === intervention.child_id) : undefined;
               const priority = intervention.priority || intervention.risk_level || "medium";
               const title = intervention.title || (
                 intervention.child_name
@@ -659,7 +675,7 @@ export default function BarangayAIInsights() {
                         ) : (
                           <CheckCircle className="h-4 w-4 shrink-0 text-blue-700" />
                         )}
-                        <h4 className="font-bold text-slate-900">{title}</h4>
+                        <h4 className="font-bold text-slate-900">{intervention.child_id ? <Link href={`/children/${intervention.child_id}`} className="text-blue-800 underline underline-offset-2" onClick={(event) => event.stopPropagation()}>{title} · Open child record</Link> : title}</h4>
                         <span className="ml-auto rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
                           {priority}
                         </span>
@@ -671,6 +687,8 @@ export default function BarangayAIInsights() {
 
                   {expandedIntervention === idx && (
                     <div className="mt-4 space-y-3 border-t border-slate-300 pt-4">
+                      {intervention.child_id && <p className="text-xs"><Link href={`/children/${intervention.child_id}`} className="font-bold text-blue-800 underline underline-offset-2" onClick={(event) => event.stopPropagation()}>Open {intervention.child_name || "child"}&apos;s record</Link>{intervention.current_status ? ` · Current status: ${formatStatus(intervention.current_status)}` : ""}</p>}
+                      {childDetails && <div className="rounded-lg border border-slate-200 bg-white/80 p-3 text-xs text-slate-700"><p className="font-bold text-slate-900">Assessment evidence</p><p className="mt-1">Age: {childDetails.age_months == null ? "check birth date" : `${childDetails.age_months} months`} · Sex: {childDetails.sex} · Risk score: {childDetails.risk_score}/100</p><p>WAZ: {formatStatus(childDetails.waz_status)} · HAZ: {formatStatus(childDetails.haz_status)} · WHZ: {formatStatus(childDetails.whz_status)}</p><p>Weight: {childDetails.weight == null ? "not recorded" : `${childDetails.weight} kg`} · Height/length: {childDetails.height == null ? "not recorded" : `${childDetails.height} cm`}</p><p>Last assessed: {formatMeasurementDate(childDetails.last_measurement)}{childDetails.measurement_age_days != null ? ` · ${childDetails.measurement_age_days} days ago` : ""}</p><p>Risk factors: {childDetails.risk_factors.join(", ") || "none"}</p>{childDetails.measurement_age_issue && <p className="mt-1 font-semibold text-red-700">Verify record: {childDetails.measurement_age_issue}</p>}</div>}
                       {intervention.action_items && intervention.action_items.length > 0 && (
                         <div>
                           <p className="mb-2 text-sm font-semibold text-slate-900">Action Items</p>
@@ -758,7 +776,7 @@ export default function BarangayAIInsights() {
                 {insights.at_risk_children.map((child, idx) => (
                   <tr key={child.child_id} className="border-b border-slate-100 hover:bg-slate-50">
                     <td className="py-3 px-3 font-semibold">{idx + 1}</td>
-                    <td className="py-3 px-3 text-slate-900">{child.child_name}</td>
+                    <td className="py-3 px-3 text-slate-900"><Link href={`/children/${child.child_id}`} className="font-semibold text-blue-800 underline underline-offset-2">{child.child_name}</Link></td>
                     <td className="py-3 px-3 text-center">{child.age_months == null ? "Check DOB" : `${child.age_months}m`}</td>
                     <td className="py-3 px-3 text-center text-xs">{child.last_measurement ? new Date(child.last_measurement).toLocaleDateString() : "—"}</td>
                     <td className="py-3 px-3 text-center font-semibold text-slate-700">{formatStatus(child.waz_status)}</td>
