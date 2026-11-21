@@ -431,8 +431,9 @@ export default function BarangayAIInsights() {
                 </button>
                 {expandedHubInterventions && <div className="mt-3 max-h-96 space-y-2 overflow-y-auto border-t border-teal-700 pt-3">{insights.recommended_interventions.map((rec, idx) => {
                   const child = rec.child_id ? insights.at_risk_children.find((candidate) => candidate.child_id === rec.child_id) : undefined;
-                  return <article key={rec.child_id || `${rec.type}-${idx}`} className="rounded-md border border-teal-700 bg-slate-900/50 p-3 text-xs text-teal-100">
-                    <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold">{idx + 1}. {rec.title || rec.child_name || rec.type.replace(/_/g, " ")}</h4><span className="rounded-full bg-teal-800 px-2 py-0.5 text-[9px] font-bold uppercase">{rec.priority || rec.risk_level || "follow-up"}</span></div>
+                  const recommendationTitle = rec.title?.trim() || (rec.child_name ? `Follow-up plan for ${rec.child_name}` : rec.type?.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())) || `Follow-up plan ${idx + 1}`;
+                  return <article key={rec.child_id || `${rec.type || "intervention"}-${idx}`} className="rounded-md border border-teal-700 bg-slate-900/50 p-3 text-xs text-teal-100">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold">{idx + 1}. {recommendationTitle}</h4><span className="rounded-full bg-teal-800 px-2 py-0.5 text-[9px] font-bold uppercase">{rec.priority || rec.risk_level || "follow-up"}</span></div>
                     <p className="mt-1 leading-relaxed">{rec.description || "Review this recommendation with the barangay nutrition team."}</p>
                     {child && <div className="mt-2 rounded border border-teal-800 bg-teal-950/60 p-2"><Link href={`/children/${child.child_id}`} className="font-bold text-white underline underline-offset-2">{child.child_name} · Open child record</Link><p className="mt-1">Age {child.age_months == null ? "unknown—verify birth date" : `${child.age_months} months`} · risk score {child.risk_score}/100 · assessed {formatMeasurementDate(child.last_measurement)}{child.measurement_age_days != null ? ` (${child.measurement_age_days} days ago)` : ""}</p><p>WAZ {formatStatus(child.waz_status)} · HAZ {formatStatus(child.haz_status)} · WHZ {formatStatus(child.whz_status)}</p><p>Factors: {child.risk_factors.join(", ") || "none"}</p></div>}
                     {rec.action_items?.length ? <div className="mt-2"><p className="font-semibold">Suggested actions</p><ol className="mt-1 list-inside list-decimal space-y-1">{rec.action_items.map((action, actionIndex) => <li key={actionIndex}>{action}</li>)}</ol></div> : null}
@@ -641,11 +642,11 @@ export default function BarangayAIInsights() {
             {insights.recommended_interventions.map((intervention, idx) => {
               const childDetails = intervention.child_id ? insights.at_risk_children.find((child) => child.child_id === intervention.child_id) : undefined;
               const priority = intervention.priority || intervention.risk_level || "medium";
-              const title = intervention.title || (
+              const title = intervention.title?.trim() || (
                 intervention.child_name
                   ? `Support plan for ${intervention.child_name}`
-                  : intervention.type.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
-              );
+                  : intervention.type?.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+              ) || `Follow-up plan ${idx + 1}`;
               const description = intervention.description || (
                 intervention.child_name
                   ? `Recommended follow-up for ${intervention.child_name}${intervention.current_status ? `, currently classified as ${formatStatus(intervention.current_status)}.` : "."}`
@@ -655,7 +656,7 @@ export default function BarangayAIInsights() {
 
               return (
                 <div
-                  key={intervention.child_id || `${intervention.type}-${idx}`}
+                  key={intervention.child_id || `${intervention.type || "intervention"}-${idx}`}
                   className={`rounded-lg border-2 p-4 cursor-pointer hover:shadow-md transition ${
                     priority === "critical"
                       ? "bg-red-50 border-red-200"

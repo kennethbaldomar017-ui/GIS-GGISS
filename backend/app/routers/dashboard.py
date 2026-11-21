@@ -1235,7 +1235,13 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
             })
         
         if child_recommendations:
+            risk_label = str(child["risk_level"]).replace("_", " ").upper()
+            current_status = str(child.get("current_status") or "nutrition risk").replace("_", " ")
             recommendations.append({
+                "type": "case_specific_intervention",
+                "priority": child["risk_level"],
+                "title": f"Follow-up plan for {child['child_name']}",
+                "description": f"{risk_label} priority follow-up based on the latest recorded classification ({current_status}). Review the actions below with the caregiver and barangay health worker.",
                 "child_id": child["child_id"],
                 "child_name": child["child_name"],
                 "current_status": child["current_status"],
