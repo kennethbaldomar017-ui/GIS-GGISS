@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, Brain, CheckCircle, ChevronDown, Clock, MapPin, RefreshCw, Target } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle, ChevronDown, Clock, MapPin, RefreshCw, Target } from "lucide-react";
 
 interface CityAIInsightsData {
   city_summary: {
@@ -215,7 +215,6 @@ export function SuperAdminDecisionSupport({ data, isLoading, isRefreshing = fals
     <section className="space-y-3" aria-labelledby="city-decision-support-title">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <Brain className="h-5 w-5 shrink-0 text-teal-700" />
           <h2 id="city-decision-support-title" className="text-lg font-extrabold text-slate-900">Decision Support &amp; Recommendations</h2>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">
             <Activity className="h-3 w-3" /> Active
@@ -231,7 +230,6 @@ export function SuperAdminDecisionSupport({ data, isLoading, isRefreshing = fals
 
       <div className="overflow-hidden rounded-2xl border-2 border-teal-600 bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 shadow-lg">
         <div className="flex items-center gap-3 bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-3 text-white">
-          <div className="rounded-lg bg-white/15 p-2"><Brain className="h-5 w-5" /></div>
           <div>
             <h3 className="font-extrabold">Decision Support Hub</h3>
             <p className="text-[10px] text-emerald-50">City-wide OPT Plus classification · Prevalence analysis · Rule-based recommendations</p>
@@ -480,7 +478,7 @@ export function SuperAdminDecisionSupport({ data, isLoading, isRefreshing = fals
 
       {data.ai_interpretation && (
         <div className="overflow-hidden rounded-2xl border border-emerald-800 shadow-sm">
-          <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-800 to-emerald-600 px-4 py-3 text-white"><Brain className="h-5 w-5" /><div><h3 className="text-sm font-extrabold">Trend Analysis &amp; Prevalence Insights</h3><p className="text-[10px] text-emerald-100">Rule-based classification · OPT Plus standards · City prevalence analysis</p></div></div>
+          <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-800 to-emerald-600 px-4 py-3 text-white"><div><h3 className="text-sm font-extrabold">Trend Analysis &amp; Prevalence Insights</h3><p className="text-[10px] text-emerald-100">Rule-based classification · OPT Plus standards · City prevalence analysis</p></div></div>
           <div className="grid gap-3 bg-white p-4 md:grid-cols-2">
             <article className="rounded-lg border border-purple-100 p-3"><h4 className="mb-1 text-xs font-extrabold text-purple-900">City Trend Analysis</h4><p className="text-xs leading-relaxed text-slate-700">{data.ai_interpretation.city_trend_analysis}</p></article>
             {!!data.ai_interpretation.critical_city_alerts?.length && <article className="rounded-lg border border-red-200 bg-red-50 p-3"><h4 className="mb-2 text-xs font-extrabold text-red-900">Critical Alerts ({data.ai_interpretation.critical_city_alerts.length})</h4><ul className="space-y-1 text-xs text-red-800">{data.ai_interpretation.critical_city_alerts.map((alert, index) => <li key={index}>• {alert}</li>)}</ul></article>}

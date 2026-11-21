@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import { api } from "@/lib/api";
 import {
-  Zap, AlertTriangle, TrendingUp, Users, Target, Clock, CheckCircle,
+  AlertTriangle, TrendingUp, Users, Target, Clock, CheckCircle,
   AlertCircle, Loader2, ChevronDown, ChevronUp, Activity, RefreshCw, Sparkles,
-  BarChart3, Eye, ShieldAlert, ThumbsUp, ListChecks, Brain
+  BarChart3, Eye, ShieldAlert, ThumbsUp, ListChecks
 } from "lucide-react";
 
 interface AIInsight {
@@ -291,8 +291,7 @@ export default function BarangayAIInsights() {
       {/* Header with Real-time Indicator */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Zap className="h-6 w-6 text-teal-600" />
-          <h2 className="text-2xl font-bold text-slate-900">🤖 Decision Support & Recommendations</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Decision Support &amp; Recommendations</h2>
           <div className="flex items-center gap-1.5 ml-auto">
             <Activity className="h-4 w-4 text-green-600 animate-pulse" />
             <span className="text-xs font-semibold text-green-600">Active</span>
@@ -318,9 +317,6 @@ export default function BarangayAIInsights() {
         <div className="bg-gradient-to-r from-slate-900 via-teal-900 to-slate-900 rounded-2xl border-2 border-teal-500 overflow-hidden shadow-lg">
           {/* Header */}
           <div className="bg-gradient-to-r from-teal-600 to-green-600 px-6 py-4 flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/20">
-              <Brain className="h-5 w-5 text-white" />
-            </div>
             <div>
               <h3 className="text-lg font-bold text-white">⚡ Decision Support Hub</h3>
               <p className="text-xs text-green-100 mt-0.5">OPT Plus rule-based classification · Prevalence analysis · Recommendation engine</p>
@@ -790,9 +786,6 @@ export default function BarangayAIInsights() {
             className="px-6 py-5 flex items-center gap-3"
             style={{ background: "linear-gradient(135deg, #065f46 0%, #047857 50%, #059669 100%)" }}
           >
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex-shrink-0">
-              <Brain className="h-5 w-5 text-white" />
-            </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-extrabold text-base text-white tracking-tight">Trend Analysis & Prevalence Insights</h3>
               <p className="text-xs text-emerald-200 mt-0.5">Rule-based classification · OPT Plus standards · Prevalence analysis</p>
