@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { api } from "@/lib/api";
 import {
   AlertTriangle, TrendingUp, Users, Target, Clock, CheckCircle,
-  AlertCircle, Loader2, ChevronDown, ChevronUp, Activity, RefreshCw, Sparkles,
+  AlertCircle, Loader2, ChevronDown, ChevronUp, Activity, RefreshCw,
   BarChart3, Eye, ShieldAlert, ThumbsUp, ListChecks
 } from "lucide-react";
 
@@ -318,7 +318,7 @@ export default function BarangayAIInsights() {
           {/* Header */}
           <div className="bg-gradient-to-r from-teal-600 to-green-600 px-6 py-4 flex items-center gap-3">
             <div>
-              <h3 className="text-lg font-bold text-white">⚡ Decision Support Hub</h3>
+              <h3 className="text-lg font-bold text-white">Decision Support Hub</h3>
               <p className="text-xs text-green-100 mt-0.5">OPT Plus rule-based classification · Prevalence analysis · Recommendation engine</p>
             </div>
           </div>
@@ -436,8 +436,7 @@ export default function BarangayAIInsights() {
       {decisions.length > 0 && (
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="h-5 w-5 text-blue-600" />
-            <h3 className="font-bold text-lg text-blue-900">⚡ System-Generated Recommendations & Alerts</h3>
+            <h3 className="font-bold text-lg text-blue-900">System-Generated Recommendations &amp; Alerts</h3>
             <span className="ml-auto inline-block px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-bold">
               {decisions.filter(d => d.status === "active").length} Active
             </span>
