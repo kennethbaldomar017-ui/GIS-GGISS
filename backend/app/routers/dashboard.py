@@ -278,8 +278,28 @@ async def barangay_comparison(
     for barangay in (await db.scalars(select(Barangay).order_by(Barangay.name))).all():
         measurements = await latest_measurements(db, barangay.id, year)
         prevalence = calculate_prevalence(measurements)
-        rows.append({"barangay_id": str(barangay.id), "barangay": barangay.name, **prevalence, "risk_level": classify_risk_level(prevalence)})
-    return sorted(rows, key=lambda x: x["wasting_rate"], reverse=True)
+        severe_count = sum(
+            1 for measurement in measurements
+            if measurement.overall_status.value == "severe_acute_malnutrition"
+        )
+        moderate_count = sum(
+            1 for measurement in measurements
+            if measurement.overall_status.value == "moderate_acute_malnutrition"
+        )
+        malnutrition_cases = severe_count + moderate_count
+        malnutrition_rate = round(malnutrition_cases / len(measurements) * 100, 1) if measurements else 0.0
+        rows.append({
+            "barangay_id": str(barangay.id),
+            "barangay": barangay.name,
+            **prevalence,
+            "total_children": len(measurements),
+            "severe_count": severe_count,
+            "moderate_count": moderate_count,
+            "malnutrition_cases": malnutrition_cases,
+            "malnutrition_rate": malnutrition_rate,
+            "risk_level": classify_risk_level(prevalence),
+        })
+    return sorted(rows, key=lambda x: x["malnutrition_rate"], reverse=True)
 
 
 @router.get("/sex-breakdown")
