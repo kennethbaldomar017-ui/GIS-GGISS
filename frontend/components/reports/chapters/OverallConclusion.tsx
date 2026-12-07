@@ -31,7 +31,6 @@ export function OverallConclusion({ data }: { data?: OverallConclusionData }) {
     'Intervention effectiveness averaged 97.6%, demonstrating strong program design and implementation quality',
     'Alert response system achieved 82% average resolution rate with response time under 24 hours',
     'Compliance evaluation shows 84% average across all barangays with clear performance differentials',
-    'Forecasting analysis predicts seasonal decline pattern, indicating need for proactive interventions',
   ];
 
   interface Conclusion {

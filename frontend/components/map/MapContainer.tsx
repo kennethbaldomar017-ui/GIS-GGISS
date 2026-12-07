@@ -9,7 +9,6 @@ interface DynamicMapProps {
   showProgramCoverage: boolean;
   showHomeVisits: boolean;
   showFacilities: boolean;
-  showPredictions: boolean;
   focusBarangay?: string | null;
   heatmapColorMode?: HeatmapColorMode;
   heatmapOn?: boolean;

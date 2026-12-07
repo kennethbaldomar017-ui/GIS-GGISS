@@ -195,6 +195,7 @@ function ImportModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
                 <div className="space-y-3 text-sm">
                   <div className="flex gap-4">
                     <p><span className="font-bold text-green-700 text-base">{result.imported}</span> <span className="text-slate-600">records imported</span></p>
+                    {result.skipped > 0 && <p><span className="font-bold text-amber-700 text-base">{result.skipped}</span> <span className="text-slate-600">duplicates skipped</span></p>}
                     {result.errors > 0 && <p><span className="font-bold text-red-700 text-base">{result.errors}</span> <span className="text-slate-600">rows with errors</span></p>}
                   </div>
 

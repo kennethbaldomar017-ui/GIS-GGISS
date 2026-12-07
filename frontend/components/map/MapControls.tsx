@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, MapPin, Home, Building, Target, Brain } from "lucide-react";
+import { Layers, MapPin, Home, Building, Target } from "lucide-react";
 
 type HeatmapColorMode = "red-yellow-green" | "blue-purple" | "fire" | "ocean" | "cool";
 
@@ -13,8 +13,6 @@ interface MapControlsProps {
   setShowHomeVisits: (value: boolean) => void;
   showFacilities: boolean;
   setShowFacilities: (value: boolean) => void;
-  showPredictions: boolean;
-  setShowPredictions: (value: boolean) => void;
   heatmapOn?: boolean;
   choroplethOn?: boolean;
   setChoroplethOn?: (value: boolean) => void;
@@ -32,8 +30,6 @@ export function MapControls({
   setShowHomeVisits,
   showFacilities,
   setShowFacilities,
-  showPredictions,
-  setShowPredictions,
   heatmapOn = false,
   choroplethOn = false,
   setChoroplethOn,
@@ -105,19 +101,6 @@ export function MapControls({
           />
         </label>
 
-        {/* Risk Prediction Layer */}
-        <label className="flex items-center justify-between cursor-pointer group">
-          <div className="flex items-center gap-2">
-            <Brain className="h-3.5 w-3.5 text-orange-500" />
-            <span className="text-xs font-medium text-slate-700">Risk Predictions (30d)</span>
-          </div>
-          <input
-            type="checkbox"
-            checked={showPredictions}
-            onChange={(e) => setShowPredictions(e.target.checked)}
-            className="rounded text-orange-600 focus:ring-orange-500 h-4 w-4"
-          />
-        </label>
       </div>
 
       {/* Heatmap Layer Modes Section */}

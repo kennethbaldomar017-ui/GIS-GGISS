@@ -58,7 +58,6 @@ export default function MapPage() {
   const [showProgramCoverage, setShowProgramCoverage] = useState(true);
   const [showHomeVisits, setShowHomeVisits] = useState(false);
   const [showFacilities, setShowFacilities] = useState(true);
-  const [showPredictions, setShowPredictions] = useState(false);
   const [heatmapColorMode, setHeatmapColorMode] = useState<"red-yellow-green" | "blue-purple" | "fire" | "ocean" | "cool">("red-yellow-green");
   const [heatmapOn, setHeatmapOn] = useState(true);
   const [choroplethOn, setChoroplethOn] = useState(false);
@@ -81,7 +80,6 @@ export default function MapPage() {
             showProgramCoverage={showProgramCoverage}
             showHomeVisits={showHomeVisits}
             showFacilities={showFacilities}
-            showPredictions={showPredictions}
             focusBarangay={barangayParam}
             heatmapColorMode={heatmapColorMode}
             heatmapOn={heatmapOn}
@@ -103,8 +101,6 @@ export default function MapPage() {
             setShowHomeVisits={setShowHomeVisits}
             showFacilities={showFacilities}
             setShowFacilities={setShowFacilities}
-            showPredictions={showPredictions}
-            setShowPredictions={setShowPredictions}
             heatmapOn={heatmapOn}
             choroplethOn={choroplethOn}
             setChoroplethOn={setChoroplethOn}

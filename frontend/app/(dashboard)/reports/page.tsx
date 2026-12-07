@@ -265,13 +265,6 @@ export default function ReportsPage() {
         ],
       },
       optPlus: optPlusQuery.data || {},
-      forecasting: {
-        seasonalPatterns: [
-          "Nutrition status typically declines during lean months (May-August)",
-          "Improvement observed post-harvest season (September-January)",
-          "Higher malnutrition rates correlate with increased food prices",
-        ],
-      },
       decisionSupport: {
         recommendations: [
           {

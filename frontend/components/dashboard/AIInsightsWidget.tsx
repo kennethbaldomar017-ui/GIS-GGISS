@@ -47,7 +47,7 @@ export function AIInsightsWidget({ data, isLoading }: { data?: AIInsightsData; i
         <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <h2 className="text-base font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
             <Brain className="h-5 w-5 text-purple-600" />
-            AI Insights & Predictive Forecast Interpretation
+            AI Insights & Recommendations
           </h2>
         </div>
         <div className="flex items-center justify-center h-64">
@@ -63,7 +63,7 @@ export function AIInsightsWidget({ data, isLoading }: { data?: AIInsightsData; i
         <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <h2 className="text-base font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
             <Brain className="h-5 w-5 text-purple-600" />
-            AI Insights & Predictive Forecast Interpretation
+            AI Insights & Recommendations
           </h2>
         </div>
         <div className="flex items-center justify-center h-64">
@@ -110,7 +110,7 @@ export function AIInsightsWidget({ data, isLoading }: { data?: AIInsightsData; i
       <div className="flex items-center justify-between border-b border-purple-100 pb-3 mb-4">
         <h2 className="text-base font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
           <Brain className="h-5 w-5 text-purple-600" />
-          AI Insights & Predictive Forecast Interpretation
+          AI Insights & Recommendations
         </h2>
         <div className="flex items-center gap-2">
           <span className="bg-purple-600 text-white text-[9px] font-black px-2.5 py-1 rounded-full uppercase">

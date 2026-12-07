@@ -43,7 +43,6 @@ interface CityAIInsight {
   }>;
   ai_interpretation?: {
     city_trend_analysis: string;
-    forecast_outlook: string;
     critical_city_alerts: string[];
     positive_indicators: string[];
     strategic_recommendations: string;

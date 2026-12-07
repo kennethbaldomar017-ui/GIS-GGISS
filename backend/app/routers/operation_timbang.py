@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from datetime import datetime, date
 from uuid import UUID
+import unicodedata
 import pandas as pd
 import io
 from ..database import get_db
@@ -40,6 +41,16 @@ def calculate_age_in_months(date_of_birth: date, reference_date: date | None = N
 
 def parse_indigenous_value(value) -> bool:
     return str(value).strip().upper() in {"YES", "Y", "TRUE", "1"}
+
+
+def normalized_name(value: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", str(value or "")).casefold()
+    return "".join("?" if char == "\ufffd" else char for char in decomposed if char.isalnum() or char == "\ufffd")
+
+
+def names_match(left: str, right: str) -> bool:
+    left_key, right_key = normalized_name(left), normalized_name(right)
+    return len(left_key) == len(right_key) and all(a == b or a == "?" or b == "?" for a, b in zip(left_key, right_key))
 
 
 def calculate_nutritional_status(weight: float, height: float, age_months: int) -> dict:
@@ -399,13 +410,13 @@ async def create_record(
         elif sex_value == "f":
             sex_value = "female"
         
-        existing_child = await db.scalar(
+        child_candidates = (await db.scalars(
             select(Child).where(
-                Child.full_name == child_name,
                 Child.birth_date == dob,
-                Child.barangay_id == target_barangay_id
+                Child.barangay_id == target_barangay_id,
             )
-        )
+        )).all()
+        existing_child = next((candidate for candidate in child_candidates if names_match(candidate.full_name, child_name)), None)
         
         if existing_child:
             child = existing_child
@@ -454,6 +465,18 @@ async def create_record(
             )
             db.add(child)
             await db.flush()
+
+        existing_measurement = await db.scalar(
+            select(Measurement.id).where(
+                Measurement.child_id == child.id,
+                Measurement.measurement_date == visit_date,
+            )
+        )
+        if existing_measurement:
+            raise HTTPException(
+                status_code=409,
+                detail=f"A measurement for {child.full_name} already exists on {visit_date.isoformat()}. Edit the existing record instead.",
+            )
         
         # Create measurement
         measurement = Measurement(

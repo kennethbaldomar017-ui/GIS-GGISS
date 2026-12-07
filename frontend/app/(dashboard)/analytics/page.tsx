@@ -12,7 +12,6 @@ import { SuperAdminAnalytics } from "./superadmin-analytics";
 export default function AnalyticsPage() {
   const { user } = useAuthStore();
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [expandedForecast, setExpandedForecast] = useState(false);
   const [selectedYear, setSelectedYear] = useState<number>(2025); // Default to 2025 where data exists
 
   // Real-time queries with 10-second refresh interval and year filtering
@@ -62,8 +61,6 @@ export default function AnalyticsPage() {
       monthNumber: Number(item.month_number || 0),
     };
   }), [trendQuery.data]);
-  const forecastData = useMemo(() => buildTrendProjection(trendData, selectedYear), [trendData, selectedYear]);
-
   // Show SuperAdmin Analytics if user is super_admin, otherwise show Admin Analytics
   const isSuperAdmin = user?.role === "super_admin";
 
@@ -72,13 +69,10 @@ export default function AnalyticsPage() {
       <SuperAdminAnalytics
         selectedYear={selectedYear}
         setSelectedYear={setSelectedYear}
-        expandedForecast={expandedForecast}
-        setExpandedForecast={setExpandedForecast}
         isRefreshing={isRefreshing}
         handleRefresh={handleRefresh}
         childMonitoring={childMonitoring}
         trendData={trendData}
-        forecastData={forecastData}
       />
     );
   }
@@ -87,45 +81,10 @@ export default function AnalyticsPage() {
     <AdminAnalytics
       selectedYear={selectedYear}
       setSelectedYear={setSelectedYear}
-      expandedForecast={expandedForecast}
-      setExpandedForecast={setExpandedForecast}
       isRefreshing={isRefreshing}
       handleRefresh={handleRefresh}
       childMonitoring={childMonitoring}
       trendData={trendData}
-      forecastData={forecastData}
     />
   );
-}
-
-function buildTrendProjection(trends: any[], year: number) {
-  const observed = trends.filter((point) => point.sampleSize > 0);
-  if (observed.length < 3) return [];
-
-  const history = observed.slice(-6);
-  const values = history.map((point) => point.malnutritionRate);
-  const monthOffsets = history.map((point) => point.monthNumber - 1);
-  const xMean = monthOffsets.reduce((sum, value) => sum + value, 0) / monthOffsets.length;
-  const yMean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const denominator = monthOffsets.reduce((sum, value) => sum + (value - xMean) ** 2, 0);
-  const slope = denominator ? values.reduce((sum, value, index) => sum + (monthOffsets[index] - xMean) * (value - yMean), 0) / denominator : 0;
-  const intercept = yMean - slope * xMean;
-  const last = history[history.length - 1];
-  const lastMonthOffset = monthOffsets[monthOffsets.length - 1];
-  const result = history.map((point, index) => ({
-    name: point.month,
-    actual: point.malnutritionRate,
-    forecast: index === history.length - 1 ? point.malnutritionRate : undefined,
-  }));
-
-  for (let step = 1; step <= 3; step += 1) {
-    const futureDate = new Date(year, last.monthNumber - 1 + step, 1);
-    const value = Math.max(0, Math.min(100, intercept + slope * (lastMonthOffset + step)));
-    result.push({
-      name: futureDate.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
-      actual: undefined,
-      forecast: Number(value.toFixed(1)),
-    });
-  }
-  return result;
 }

@@ -45,7 +45,6 @@ export default function SettingsPage() {
   const [whzThreshold, setWhzThreshold] = useState("-2.00");
   const [severeWasting, setSevereWasting] = useState("-3.00");
   const [updateFreq, setUpdateFreq] = useState("7 days");
-  const [enableForecast, setEnableForecast] = useState(true);
   const [enableAlert, setEnableAlert] = useState(true);
   const [saveMessage, setSaveMessage] = useState("");
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -167,7 +166,6 @@ export default function SettingsPage() {
       if (settingsData.whz_threshold) setWhzThreshold(settingsData.whz_threshold);
       if (settingsData.severe_wasting) setSevereWasting(settingsData.severe_wasting);
       if (settingsData.update_freq) setUpdateFreq(settingsData.update_freq);
-      if (settingsData.enable_forecast) setEnableForecast(settingsData.enable_forecast === "true");
       if (settingsData.enable_alert) setEnableAlert(settingsData.enable_alert === "true");
     }
   }, [settingsData]);
@@ -192,7 +190,6 @@ export default function SettingsPage() {
       { key: "whz_threshold", value: whzThreshold },
       { key: "severe_wasting", value: severeWasting },
       { key: "update_freq", value: updateFreq },
-      { key: "enable_forecast", value: String(enableForecast) },
       { key: "enable_alert", value: String(enableAlert) },
     ];
     Promise.all(settings.map((s) => saveMutation.mutateAsync(s)))
@@ -433,7 +430,6 @@ export default function SettingsPage() {
                   <div><span className="font-bold">Generates:</span> Nutrition advice, monitoring schedules, follow-up plans</div>
                   <div><span className="font-bold">Data Inputs:</span> Measurement status, age, trends, location</div>
                   <div><span className="font-bold">Knowledge Source:</span> Health protocols and guidelines</div>
-                  <div><span className="font-bold">Status:</span> {enableForecast ? "✅ Enabled" : "❌ Disabled"}</div>
                 </div>
               </div>
 
@@ -598,7 +594,7 @@ export default function SettingsPage() {
                   <span>Other Settings</span>
                 </p>
 
-                <div className="grid gap-6 sm:grid-cols-3 items-center">
+                <div className="grid gap-6 sm:grid-cols-2 items-center">
                   <div>
                     <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1.5">Update Risk Level Every</label>
                     <select
@@ -610,16 +606,6 @@ export default function SettingsPage() {
                       <option value="7 days">7 days</option>
                       <option value="30 days">30 days</option>
                     </select>
-                  </div>
-
-                  <div className="flex items-center justify-between border border-slate-100 rounded-lg p-2.5 bg-white">
-                    <span className="text-xs font-bold text-slate-650">Enable Predictive Forecasting</span>
-                    <input
-                      type="checkbox"
-                      checked={enableForecast}
-                      onChange={(e) => setEnableForecast(e.target.checked)}
-                      className="rounded text-teal-650 h-4.5 w-4.5"
-                    />
                   </div>
 
                   <div className="flex items-center justify-between border border-slate-100 rounded-lg p-2.5 bg-white">

@@ -494,31 +494,6 @@
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
 }
 
-/* ─── Forecast/Prediction Styling ─────────────────────────────────────── */
-
-.forecast-card {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  border: 1px solid #fbbf24;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 4px 8px rgba(251, 191, 36, 0.15);
-}
-
-.forecast-card .forecast-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #92400e;
-  margin-bottom: 8px;
-}
-
-.forecast-card .forecast-value {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #78350f;
-}
-
 /* ─── Empty States ────────────────────────────────────────────────────── */
 
 .analytics-empty {

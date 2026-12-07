@@ -74,7 +74,6 @@ GET /api/reports/{reportId}/export/excel
   "programAccomplishment": {...},
   "interventionEffectiveness": {...},
   "alertIncident": {...},
-  "forecasting": {...},
   "decisionSupport": {...},
   "barangayCompliance": {...},
   "conclusion": {...},

@@ -102,7 +102,7 @@ export function AIAdminInsightsWidget({
               <Brain className="h-5 w-5 text-emerald-600" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">AI Insights & Predictive Forecast</h2>
+              <h2 className="text-lg font-bold text-slate-900">AI Insights & Recommendations</h2>
               <p className="text-sm text-slate-600 mt-1">
                 Evidence-based recommendations generated from your barangay's child health data
               </p>

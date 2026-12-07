@@ -6,41 +6,32 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import {
-  ChevronDown,
-  ChevronUp,
   AlertCircle,
   RefreshCw,
   Brain,
-  Zap
 } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, BarChart, Bar, Legend, AreaChart, Area
+  PieChart, Pie, Cell, BarChart, Bar, Legend
 } from "recharts";
 import { SuperAdminAIInsightsWidget } from "@/components/dashboard/SuperAdminAIInsightsWidget";
 
 interface SuperAdminAnalyticsProps {
   selectedYear: number;
   setSelectedYear: (year: number) => void;
-  expandedForecast: boolean;
-  setExpandedForecast: (value: boolean) => void;
   isRefreshing: boolean;
   handleRefresh: () => Promise<void>;
   childMonitoring: any;
   trendData: any[];
-  forecastData: any[];
 }
 
 export function SuperAdminAnalytics({
   selectedYear,
   setSelectedYear,
-  expandedForecast,
-  setExpandedForecast,
   isRefreshing,
   handleRefresh,
   childMonitoring,
   trendData,
-  forecastData,
 }: SuperAdminAnalyticsProps) {
   // OPT Plus Report state
   const [optPlusMonth, setOptPlusMonth] = useState<number>(1);
@@ -334,54 +325,6 @@ export function SuperAdminAnalytics({
               <p className="stat-label mt-1 text-red-600">{percentOf(cityTotals.critical, cityTotals.total)} of assessed children</p>
             </div>
           </div>
-        </div>
-
-        {/* Card 5: City Predictive Forecast Chart */}
-        <div className="col-span-full chart-container">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="chart-title text-sm tracking-tight">
-              🔮 City Malnutrition Rate Projection (Next 3 Months)
-            </h3>
-            <button
-              onClick={() => setExpandedForecast(!expandedForecast)}
-              className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
-            >
-              {expandedForecast ? (
-                <ChevronUp className="h-4 w-4 text-slate-500" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-slate-500" />
-              )}
-            </button>
-          </div>
-
-          {expandedForecast && (
-            <>
-              {/* Forecast Chart */}
-              {forecastData.length > 0 ? <div className="h-[280px] mb-4 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={forecastData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" domain={[0, "auto"]} />
-                    <Tooltip contentStyle={{ fontSize: 11 }} />
-                    <Line type="monotone" dataKey="actual" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} name="Actual Rate" />
-                    <Line type="monotone" dataKey="forecast" stroke="#818cf8" strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} name="Trend Projection" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div> : <p className="py-12 text-center text-sm text-slate-500">A trend projection needs at least three months with recorded measurements.</p>}
-
-              {/* Forecast Confidence Notice */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <div className="flex items-start gap-2.5">
-                  <Zap className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1">
-                    <h4 className="text-xs font-bold text-blue-900 mb-1">Trend projection</h4>
-                    <p className="text-[11px] text-blue-800">The dashed line is a simple projection from the selected year’s recorded monthly malnutrition rates, not a measured result.</p>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
         </div>
 
         {/* Card 6: City Coverage Overview */}

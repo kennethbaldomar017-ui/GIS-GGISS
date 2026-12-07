@@ -119,13 +119,6 @@ export default function DashboardPage() {
     enabled: isSuperAdmin,
   });
 
-  const predictionsQuery = useQuery({
-    queryKey: ["dashboard-predictions", selectedYear],
-    queryFn: () => api.get(`/api/dashboard/predictions?year=${selectedYear}`).then((r) => r.data),
-    refetchInterval: 60_000,
-    enabled: isSuperAdmin,
-  });
-
   const resourceQuery = useQuery({
     queryKey: ["dashboard-resource", selectedYear],
     queryFn: () => api.get(`/api/dashboard/resource-allocation?year=${selectedYear}`).then((r) => r.data),
@@ -695,7 +688,7 @@ export default function DashboardPage() {
             <h2 className="text-lg font-black text-slate-900 uppercase tracking-wider">Strategic Intelligence Hub</h2>
             <span className="bg-indigo-50 border border-indigo-200 text-indigo-700 text-[9px] font-black px-2.5 py-1 rounded-full uppercase">SuperAdmin Only</span>
           </div>
-          <p className="text-sm text-slate-600 font-medium ml-8">City-wide barangay performance monitoring, predictive analytics, and resource optimization</p>
+          <p className="text-sm text-slate-600 font-medium ml-8">City-wide barangay performance monitoring, nutrition analytics, and resource optimization</p>
 
           {/* ─── ROW 1: Compliance Dashboard ─── */}
           <div className="grid gap-6">

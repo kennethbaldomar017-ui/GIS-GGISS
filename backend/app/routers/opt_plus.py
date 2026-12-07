@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, Literal
 from uuid import UUID
 import uuid
+import unicodedata
 from datetime import date, datetime
 import csv
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,6 +40,20 @@ router = APIRouter(prefix="/api/opt-plus", tags=["OPT Plus"])
 
 def parse_indigenous_value(value) -> bool:
     return str(value).strip().upper() in {"YES", "Y", "TRUE", "1"}
+
+
+def normalize_child_name(value) -> str:
+    """Normalize names for matching, including Excel's replacement-char corruption."""
+    decomposed = unicodedata.normalize("NFKD", str(value or "")).casefold()
+    return "".join("?" if char == "\ufffd" else char for char in decomposed if char.isalnum() or char == "\ufffd")
+
+
+def child_names_match(left, right) -> bool:
+    left_key = normalize_child_name(left)
+    right_key = normalize_child_name(right)
+    return len(left_key) == len(right_key) and all(
+        a == b or a == "?" or b == "?" for a, b in zip(left_key, right_key)
+    )
 
 
 def parse_import_date(value, xls_datemode=None):
@@ -745,6 +760,7 @@ async def import_measurements(
             raise HTTPException(status_code=400, detail="Unsupported file type. Please upload an .xlsx, .xls, or .csv file.")
         
         imported_count = 0
+        skipped_count = 0
         error_count = 0
         errors = []
         imported_records = []
@@ -753,6 +769,19 @@ async def import_measurements(
         children_stmt = select(Child)
         children_result = await db.scalars(children_stmt)
         children_map = {str(child.id): child for child in children_result}
+        children_by_identity = {}
+        for child in children_map.values():
+            identity = (
+                child.birth_date,
+                str(child.barangay_id),
+                getattr(child.sex, "value", str(child.sex)),
+            )
+            children_by_identity.setdefault(identity, []).append(child)
+        # A measurement is unique for this workflow by child and measurement date.
+        # Seed the set from the database so re-imports are safe, then add to it as
+        # rows are accepted so repeated rows in the same file are skipped too.
+        existing_measurements = await db.execute(select(Measurement.child_id, Measurement.measurement_date))
+        measurement_keys = {(str(child_id), measured_on) for child_id, measured_on in existing_measurements}
         
         # Detect e-OPT PLUS format by looking for the header row
         is_eopt_format = False
@@ -913,8 +942,7 @@ async def import_measurements(
                 child = None
                 
                 if user.role.value == "super_admin":
-                    # SUPERADMIN: Auto-create anonymous children for aggregate data
-                    # Don't search for existing children, just create new ones for tally
+                    # SUPERADMIN: Reuse the stable anonymous child identity on re-import.
                     
                     # Get location data - use defaults if not provided
                     address_val = row[9] if len(row) > 9 and row[9] else "Aggregate Data Import"
@@ -931,25 +959,42 @@ async def import_measurements(
                         continue
                     
                     try:
-                        # Create anonymous child for aggregate data
-                        new_child = Child(
-                            full_name=full_name,  # Will be "Anonymous-date-rownum"
-                            birth_date=birth_date if birth_date_val else measurement_date,  # Use measurement date if birth date not provided
-                            sex=Sex.male if sex_normalized == "M" else Sex.female,
-                            guardian_name=str(guardian_name_val),
-                            purok_id=uuid.UUID(str(purok_id_val)),
-                            barangay_id=uuid.UUID(str(barangay_id_val)),
-                            latitude=float(latitude_val),
-                            longitude=float(longitude_val),
-                            contact_number=None,
-                            household_id=None,
-                            is_active=True,
-                            is_indigenous=parse_indigenous_value(is_ip),
+                        target_barangay_id = uuid.UUID(str(barangay_id_val))
+                        target_purok_id = uuid.UUID(str(purok_id_val))
+                        target_birth_date = birth_date if birth_date_val else measurement_date
+                        child_identity = (
+                            target_birth_date,
+                            str(target_barangay_id),
+                            "male" if sex_normalized == "M" else "female",
                         )
-                        db.add(new_child)
-                        await db.flush()
-                        child = new_child
-                        children_map[str(child.id)] = child
+                        matching_children = [
+                            item for item in children_by_identity.get(child_identity, [])
+                            if child_names_match(item.full_name, full_name)
+                        ]
+                        child = next(
+                            (item for item in matching_children if (str(item.id), measurement_date) in measurement_keys),
+                            matching_children[0] if matching_children else None,
+                        )
+                        if not child:
+                            new_child = Child(
+                                full_name=full_name,
+                                birth_date=target_birth_date,
+                                sex=Sex.male if sex_normalized == "M" else Sex.female,
+                                guardian_name=str(guardian_name_val),
+                                purok_id=target_purok_id,
+                                barangay_id=target_barangay_id,
+                                latitude=float(latitude_val),
+                                longitude=float(longitude_val),
+                                contact_number=None,
+                                household_id=None,
+                                is_active=True,
+                                is_indigenous=parse_indigenous_value(is_ip),
+                            )
+                            db.add(new_child)
+                            await db.flush()
+                            child = new_child
+                            children_map[str(child.id)] = child
+                            children_by_identity.setdefault(child_identity, []).append(child)
                     except Exception as create_error:
                         errors.append(f"Row {idx}: Failed to create aggregate data record: {str(create_error)}")
                         error_count += 1
@@ -962,11 +1007,27 @@ async def import_measurements(
                         child = children_map.get(child_id_str)
                     
                     if not child:
-                        # Try to find by name (case-insensitive)
-                        name_search_stmt = select(Child).where(
-                            Child.full_name.ilike(f"%{full_name}%")
+                        # Match by normalized name, birth date, barangay and sex.
+                        # Name normalization also handles legacy rows where Excel
+                        # replaced characters such as ñ with U+FFFD.
+                        row_barangay_id = user.barangay_id
+                        if not row_barangay_id and not is_eopt_format and len(row) > 14 and row[14]:
+                            row_barangay_id = str(row[14]).strip()
+                        sex_identity = "male" if sex_normalized == "M" else "female"
+                        if row_barangay_id:
+                            candidates = children_by_identity.get((birth_date, str(row_barangay_id), sex_identity), [])
+                        else:
+                            candidates = [
+                                candidate
+                                for key, candidates in children_by_identity.items()
+                                if key[0] == birth_date and key[2] == sex_identity
+                                for candidate in candidates
+                            ]
+                        matching_children = [candidate for candidate in candidates if child_names_match(candidate.full_name, full_name)]
+                        child = next(
+                            (candidate for candidate in matching_children if (str(candidate.id), measurement_date) in measurement_keys),
+                            matching_children[0] if matching_children else None,
                         )
-                        child = (await db.scalars(name_search_stmt)).first()
                     
                     # If child still not found, auto-create with provided data
                     if not child:
@@ -1041,6 +1102,12 @@ async def import_measurements(
                             await db.flush()
                             child = new_child
                             children_map[str(child.id)] = child
+                            child_identity = (
+                                child.birth_date,
+                                str(child.barangay_id),
+                                getattr(child.sex, "value", str(child.sex)),
+                            )
+                            children_by_identity.setdefault(child_identity, []).append(child)
                             print(f"DEBUG Row {idx}: Child created successfully with ID: {child.id}")
                         except Exception as create_error:
                             import traceback
@@ -1053,6 +1120,11 @@ async def import_measurements(
                 
                 if child is not None:
                     child.is_indigenous = parse_indigenous_value(is_ip)
+
+                measurement_key = (str(child.id), measurement_date)
+                if measurement_key in measurement_keys:
+                    skipped_count += 1
+                    continue
 
                 # Calculate age in months
                 age_months = calculate_age_in_months(birth_date, measurement_date)
@@ -1099,6 +1171,7 @@ async def import_measurements(
                 db.add(measurement)
                 await db.flush()
                 db.add_all(alerts_for_measurement(child, measurement))
+                measurement_keys.add(measurement_key)
                 imported_count += 1
                 
                 # Track imported record for response
@@ -1152,11 +1225,12 @@ async def import_measurements(
         return {
             "success": True,
             "imported": imported_count,
+            "skipped": skipped_count,
             "errors": error_count,
             "error_details": errors,  # Return all errors
             "error_categories": error_categories,  # Categorized for frontend
             "imported_records": imported_records,
-            "message": f"Successfully imported {imported_count} measurements. Processed {row_count} rows total."
+            "message": f"Imported {imported_count} measurements, skipped {skipped_count} duplicates, and processed {row_count} rows total."
         }
         
     except Exception as e:

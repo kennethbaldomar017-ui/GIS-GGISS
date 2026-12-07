@@ -11,7 +11,6 @@ import {
   ProgramAccomplishmentAnalysis,
   InterventionEffectivenessAnalysis,
   AlertIncidentAnalysis,
-  ForecastingAnalysis,
   DecisionSupport,
   BarangayComplianceEvaluation,
   OverallConclusion,
@@ -27,7 +26,6 @@ interface NutritionReportData {
   programAccomplishment?: any;
   interventionEffectiveness?: any;
   alertIncident?: any;
-  forecasting?: any;
   decisionSupport?: any;
   barangayCompliance?: any;
   conclusion?: any;
@@ -49,11 +47,10 @@ const CHAPTERS = [
   { id: 6, title: 'Program Accomplishment Analysis', key: 'programAccomplishment' },
   { id: 7, title: 'Intervention Effectiveness Analysis', key: 'interventionEffectiveness' },
   { id: 8, title: 'Alert & Incident Analysis', key: 'alertIncident' },
-  { id: 9, title: 'Forecasting Analysis', key: 'forecasting' },
-  { id: 10, title: 'Decision Support', key: 'decisionSupport' },
-  { id: 11, title: 'Barangay Compliance Evaluation', key: 'barangayCompliance' },
-  { id: 12, title: 'Overall Conclusion', key: 'conclusion' },
-  { id: 13, title: 'Appendices', key: 'appendices' },
+  { id: 9, title: 'Decision Support', key: 'decisionSupport' },
+  { id: 10, title: 'Barangay Compliance Evaluation', key: 'barangayCompliance' },
+  { id: 11, title: 'Overall Conclusion', key: 'conclusion' },
+  { id: 12, title: 'Appendices', key: 'appendices' },
 ];
 
 const chapterComponentMap: Record<string, React.ComponentType<any>> = {
@@ -65,7 +62,6 @@ const chapterComponentMap: Record<string, React.ComponentType<any>> = {
   programAccomplishment: ProgramAccomplishmentAnalysis,
   interventionEffectiveness: InterventionEffectivenessAnalysis,
   alertIncident: AlertIncidentAnalysis,
-  forecasting: ForecastingAnalysis,
   decisionSupport: DecisionSupport,
   barangayCompliance: BarangayComplianceEvaluation,
   conclusion: OverallConclusion,

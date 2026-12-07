@@ -2,42 +2,30 @@
 import "@/styles/admin.css";
 import "@/styles/analytics.css";
 
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import {
-  ChevronDown,
-  ChevronUp,
-  AlertCircle,
-  RefreshCw
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, BarChart, Bar, Legend, AreaChart, Area
+  PieChart, Pie, Cell, BarChart, Bar, Legend
 } from "recharts";
 
 interface AdminAnalyticsProps {
   selectedYear: number;
   setSelectedYear: (year: number) => void;
-  expandedForecast: boolean;
-  setExpandedForecast: (value: boolean) => void;
   isRefreshing: boolean;
   handleRefresh: () => Promise<void>;
   childMonitoring: any;
   trendData: any[];
-  forecastData: any[];
 }
 
 export function AdminAnalytics({
   selectedYear,
   setSelectedYear,
-  expandedForecast,
-  setExpandedForecast,
   isRefreshing,
   handleRefresh,
   childMonitoring,
   trendData,
-  forecastData,
 }: AdminAnalyticsProps) {
   // Generate year options (2020-2030)
   const yearOptions = Array.from({ length: 11 }, (_, i) => 2020 + i);
@@ -253,53 +241,6 @@ export function AdminAnalytics({
           </div>
         </div>
 
-        {/* Card 5: Predictive Forecast Chart */}
-        <div className="col-span-full chart-container">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="chart-title text-sm tracking-tight">
-              Predictive Forecast Chart (Next 3 Months)
-            </h3>
-            <button
-              onClick={() => setExpandedForecast(!expandedForecast)}
-              className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
-            >
-              {expandedForecast ? (
-                <ChevronUp className="h-4 w-4 text-slate-500" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-slate-500" />
-              )}
-            </button>
-          </div>
-
-          {expandedForecast && (
-            <>
-              {/* Forecast Chart */}
-              {forecastData.length > 0 ? <div className="h-[280px] mb-4 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={forecastData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} stroke="#e2e8f0" domain={[0, "auto"]} />
-                    <Tooltip contentStyle={{ fontSize: 11 }} />
-                    <Line type="monotone" dataKey="actual" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} name="Actual Rate" />
-                    <Line type="monotone" dataKey="forecast" stroke="#818cf8" strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} name="Trend Projection" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div> : <p className="py-12 text-center text-sm text-slate-500">A trend projection needs at least three months with recorded measurements.</p>}
-
-              {/* Forecast Confidence Notice */}
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1">
-                    <h4 className="text-xs font-bold text-amber-900 mb-1">Trend projection</h4>
-                    <p className="text-[11px] text-amber-800">The dashed line is a simple projection from the selected year’s recorded monthly malnutrition rates, not a measured result.</p>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
       </div>
     </div>
   );

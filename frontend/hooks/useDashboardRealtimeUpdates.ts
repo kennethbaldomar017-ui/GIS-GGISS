@@ -76,16 +76,6 @@ export function useDashboardRealtimeUpdates() {
       }
     );
 
-    // Handle predictions updated
-    const unsubPrediction = onWsMessage(
-      MessageType.PREDICTION_UPDATED,
-      (message: WsMessage) => {
-        console.log("[Dashboard] Prediction update received");
-        
-        queryClient.invalidateQueries({ queryKey: ["dashboard-predictions"] }).catch(console.error);
-      }
-    );
-
     // Handle program updates
     const unsubProgram = onWsMessage(
       [
@@ -117,7 +107,6 @@ export function useDashboardRealtimeUpdates() {
       unsubMeasurement();
       unsubAlert();
       unsubRisk();
-      unsubPrediction();
       unsubProgram();
       unsubError();
       // Don't disconnect here - keep connection alive across page navigation

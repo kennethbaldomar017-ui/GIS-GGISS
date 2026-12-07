@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import {
   AlertTriangle, TrendingUp, Users, Target, Clock, CheckCircle,
   AlertCircle, Loader2, ChevronDown, ChevronUp, Activity, RefreshCw,
-  BarChart3, Eye, ShieldAlert, ThumbsUp, ListChecks
+  BarChart3, ShieldAlert, ThumbsUp, ListChecks
 } from "lucide-react";
 
 interface AIInsight {
@@ -91,7 +91,6 @@ interface AIInsight {
   barangay_risk_level: string;
   ai_interpretation?: {
     trend_analysis: string;
-    forecast_outlook: string;
     critical_alerts: string[];
     positive_indicators: string[];
     action_summary: string;
@@ -571,7 +570,7 @@ export default function BarangayAIInsights() {
           <div className="text-center">
             <AlertTriangle className="h-5 w-5 text-red-600 mx-auto mb-2" />
             <p className="text-2xl font-bold text-red-700">{summary.critical_cases}</p>
-            <p className="text-xs text-slate-600">Critical (SAM)</p>
+            <p className="text-xs text-slate-600">Critical-risk</p>
           </div>
         </div>
       </div>
@@ -581,9 +580,9 @@ export default function BarangayAIInsights() {
         <div className="bg-red-50 border-2 border-red-200 rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle className="h-5 w-5 text-red-700" />
-            <h3 className="font-bold text-lg text-red-900">🚨 Critical Cases</h3>
+            <h3 className="font-bold text-lg text-red-900">🚨 Critical-risk Cases</h3>
           </div>
-          <p className="mb-3 text-xs text-red-800">Risk status is from the last recorded assessment. Check the assessment date and remeasure stale cases.</p>
+          <p className="mb-3 text-xs text-red-800">Risk tier is calculated from WAZ, HAZ, and WHZ. The recorded overall status is the saved assessment summary, so it can be NORMAL when weight-for-height is normal even if underweight or stunting makes the risk tier critical. These details come from the last assessment; remeasure stale cases.</p>
           <div className="space-y-3">
             {insights.critical_cases.map((child, idx) => (
               <div
@@ -616,12 +615,16 @@ export default function BarangayAIInsights() {
 
                 {expandedChild === child.child_id && (
                   <div className="mt-4 pt-4 border-t border-slate-200 space-y-2">
-                    <p className="text-sm"><span className="font-semibold">Status:</span> {formatStatus(child.current_status)}</p>
+                    <p className="text-sm"><span className="font-semibold">Recorded overall status:</span> {formatStatus(child.current_status)}</p>
                     <p className="text-sm"><span className="font-semibold">Last Measured:</span> {formatMeasurementDate(child.last_measurement)}</p>
                     <p className="text-sm"><span className="font-semibold">Indicators:</span> WAZ {formatStatus(child.waz_status)} · HAZ {formatStatus(child.haz_status)} · WHZ {formatStatus(child.whz_status)}</p>
                     <p className="text-sm"><span className="font-semibold">Recorded risk factors:</span> {child.risk_factors.join(", ") || "none"}</p>
                     <p className="text-sm"><span className="font-semibold">Assessment age:</span> {child.measurement_age_days ?? "unknown"} days</p>
-                    <p className="text-sm text-red-700 font-semibold mt-3">⚠️ Immediate action: Refer to health facility for MNT</p>
+                    {child.whz_status === "severely_wasted" ? (
+                      <p className="text-sm text-red-700 font-semibold mt-3">⚠️ Immediate action: Refer to a health facility for medical nutrition therapy (MNT)</p>
+                    ) : (
+                      <p className="text-sm text-amber-800 font-semibold mt-3">Priority follow-up: Remeasure and review the recorded growth indicators with a health worker.</p>
+                    )}
                   </div>
                 )}
               </div>
@@ -796,7 +799,7 @@ export default function BarangayAIInsights() {
         </div>
       )}
 
-      {/* AI Interpretation - Forecast & Trends */}
+      {/* AI Interpretation - Trends */}
       {insights.ai_interpretation && (
         <div className="rounded-2xl overflow-hidden border border-emerald-800 shadow-lg">
           {/* Section Header */}
@@ -823,21 +826,6 @@ export default function BarangayAIInsights() {
                 </div>
                 <div className="px-4 py-3">
                   <p className="text-sm text-slate-700 leading-relaxed">{insights.ai_interpretation.trend_analysis}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Forecast Outlook */}
-            {insights.ai_interpretation.forecast_outlook && (
-              <div className="rounded-xl border border-indigo-100 overflow-hidden">
-                <div className="flex items-center gap-2.5 px-4 py-3 bg-indigo-50 border-b border-indigo-100">
-                  <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600">
-                    <Eye className="h-4 w-4 text-white" />
-                  </div>
-                  <h4 className="text-sm font-bold text-indigo-900">3-Month Forecast Outlook</h4>
-                </div>
-                <div className="px-4 py-3">
-                  <p className="text-sm text-slate-700 leading-relaxed">{insights.ai_interpretation.forecast_outlook}</p>
                 </div>
               </div>
             )}

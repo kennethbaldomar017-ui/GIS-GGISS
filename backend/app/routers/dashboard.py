@@ -545,64 +545,6 @@ async def resource_allocation(db: AsyncSession = Depends(get_db), user: User = D
     return sorted(res, key=lambda x: x["cases"], reverse=True)
 
 
-@router.get("/predictions")
-async def predictions(
-    year: int = Query(None, description="Filter data by year"),
-    db: AsyncSession = Depends(get_db),
-    user: User = Depends(get_current_user)
-):
-    # Use current year if not specified
-    if year is None:
-        year = date.today().year
-        
-    measurements = await latest_measurements(db, None, year)
-    
-    child_predictions = []
-    for m in measurements:
-        if m.overall_status.value != "normal":
-            prob = 80 if m.overall_status.value in {"severe_acute_malnutrition", "moderate_acute_malnutrition"} else 55
-            prob = min(99, max(40, prob))
-            child_predictions.append({
-                "child_id": str(m.child_id),
-                "name": m.child.full_name,
-                "barangay": m.child.barangay.name,
-                "current_status": m.overall_status.value,
-                "probability": prob,
-                "target_status": "Severely Underweight" if m.waz_status.value == "underweight" else "Severely Wasted"
-            })
-    child_predictions.sort(key=lambda x: x["probability"], reverse=True)
-    
-    barangay_predictions = []
-    # Include all barangays (no exclusion filter) to match OPT+ reporting
-    barangays = (await db.scalars(select(Barangay).order_by(Barangay.name))).all()
-    for b in barangays:
-        b_meas = [m for m in measurements if m.child.barangay_id == b.id]
-        if b_meas:
-            prev = calculate_prevalence(b_meas)
-            wasting = prev["wasting_rate"]
-            prob = int(wasting * 3.5) if wasting < 15 else 90 + int(wasting)
-            prob = min(99, max(20, prob))
-            barangay_predictions.append({
-                "barangay_id": str(b.id),
-                "barangay": b.name,
-                "current_prevalence": wasting,
-                "probability": prob,
-                "threshold": "15% Malnutrition Wasting"
-            })
-            
-    barangay_predictions.sort(key=lambda x: x["probability"], reverse=True)
-    
-    return {
-        "child_predictions": child_predictions[:5],
-        "barangay_predictions": barangay_predictions[:5]
-    }
-
-
-
-
-
-
-
 # ============================================================================
 # ADMIN (BHW) SPECIFIC ENDPOINTS - PUROK-FOCUSED DASHBOARD
 # ============================================================================
@@ -1281,7 +1223,7 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
     # STEP 5: OUTPUT DELIVERY - Deliver insights to UI
     # ============================================================================
     
-    # Generate AI Interpretation of current trends and forecast
+    # Generate AI interpretation of current trends
     ai_interpretation = generate_ai_interpretation(barangay_prevalence, wasting_rate, stunting_rate, at_risk_children, critical_cases)
     
     return {
@@ -1313,13 +1255,12 @@ async def admin_ai_insights(db: AsyncSession = Depends(get_db), user: User = Dep
 # Helper function: Generate AI-driven interpretation text
 def generate_ai_interpretation(prevalence: dict, wasting_rate: float, stunting_rate: float, at_risk_children: list, critical_cases: list) -> dict:
     """
-    Generate AI-driven text interpretation of nutrition trends and forecast
+    Generate AI-driven text interpretation of current nutrition trends
     Uses RAG (Retrieval Augmented Generation) approach with WHO standards
     """
     
     interpretation = {
         "trend_analysis": "",
-        "forecast_outlook": "",
         "critical_alerts": [],
         "positive_indicators": [],
         "action_summary": ""
@@ -1349,20 +1290,6 @@ def generate_ai_interpretation(prevalence: dict, wasting_rate: float, stunting_r
         interpretation["trend_analysis"] += f"✓ Stunting at {stunting_rate:.1f}% - Good progress. "
     else:
         interpretation["trend_analysis"] += f"Stunting rate: {stunting_rate:.1f}%. "
-    
-    # FORECAST OUTLOOK
-    if len(critical_cases) > 0:
-        interpretation["forecast_outlook"] = f"⚠️ **Immediate Outlook:** {len(critical_cases)} critical cases (SAM) require urgent medical nutrition therapy within 24-48 hours. "
-    
-    if wasting_rate > 15:
-        interpretation["forecast_outlook"] += "Short-term: Emergency feeding program needed. Medium-term (3 months): Expect 5-10% improvement if interventions are implemented. "
-    elif wasting_rate > 10:
-        interpretation["forecast_outlook"] += "Short-term: Intensify supplementary feeding. Medium-term (3 months): Projected improvement to 8-9% with consistent intervention. "
-    else:
-        interpretation["forecast_outlook"] += "Short-term: Maintain current nutrition programs. Medium-term: Continue monitoring and adjust interventions based on results. "
-    
-    if stunting_rate > 20:
-        interpretation["forecast_outlook"] += "Long-term outlook (6+ months): Stunting improvement requires sustained behavioral change campaigns and improved complementary feeding practices."
     
     # ACTION SUMMARY
     if len(critical_cases) > 0:

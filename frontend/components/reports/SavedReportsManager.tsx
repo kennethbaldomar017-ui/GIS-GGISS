@@ -153,7 +153,7 @@ export function SavedReportsManager({ onSelectReport }: SavedReportsManagerProps
         pdf.setFontSize(24);
         pdf.setFont('helvetica', 'bold');
         pdf.text('COMPREHENSIVE CITY NUTRITION MONITORING', pageWidth / 2, 50, { align: 'center' });
-        pdf.text('GIS ANALYSIS, FORECASTING, AND', pageWidth / 2, 65, { align: 'center' });
+        pdf.text('GIS ANALYSIS AND', pageWidth / 2, 65, { align: 'center' });
         pdf.text('DECISION SUPPORT REPORT', pageWidth / 2, 80, { align: 'center' });
 
         pdf.setFontSize(14);
@@ -182,11 +182,10 @@ export function SavedReportsManager({ onSelectReport }: SavedReportsManagerProps
           '6. Program Accomplishment Analysis',
           '7. Intervention Effectiveness Analysis',
           '8. Alert & Incident Analysis',
-          '9. Forecasting Analysis',
-          '10. Decision Support Recommendations',
-          '11. Barangay Compliance Evaluation',
-          '12. Overall Conclusion',
-          '13. Appendices'
+          '9. Decision Support Recommendations',
+          '10. Barangay Compliance Evaluation',
+          '11. Overall Conclusion',
+          '12. Appendices'
         ];
 
         chapters.forEach(chapter => {
@@ -409,7 +408,7 @@ Prepared by: City Health Office - Cabadbaran City
 
 This comprehensive report includes detailed analytics, program accomplishments,
 intervention effectiveness studies, barangay comparative analysis, GIS hotspot
-mapping, forecasting models, and evidence-based recommendations.
+mapping, and evidence-based recommendations.
 
 Report ID: RPT-${new Date().getFullYear()}-${report.id.substring(0, 8).toUpperCase()}
       `;

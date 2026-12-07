@@ -28,9 +28,6 @@ export enum MessageType {
   PROGRAM_SESSION_CREATED = "program_session_created",
   PROGRAM_SESSION_UPDATED = "program_session_updated",
   
-  // Predictions
-  PREDICTION_UPDATED = "prediction_updated",
-  
   // Activity tracking
   ACTIVITY_LOGGED = "activity_logged",
 }

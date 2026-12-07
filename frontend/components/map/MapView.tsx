@@ -282,7 +282,7 @@ function buildPopupHtml(props: BarangaySeverity, tiers = TIERS) {
       <!-- Main Content Grid - Now with better spacing for wider popup -->
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
         
-        <!-- TOP LEFT: Algorithm-Driven Risk Prediction -->
+        <!-- TOP LEFT: Current Nutrition Risk -->
         <div style="border-left:4px solid #0284c7;padding-left:10px;">
           <div style="font-size:10px;font-weight:700;color:#0284c7;text-transform:uppercase;margin-bottom:5px;">🧠 RISK</div>
           <div style="font-size:11px;color:#334155;line-height:1.6;">
@@ -455,13 +455,11 @@ function IconLayers({
   showProgramCoverage,
   showHomeVisits,
   showFacilities,
-  showPredictions,
 }: {
   showHotspots: boolean;
   showProgramCoverage: boolean;
   showHomeVisits: boolean;
   showFacilities: boolean;
-  showPredictions: boolean;
 }) {
   return null; // Removed - icons will be displayed in legend instead
 }
@@ -472,14 +470,12 @@ function LayerIconsOverlay({
   showProgramCoverage,
   showHomeVisits,
   showFacilities,
-  showPredictions,
   barangayList,
 }: {
   showHotspots: boolean;
   showProgramCoverage: boolean;
   showHomeVisits: boolean;
   showFacilities: boolean;
-  showPredictions: boolean;
   barangayList: BarangaySeverity[];
 }) {
   const map = useMap();
@@ -493,7 +489,7 @@ function LayerIconsOverlay({
     groupRef.current = null;
 
     // Check if any layer is enabled
-    const anyLayerEnabled = showHotspots || showProgramCoverage || showHomeVisits || showFacilities || showPredictions;
+    const anyLayerEnabled = showHotspots || showProgramCoverage || showHomeVisits || showFacilities;
     if (!anyLayerEnabled) return;
 
     const group = L.layerGroup().addTo(map);
@@ -508,7 +504,6 @@ function LayerIconsOverlay({
       if (showProgramCoverage) icons.push("📍");
       if (showHomeVisits) icons.push("🏠");
       if (showFacilities) icons.push("🏥");
-      if (showPredictions) icons.push("🧠");
 
       if (icons.length === 0) return;
 
@@ -540,7 +535,7 @@ function LayerIconsOverlay({
       groupRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showHotspots, showProgramCoverage, showHomeVisits, showFacilities, showPredictions, barangayList]);
+  }, [showHotspots, showProgramCoverage, showHomeVisits, showFacilities, barangayList]);
 
   return null;
 }
@@ -729,7 +724,7 @@ function HoverOverlay({
       <div style={{ padding: '12px 14px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '12px' }}>
           
-          {/* TOP LEFT: Algorithm-Driven Risk Prediction */}
+          {/* TOP LEFT: Current Nutrition Risk */}
           <div style={{ borderLeft: '4px solid #0284c7', paddingLeft: '10px' }}>
             <div style={{ fontSize: '10px', fontWeight: '700', color: '#0284c7', textTransform: 'uppercase', marginBottom: '5px' }}>🧠 RISK</div>
             <div style={{ fontSize: '11px', color: '#334155', lineHeight: '1.6' }}>
@@ -1052,7 +1047,6 @@ export function MapView({
   showProgramCoverage = true,
   showHomeVisits = false,
   showFacilities = true,
-  showPredictions = false,
   focusBarangay = null,
   heatmapColorMode = "red-yellow-green",
   heatmapOn: externalHeatmapOn,
@@ -1065,7 +1059,6 @@ export function MapView({
   showProgramCoverage?: boolean;
   showHomeVisits?: boolean;
   showFacilities?: boolean;
-  showPredictions?: boolean;
   focusBarangay?: string | null;
   heatmapColorMode?: HeatmapColorMode;
   heatmapOn?: boolean;
@@ -1387,7 +1380,6 @@ export function MapView({
             showProgramCoverage={showProgramCoverage}
             showHomeVisits={showHomeVisits}
             showFacilities={showFacilities}
-            showPredictions={showPredictions}
             barangayList={barangayList}
           />}
 
